@@ -1,0 +1,70 @@
+{
+  "name": "rrze-msm-network",
+  "title": "RRZE MSM Network",
+  "version": "0.1.2",
+  "description": "Network operations between multisite installations for the RRZE Multisite Manager",
+  "tags": "Plugin, WordPress, Multisite, RRZE, FAU",
+  "main": "rrze-msm-network.php",
+  "textdomain": "rrze-msm-network",
+  "languages": [
+    "de_DE",
+    "de_DE_formal"
+  ],
+  "private": true,
+  "scripts": {
+    "readme": "node scripts/build-readme.js",
+    "languages": "node scripts/build-languages.js",
+    "version:dev": "node scripts/build-version.js dev",
+    "version:prod": "node scripts/build-version.js prod",
+    "version:release": "node scripts/build-version.js release",
+    "version:sync": "node scripts/build-version.js sync",
+    "build:assets": "node scripts/build-assets.js prod",
+    "build:assets:dev": "node scripts/build-assets.js dev",
+    "dev": "node scripts/build-assets.js dev && npm run languages && npm run version:dev && npm run readme",
+    "build": "node scripts/build-assets.js prod && npm run languages && npm run version:sync && npm run readme",
+    "prod": "node scripts/build-assets.js prod && npm run languages && npm run version:prod && npm run readme",
+    "release": "node scripts/build-assets.js prod && npm run languages && npm run version:release && npm run readme",
+    "start": "node scripts/build-assets.js dev --watch",
+    "watch": "node scripts/build-assets.js dev --watch",
+    "lint": "composer lint",
+    "test": "composer test:standalone",
+    "check": "composer check"
+  },
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
+  "compatibility": {
+    "wprequires": "7.2",
+    "wptestedup": "7.2",
+    "phprequires": "8.3",
+    "requiresplugins": "rrze-multisite-manager"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RRZE-Webteam/rrze-msm-network",
+    "issues": "https://github.com/RRZE-Webteam/rrze-msm-network/issues",
+    "clone": "git+https://github.com/RRZE-Webteam/rrze-msm-network.git"
+  },
+  "supports": {
+    "email": "webmaster@fau.de"
+  },
+  "author": {
+    "name": "RRZE-Webteam <webmaster@fau.de>",
+    "url": "https://www.wp.rrze.fau.de"
+  },
+  "source": {
+    "js": "./src/js/",
+    "css": "./src/sass/"
+  },
+  "target": {
+    "js": "./build/js/",
+    "css": "./build/css/"
+  },
+  "license": "GNU General Public License v3",
+  "licenseurl": "http://www.gnu.org/licenses/gpl-3.0.html",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sass": "^1.94.2"
+  }
+}

@@ -1,0 +1,69 @@
+/*
+ * On/off switch: a native checkbox with role="switch", drawn as a track.
+ * The checkbox stays in the accessibility tree and keyboard order; the
+ * state is shown by the position of the thumb and by the text "On"/"Off",
+ * not by colour alone.
+ */
+.rrze-msm-network-settings {
+    .rrze-msm-network-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--rrze-msm-network-space-8);
+        position: relative;
+        cursor: pointer;
+    }
+
+    .rrze-msm-network-switch__input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        opacity: 0;
+    }
+
+    .rrze-msm-network-switch__track {
+        position: relative;
+        flex: 0 0 auto;
+        width: var(--rrze-msm-network-switch-width);
+        height: var(--rrze-msm-network-switch-height);
+        border-radius: var(--rrze-msm-network-switch-height);
+        background: var(--rrze-msm-network-switch-off);
+        transition: background-color 0.15s ease-in-out;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: var(--rrze-msm-network-switch-gap);
+            left: var(--rrze-msm-network-switch-gap);
+            width: var(--rrze-msm-network-switch-thumb);
+            height: var(--rrze-msm-network-switch-thumb);
+            border-radius: 50%;
+            background: var(--rrze-msm-network-switch-thumb-color);
+            transition: transform 0.15s ease-in-out;
+        }
+    }
+
+    .rrze-msm-network-switch__input:checked + .rrze-msm-network-switch__track {
+        background: var(--rrze-msm-network-switch-on);
+
+        &::after {
+            transform: translateX(calc(var(--rrze-msm-network-switch-width) - var(--rrze-msm-network-switch-thumb) - 2 * var(--rrze-msm-network-switch-gap)));
+        }
+    }
+
+    .rrze-msm-network-switch__input:focus-visible + .rrze-msm-network-switch__track {
+        outline: 2px solid var(--rrze-msm-network-switch-on);
+        outline-offset: 2px;
+    }
+
+    .rrze-msm-network-switch__state {
+        font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .rrze-msm-network-switch__track,
+        .rrze-msm-network-switch__track::after {
+            transition: none;
+        }
+    }
+}

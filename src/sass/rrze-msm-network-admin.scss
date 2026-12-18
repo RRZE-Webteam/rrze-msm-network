@@ -1,0 +1,8 @@
+/*
+ * Admin styles of RRZE MSM Network. Loads the partials only; output:
+ * build/css/rrze-msm-network-admin.css (scripts/build-assets.js).
+ */
+@use "settings";
+@use "switch";
+@use "ranges";
+@use "partners";

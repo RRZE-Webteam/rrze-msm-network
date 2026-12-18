@@ -1,0 +1,108 @@
+# Development
+
+## Structure
+
+```text
+rrze-msm-network.php    Bootstrap: header, autoloader, text domain, start via rrze_msm_loaded
+uninstall.php           Removes the network options when the plugin is deleted
+package.json            Central metadata: version, compatibility, repository, author, languages, build paths
+includes/
+  Main.php              Wires the parts together (tabs, REST routes, admin actions, assets)
+  Plugin.php            Paths, URLs and header data of the plugin file
+  Config.php            Fixed values and limits (no option or hook names)
+  Settings.php          Network settings, the only place that reads and writes them
+  Network/              Address ranges, connection rule, sender address, URLs, HTTP client
+  Security/             Own key pair, request signatures, used nonces
+  Pairing/              Partner storage, pairing protocol (actions of admins, endpoints)
+  Rest/                 REST routes (adapter to Pairing\PairingEndpoints)
+  Support/              Network-wide lock and fresh reading of network options
+  Admin/                Settings tab "Network" with its sections, partner actions, messages, admin assets
+  Inventory/            Inventory exchange: endpoint, source, retrieval, storage, cron (doc/inventory.md)
+  Dashboard/            Dashboard view "Network" and its widgets
+src/sass/               SCSS sources; files without leading "_" become build/css/<name>.css
+src/js/                 JavaScript sources; each file becomes build/js/<name>.js
+build/css, build/js     Generated assets, never edit by hand
+languages/              POT catalog and German translations (de_DE du, de_DE_formal Sie)
+scripts/                Build scripts (Node.js) and PHP tooling
+tests/Standalone/       Regression tests without WordPress
+tests/Support/          Shared setup of the standalone tests
+doc/                    This documentation
+```
+
+Namespace `RRZE\MsmNetwork`, text domain `rrze-msm-network`, option and transient prefix `rrze_msm_network_`.
+
+## Start and extension interface
+
+The plugin never uses internal classes of the Multisite Manager. It starts in the callback of `rrze_msm_loaded`, which the MSM fires on `init` (priority 5) with an `Extension\Api` object. Before the plugin registers anything, `start()` checks network activation, PHP and WordPress versions and the version of the interface (`Config::REQUIRED_EXTENSION_API_VERSION`, compatible: same major version, at least this version). If the action does not come (MSM inactive, its storage failed), `checkStarted()` on `init` 20 shows an admin notice with the reason.
+
+Logging goes through `Api::getLogger('rrze-msm-network')` only (entries carry the context field `plugin`). Messages start with `RRZE-MSM-Network:`.
+
+## Tab "Network" and dashboard
+
+The plugin registers one tab (`Admin\NetworkSettingsTab`, slug `msm-network`) with the sections *Settings* and *Partners* (`SettingsTabSectionsInterface`, extension interface 1.1.0). The MSM draws the sub tabs, chooses the section (`extension_section`) and calls `setSection()` before rendering and saving. In the section *Partners* `renderFields()` returns `""`, so the MSM draws no form there; the partner forms come from `Admin\PartnersTab` in `renderAdditional()` and return to the section with `Api::getSettingsTabUrl()` (`Admin\PartnersLink`). The dashboard widgets use only the classes the MSM documents for widget content (interface 1.2.0: `rrze-msm-notice`, `rrze-msm-table`, `rrze-msm-widget-footnote`), so they need no styles of their own.
+
+The dashboard view `msm-network` comes with `rrze_msm_extension_views`, the widgets `msm_network_status` and `msm_network_requests` with `rrze_msm_extension_widgets` (`Dashboard\`). They read stored state only. Partner names, IP addresses and requests are shown to super admins with `manage_network_options` only, like the tab; other users of the MSM dashboard see whether the network function is on.
+
+## Build
+
+Requirements: Node.js 20+, npm 10+, WP-CLI (`wp i18n make-pot`) and gettext (`msginit`, `msgmerge`, `msgfmt`) for the languages.
+
+```bash
+npm ci
+```
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Dev assets (not minified, source maps), languages, version `x.y.z-n+1`, readme.txt |
+| `npm run start` / `npm run watch` | Dev assets, rebuilt on every change in `src/` |
+| `npm run build` | Production assets (minified, no source maps), languages, metadata sync, readme.txt; version unchanged |
+| `npm run prod` | Like `build`, version `x.y.z+1` (patch) |
+| `npm run release` | Like `build`, version `x.y+1.0` (minor) |
+| `npm run build:assets` / `build:assets:dev` | Only the CSS and JS |
+| `npm run languages` | POT catalog, update and compile the catalogs of `package.json` → `languages` |
+| `npm run readme` | readme.txt from package.json |
+| `npm run version:sync` | Copies version and compatibility from package.json into header, readme.txt, `Config.php` and POT without changing the version |
+| `npm run check` | `composer check` (lint, standalone tests, PHPCS) |
+
+`build`, `prod` and `release` are run by the maintainer only (workbook rule 3).
+
+### Scripts
+
+* `scripts/build-assets.js`: compiles `src/sass/*.scss` (not `_*.scss`) with Sass and bundles `src/js/*.js` with esbuild into the folders of `package.json` → `target`. `dev`: readable, with source maps; `prod`: minified, source maps removed.
+* `scripts/build-version.js dev|prod|release|sync`: raises the version in `package.json` and writes version and compatibility (`wprequires`, `wptestedup`, `phprequires`, `requiresplugins`) into the plugin header, `readme.txt`, `includes/Config.php` (`REQUIREMENTS`) and the POT header. Fails if a target field is missing.
+* `scripts/build-readme.js`: writes `readme.txt` from `package.json`.
+* `scripts/build-languages.js`: reads text domain and languages from `package.json`, creates the POT catalog, creates a missing catalog with `msginit`, merges without fuzzy matching and compiles with `msgfmt --check`.
+* `scripts/lint-php.php`, `scripts/run-standalone-tests.php`: PHP tooling for `composer check`.
+
+The scripts were taken from the Multisite Manager; `build-languages.js` reads the text domain and languages from `package.json` instead of having them in the script, and `build-version.js` also synchronises `Requires Plugins`.
+
+### Languages
+
+German in two forms, as in the MSM: `de_DE` (informal "du") and `de_DE_formal` ("Sie"). Other German locales (`de_AT`, `de_CH` …) get `de_DE` (`Languages::findMofile()`). After new or changed texts: `npm run languages`, translate the new entries in **both** `.po` files, then `npm run languages` again to compile. `tests/Standalone/languages.php` fails if the formal catalog contains du forms. Add a language by adding its locale to `package.json` → `languages`.
+
+## Assets
+
+`build/css/rrze-msm-network-admin.css` and `build/js/rrze-msm-network-admin.js` are loaded only on the two settings tabs of the plugin (`Admin\Assets`). The extension interface of the MSM has no hook for assets of a settings tab; the page is recognised by the documented prefix of the MSM page slugs (`rrze-multisite-manager`) and `tab=msm-network` or `tab=msm-network-partners`. The script keeps the switch text in step and asks before buttons with `data-confirm`.
+
+CSS uses only own custom properties `--rrze-msm-network-*` (`src/sass/_settings.scss`), scoped to `.rrze-msm-network-settings`.
+
+## Tests
+
+```bash
+composer install
+composer check
+```
+
+* `tests/Standalone/address-ranges.php`: parsing, normalising and matching of address ranges, the list format, the connection rule, reading stored settings.
+* `tests/Standalone/settings-tab.php`: the settings tab with test doubles of the MSM interface: field names, saving, rejected input, trusted proxies, interval of the inventory retrieval, capability check, escaping, audit entries, status notices.
+* `tests/Standalone/rest-routes.php`: the REST routes exist only with the network function on and at least one range, only on the main site.
+* `tests/Standalone/dashboard.php`: the dashboard widgets (interface, states of the network function, partner list with escaping and sorting, requests with decisions first, details only for super admins) and the sections of the tab "Network".
+* `tests/Standalone/inventory.php`: inventory exchange between simulated multisites: fields from the MSM snapshot, cron run and button, logging of changes, failure keeps the last data, scope withdrawn, blocked, answer checks, the real route without the scope. The simulated multisites are shared with `pairing.php` (`tests/Support/test-network.php`).
+* `tests/Standalone/inventory-schedule.php`: the cron event of the retrieval: default daily, scheduled again only when the interval changes, removed when switched off, only schedules of WordPress.
+* `tests/Standalone/languages.php`: choice of the translation catalog, du/Sie forms.
+* `tests/Standalone/security.php`: key pair, request signatures (every signed part), replay protection, sender address behind proxies, network URLs, address check and pinning of the HTTP client.
+* `tests/Standalone/pairing.php`: the whole pairing between simulated multisites (each with its own storage; requests run through the real endpoints, including the nested back-check) and the refused cases: foreign address, impersonation, replay, passing on, changed key, foreign request id, rate limit, expiry, network function off; and the scopes: asking, granting fewer (never more), changing, informing the partner, `authorize()` with a missing scope, old records without scope fields.
+
+`tests/Support/msm-doubles.php` holds test doubles of the MSM interface (`SettingsTabInterface`, `Logger`, `Api` with locks).
+
+The tests run without WordPress and fail on PHP warnings. They do not cover the integration into the MSM settings page, the redirect of the MSM after saving, the WordPress REST and HTTP APIs (routing, headers, cURL pinning, TLS), real DNS, a real database or concurrent requests; check these on two test multisites.

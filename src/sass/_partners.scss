@@ -1,0 +1,49 @@
+/* Tab "Partners": key, request form and partner table. */
+.rrze-msm-network-partners {
+    .rrze-msm-network-fingerprint {
+        word-break: break-all;
+    }
+
+    .rrze-msm-network-partner-table {
+        max-width: 80rem;
+
+        th[scope="row"] {
+            font-weight: normal;
+        }
+    }
+
+    .rrze-msm-network-actions form {
+        display: inline-block;
+        margin: 0 var(--rrze-msm-network-space-8) var(--rrze-msm-network-space-8) 0;
+    }
+
+    .rrze-msm-network-knock input[type="url"] {
+        margin-right: var(--rrze-msm-network-space-8);
+    }
+}
+
+/* Permissions (scopes) in the request, confirm and change forms. */
+.rrze-msm-network-partners {
+    .rrze-msm-network-scopes {
+        margin: var(--rrze-msm-network-space-8) 0;
+
+        legend {
+            font-weight: 600;
+            margin-bottom: var(--rrze-msm-network-space-8);
+        }
+    }
+
+    .rrze-msm-network-actions .rrze-msm-network-scope-form {
+        display: block;
+        margin: 0 0 var(--rrze-msm-network-space-8);
+    }
+
+    .rrze-msm-network-scope-form summary {
+        cursor: pointer;
+    }
+}
+
+/* Blocked partner: text in addition to the colour (not colour alone). */
+.rrze-msm-network-partners .rrze-msm-network-blocked {
+    color: var(--rrze-msm-network-alert);
+}

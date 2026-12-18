@@ -1,0 +1,245 @@
+<?php
+
+namespace RRZE\MsmNetwork\Admin;
+
+use RRZE\MsmNetwork\Network\HttpResult;
+use RRZE\MsmNetwork\Pairing\ActionResult;
+use RRZE\MsmNetwork\Pairing\PartnerStore;
+use RRZE\MsmNetwork\Security\KeyStore;
+
+defined('ABSPATH') || exit;
+
+/** Texts for the codes of the pairing (results, states, partner answers). */
+final class PartnerMessages {
+    public static function result(string $code, string $detail): string {
+        $text = self::resultText($code);
+
+        if ($code === ActionResult::PARTIAL) {
+            return sprintf(
+                /* translators: %s: number of partners. */
+                _n('The new key could not be delivered to %s partner. It keeps working with the previous key; send the key again later.', 'The new key could not be delivered to %s partners. They keep working with the previous key; send the key again later.', (int)$detail, 'rrze-msm-network'),
+                number_format_i18n((int)$detail)
+            );
+        }
+        $reason = $detail !== '' ? self::detail($detail) : '';
+
+        return $reason === '' ? $text : sprintf(
+            /* translators: 1: message, 2: reason. */
+            __('%1$s Reason: %2$s', 'rrze-msm-network'),
+            $text,
+            $reason
+        );
+    }
+
+    /** Name of a scope (Config::SCOPES). */
+    public static function scope(string $scope): string {
+        switch ($scope) {
+            case 'inventory:read':
+                return __('Read the inventory (websites, plugins, themes)', 'rrze-msm-network');
+            case 'site:export':
+                return __('Export websites to the partner (clone)', 'rrze-msm-network');
+            default:
+                return $scope;
+        }
+    }
+
+    /** Comma separated names of scopes, or "none". */
+    public static function scopeList(array $scopes): string {
+        $names = [];
+        $scope = '';
+
+        foreach ($scopes as $scope) {
+            $names[] = self::scope((string)$scope);
+        }
+
+        return $names === [] ? __('none', 'rrze-msm-network') : implode(', ', $names);
+    }
+
+    public static function keyStatus(string $status): string {
+        switch ($status) {
+            case KeyStore::STATUS_OK:
+                return __('Key available.', 'rrze-msm-network');
+            case KeyStore::STATUS_MISSING:
+                return __('No key yet. It is created with the first request, or now with the button.', 'rrze-msm-network');
+            case KeyStore::STATUS_UNREADABLE:
+                return __('The key cannot be read, probably because the security keys (AUTH_KEY) in wp-config.php were changed. Create a new key and pair again with all partners.', 'rrze-msm-network');
+            case KeyStore::STATUS_NO_SODIUM:
+                return __('The PHP extension sodium is missing. Without it this multisite cannot sign requests.', 'rrze-msm-network');
+            default:
+                return __('AUTH_KEY in wp-config.php is missing, too short or still the placeholder. Without it the key cannot be stored securely; no pairing is possible.', 'rrze-msm-network');
+        }
+    }
+
+    public static function inbound(string $state): string {
+        switch ($state) {
+            case PartnerStore::INBOUND_PENDING:
+                return __('Request waiting for your decision', 'rrze-msm-network');
+            case PartnerStore::INBOUND_ACCEPTED:
+                return __('Allowed', 'rrze-msm-network');
+            case PartnerStore::INBOUND_REJECTED:
+                return __('Rejected', 'rrze-msm-network');
+            default:
+                return __('No request', 'rrze-msm-network');
+        }
+    }
+
+    public static function outbound(string $state): string {
+        switch ($state) {
+            case PartnerStore::OUTBOUND_REQUESTED:
+                return __('Requested, waiting for the partner', 'rrze-msm-network');
+            case PartnerStore::OUTBOUND_ACCEPTED:
+                return __('Allowed by the partner', 'rrze-msm-network');
+            case PartnerStore::OUTBOUND_REJECTED:
+                return __('Rejected by the partner', 'rrze-msm-network');
+            case PartnerStore::OUTBOUND_FAILED:
+                return __('Request failed', 'rrze-msm-network');
+            case PartnerStore::OUTBOUND_BLOCKED:
+                return __('Blocked by the partner', 'rrze-msm-network');
+            default:
+                return __('Not requested', 'rrze-msm-network');
+        }
+    }
+
+    private static function resultText(string $code): string {
+        switch ($code) {
+            case ActionResult::KEY_GENERATED:
+                return __('The key was created.', 'rrze-msm-network');
+            case ActionResult::REQUEST_SENT:
+                return __('The request was sent. A super admin of the partner must confirm it there.', 'rrze-msm-network');
+            case ActionResult::PAIRED:
+                return __('The partner had already allowed this multisite.', 'rrze-msm-network');
+            case ActionResult::CONFIRMED:
+                return __('The request was confirmed and the partner was informed. A counter request may now be waiting there.', 'rrze-msm-network');
+            case ActionResult::REJECTED:
+                return __('The request was rejected.', 'rrze-msm-network');
+            case ActionResult::REMOVED:
+                return __('The partner was removed from this multisite. The partner was not informed.', 'rrze-msm-network');
+            case ActionResult::PING_OK:
+                return __('Connection checked: the partner accepts requests of this multisite.', 'rrze-msm-network');
+            case ActionResult::SCOPES_CHANGED:
+                return __('The permissions of the partner were changed and the partner was informed.', 'rrze-msm-network');
+            case ActionResult::NOT_ACCEPTED:
+                return __('The permissions can only be changed for a partner that is allowed here.', 'rrze-msm-network');
+            case ActionResult::DISABLED:
+                return __('The network function is switched off or no address range is allowed (tab “Network”).', 'rrze-msm-network');
+            case ActionResult::OWN_URL_INVALID:
+                return __('The address of this network does not use HTTPS. Connections between multisites need HTTPS.', 'rrze-msm-network');
+            case ActionResult::NO_KEY:
+                return __('This multisite has no usable key.', 'rrze-msm-network');
+            case ActionResult::KEY_EXISTS:
+                return __('A usable key already exists; it is not replaced.', 'rrze-msm-network');
+            case ActionResult::INVALID_URL:
+                return __('Enter the address of the partner network with https://, e.g. https://www.example.org.', 'rrze-msm-network');
+            case ActionResult::OWN_URL:
+                return __('This is the address of this multisite.', 'rrze-msm-network');
+            case ActionResult::BUSY:
+                return __('Another change is running at the moment. Please try again.', 'rrze-msm-network');
+            case ActionResult::TOO_MANY_PARTNERS:
+                return __('The maximum number of partners is reached. Remove partners you no longer need.', 'rrze-msm-network');
+            case ActionResult::ALREADY_PAIRED:
+                return __('The partner already allows requests of this multisite.', 'rrze-msm-network');
+            case ActionResult::NOT_FOUND:
+                return __('This partner does not exist (any more).', 'rrze-msm-network');
+            case ActionResult::NOT_PENDING:
+                return __('There is no waiting request of this partner (any more).', 'rrze-msm-network');
+            case ActionResult::UNREACHABLE:
+                return __('The partner could not be reached.', 'rrze-msm-network');
+            case ActionResult::REFUSED:
+                return __('The partner refused the request.', 'rrze-msm-network');
+            case ActionResult::INVALID_ANSWER:
+                return __('The answer of the partner could not be read. Is RRZE MSM Network active there in a compatible version?', 'rrze-msm-network');
+            case ActionResult::KEY_MISMATCH:
+                return __('The partner sent a different key than at the first contact. Compare the fingerprint with the admins of the partner; if the new key is correct, remove the partner and request it again.', 'rrze-msm-network');
+            case ActionResult::REPLY_FAILED:
+                return __('The change applies here, but the partner could not be informed. Check the connection to the partner later.', 'rrze-msm-network');
+            case ActionResult::PARTNER_BLOCKED_HERE:
+                return __('The partner is blocked and was informed. Its requests are refused; this multisite sends it nothing.', 'rrze-msm-network');
+            case ActionResult::UNBLOCKED:
+                return __('The partner is unblocked and was informed. The previous state and permissions apply again.', 'rrze-msm-network');
+            case ActionResult::KEY_ROTATED:
+                return __('The key was changed and sent to all partners.', 'rrze-msm-network');
+            case ActionResult::KEY_SENT:
+                return __('The new key was sent and confirmed.', 'rrze-msm-network');
+            case ActionResult::INVENTORY_RECEIVED:
+                return __('The inventory of the partner was retrieved.', 'rrze-msm-network');
+            case ActionResult::NO_INVENTORY_ACCESS:
+                return __('The partner does not allow this multisite to read its inventory, or it is blocked here.', 'rrze-msm-network');
+            case ActionResult::BLOCKED:
+                return __('The partner is blocked here. Unblock it first.', 'rrze-msm-network');
+            case ActionResult::NOT_BLOCKED:
+                return __('The partner is not blocked.', 'rrze-msm-network');
+            case ActionResult::ROTATION_PENDING:
+                return __('A previous key change is not complete: not all partners have confirmed the new key yet. Send it to them first.', 'rrze-msm-network');
+            case ActionResult::KEY_UPDATE_PENDING:
+                return __('The partner has not received the new key of this multisite yet. Send it first.', 'rrze-msm-network');
+            case ActionResult::NO_KEY_UPDATE:
+                return __('There is no key change to send.', 'rrze-msm-network');
+            case ActionResult::PING_NOT_ACCEPTED:
+                return __('The partner does not (yet) accept requests of this multisite.', 'rrze-msm-network');
+            default:
+                return __('The action failed.', 'rrze-msm-network');
+        }
+    }
+
+    /** Reason from a transport error or an error code of the partner. */
+    private static function detail(string $detail): string {
+        $code = (string)preg_replace('/^[a-z_]+:/', '', $detail);
+
+        // An HTTP status instead of an error code: the answer did not come
+        // from this plugin (REST API blocked, plugin inactive, error page).
+        if (preg_match('/^\d{3}$/', $code) === 1) {
+            return sprintf(
+                /* translators: %s: HTTP status code. */
+                __('HTTP status %s without an answer of RRZE MSM Network. Is the plugin active there, and is the REST API open for requests without login (e.g. exception for rrze-msm-network/v1 in RRZE Settings)?', 'rrze-msm-network'),
+                $code
+            );
+        }
+
+        switch ($code) {
+            case HttpResult::ERROR_DNS:
+                return __('the host name could not be resolved.', 'rrze-msm-network');
+            case HttpResult::ERROR_ADDRESS_NOT_ALLOWED:
+                return __('the partner is not in the allowed address ranges of this multisite.', 'rrze-msm-network');
+            case HttpResult::ERROR_NO_CURL:
+            case HttpResult::ERROR_PIN_FAILED:
+                return __('the PHP extension cURL is needed for connections to partners.', 'rrze-msm-network');
+            case HttpResult::ERROR_CONNECTION:
+                return __('no connection (server down, firewall or certificate error).', 'rrze-msm-network');
+            case 'forbidden':
+                return __('this multisite is not in the allowed address ranges of the partner, or the network function is off there.', 'rrze-msm-network');
+            case 'back_check_failed':
+                return __('the partner could not check the request back at this multisite (address ranges or firewall here?).', 'rrze-msm-network');
+            case 'expired':
+                return __('the clocks of the two servers differ by more than five minutes.', 'rrze-msm-network');
+            case 'rate_limited':
+                return __('too many requests; please wait an hour.', 'rrze-msm-network');
+            case 'too_many_requests':
+            case 'too_many_partners':
+                return __('the partner has too many open requests or partners.', 'rrze-msm-network');
+            case 'key_mismatch':
+                return __('the partner knows a different key of this multisite.', 'rrze-msm-network');
+            case 'blocked':
+                return __('the partner has blocked this multisite (or is blocked here).', 'rrze-msm-network');
+            case 'invalid_signature':
+                return __('the signature does not match the key the partner knows of this multisite (key change not completed?).', 'rrze-msm-network');
+            case 'invalid_key_proof':
+            case 'key_changed':
+                return __('the partner did not accept the new key.', 'rrze-msm-network');
+            case 'disabled':
+                return __('the network function is off here or no address range is allowed.', 'rrze-msm-network');
+            case 'no_key':
+                return __('this multisite has no usable key for this partner (the previous key expired after a key change?); pair again.', 'rrze-msm-network');
+            case 'missing_scope':
+                return __('the partner has not granted this multisite the permission needed for this request.', 'rrze-msm-network');
+            case 'not_accepted':
+            case 'unknown_sender':
+                return __('the partner has not (yet) allowed this multisite.', 'rrze-msm-network');
+            default:
+                return sprintf(
+                    /* translators: %s: technical error code. */
+                    __('error code %s.', 'rrze-msm-network'),
+                    $code
+                );
+        }
+    }
+}

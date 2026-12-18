@@ -1,0 +1,119 @@
+<?php
+/**
+ * Test doubles of the MSM extension interface (same names and methods as in
+ * rrze-multisite-manager/includes/Extension), for the standalone tests.
+ * Include after bootstrap.php.
+ */
+declare(strict_types=1);
+
+namespace RRZE\MultisiteManager\Extension;
+
+interface SettingsTabInterface {
+    public function getSlug(): string;
+    public function getTitle(): string;
+    public function renderFields(): string;
+    public function save(array $input): bool;
+    public function renderAdditional(): string;
+}
+
+interface SettingsTabSectionsInterface {
+    public function getSections(): array;
+    public function setSection(string $section): void;
+}
+
+interface WidgetInterface {
+    public function getId(): string;
+    public function getTitle(): string;
+    public function getDescription(): string;
+    public function getAvailableWidths(): array;
+    public function getDefaultWidth(): string;
+    public function render(): string;
+}
+
+final class Logger {
+    public array $entries = [];
+
+    public function info(string $message, array $context = []): void {
+        $this->entries[] = ['info', $message, $context];
+    }
+
+    public function debug(string $message, array $context = []): void {
+        $this->entries[] = ['debug', $message, $context];
+    }
+
+    public function warning(string $message, array $context = []): void {
+        $this->entries[] = ['warning', $message, $context];
+    }
+
+    public function error(string $message, array $context = []): void {
+        $this->entries[] = ['error', $message, $context];
+    }
+
+    public function audit(string $message, array $context = []): void {
+        $this->entries[] = ['audit', $message, $context];
+    }
+
+    /** Entries with this message on $level (audit = always info channel). */
+    public function count(string $message, string $level = 'audit'): int {
+        $count = 0;
+        $entry = [];
+
+        foreach ($this->entries as $entry) {
+            $count += $entry[0] === $level && $entry[1] === $message ? 1 : 0;
+        }
+
+        return $count;
+    }
+
+    /** Messages of all entries on $level. */
+    public function messages(string $level): array {
+        $messages = [];
+        $entry = [];
+
+        foreach ($this->entries as $entry) {
+            if ($entry[0] === $level) {
+                $messages[] = $entry[1];
+            }
+        }
+
+        return $messages;
+    }
+}
+
+/** Stored inventory of the MSM; $snapshot null before the first dashboard run. */
+final class Inventory {
+    public ?array $snapshot = null;
+
+    public function getNetworkSnapshot(): ?array {
+        return $this->snapshot;
+    }
+}
+
+/** Locks of one simulated database; a held key cannot be taken again. */
+final class Api {
+    public array $locks = [];
+
+    public function getSettingsTabUrl(string $tab, string $section = ''): string {
+        return 'https://a.example/wp-admin/admin.php?page=rrze-multisite-manager-settings&tab=' . $tab . ($section !== '' ? '&extension_section=' . $section : '');
+    }
+
+    public function acquireLock(string $key): string {
+        if (isset($this->locks[$key])) {
+            return '';
+        }
+
+        $this->locks[$key] = bin2hex(random_bytes(8));
+
+        return $this->locks[$key];
+    }
+
+    public function releaseLock(string $key, string $token): bool {
+        if (($this->locks[$key] ?? '') !== $token) {
+            return false;
+        }
+
+        unset($this->locks[$key]);
+
+        return true;
+    }
+}

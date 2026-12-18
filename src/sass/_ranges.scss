@@ -1,0 +1,20 @@
+/* Input of the allowed address ranges and the error list. */
+.rrze-msm-network-settings {
+    .rrze-msm-network-ranges {
+        max-width: 40rem;
+    }
+
+    .rrze-msm-network-formats {
+        margin: 0 0 var(--rrze-msm-network-space-8) var(--rrze-msm-network-space-20);
+        list-style: disc;
+    }
+
+    .rrze-msm-network-errors ul {
+        margin: 0 0 var(--rrze-msm-network-space-8) var(--rrze-msm-network-space-20);
+        list-style: disc;
+    }
+
+    .notice.inline {
+        margin: var(--rrze-msm-network-space-12) 0;
+    }
+}

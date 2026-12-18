@@ -1,0 +1,22 @@
+/*
+ * Custom properties of the plugin only (workbook rule 5): spacing in rem,
+ * named after the size in px at the default root font size (16px), and the
+ * colours of the switch. Classes belong in the partials, not here.
+ */
+.rrze-msm-network-settings {
+    --rrze-msm-network-space-4: 0.25rem; /* 4px */
+    --rrze-msm-network-space-8: 0.5rem; /* 8px */
+    --rrze-msm-network-space-12: 0.75rem; /* 12px */
+    --rrze-msm-network-space-20: 1.25rem; /* 20px */
+
+    --rrze-msm-network-font-size-sm: 0.8125rem; /* 13px */
+
+    --rrze-msm-network-switch-width: 2.5rem; /* 40px */
+    --rrze-msm-network-switch-height: 1.5rem; /* 24px, WCAG 2.5.8 minimum target */
+    --rrze-msm-network-switch-thumb: 1.125rem; /* 18px */
+    --rrze-msm-network-switch-gap: 0.1875rem; /* 3px between thumb and track border */
+    --rrze-msm-network-switch-on: var(--wp-admin-theme-color, #2271b1); /* WordPress admin colour */
+    --rrze-msm-network-switch-off: #646970; /* WordPress gray 50, 5.7:1 on white */
+    --rrze-msm-network-switch-thumb-color: #fff;
+    --rrze-msm-network-alert: #b32d2e; /* WordPress red 50, 6.1:1 on white */
+}

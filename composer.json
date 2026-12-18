@@ -1,0 +1,28 @@
+{
+    "require-dev": {
+        "wp-coding-standards/wpcs": "^3.1",
+        "phpcompatibility/phpcompatibility-wp": "*",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+    },
+    "scripts": {
+        "lint": "@php scripts/lint-php.php",
+        "phpcs": "phpcs",
+        "test:standalone": "@php scripts/run-standalone-tests.php",
+        "check": [
+            "@lint",
+            "@test:standalone",
+            "@phpcs"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts-descriptions": {
+        "lint": "PHP syntax check of plugin, tests and scripts",
+        "phpcs": "WordPress semantic/security rules with RRZE formatting (phpcs.xml.dist)",
+        "test:standalone": "Standalone regression tests without WordPress (fail on warnings)",
+        "check": "lint, standalone tests and PHPCS"
+    }
+}

@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<!--
+    PHPCS rules for RRZE MSM Network.
+
+    WordPress-Extra with all security and semantic sniffs (escaping, nonces,
+    sanitising, prepared SQL, i18n, deprecated functions) and PHP
+    compatibility from 8.3. Pure formatting sniffs that contradict the RRZE
+    standard (SPEC §10, §56: four spaces, K&R, camelCase, short arrays, no
+    padding inside parentheses) are switched off, so that the report shows
+    what matters. Run: composer phpcs
+-->
+<ruleset name="RRZE MSM Network">
+    <description>WordPress semantics and security with RRZE formatting.</description>
+
+    <file>rrze-msm-network.php</file>
+    <file>uninstall.php</file>
+    <file>includes</file>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <arg name="parallel" value="8"/>
+
+    <config name="minimum_wp_version" value="7.2"/>
+    <config name="testVersion" value="8.3-"/>
+
+    <rule ref="PHPCompatibilityWP"/>
+
+    <rule ref="WordPress-Extra">
+        <!-- RRZE: four spaces instead of tabs (SPEC §10). -->
+        <exclude name="Generic.WhiteSpace.DisallowSpaceIndent"/>
+        <exclude name="Universal.WhiteSpace.PrecisionAlignment"/>
+        <exclude name="WordPress.Arrays.ArrayIndentation"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature.Indent"/>
+        <!-- RRZE: short array syntax. -->
+        <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+        <!-- RRZE: no spaces inside parentheses and brackets. -->
+        <exclude name="WordPress.WhiteSpace.ControlStructureSpacing"/>
+        <exclude name="WordPress.WhiteSpace.OperatorSpacing"/>
+        <exclude name="WordPress.WhiteSpace.CastStructureSpacing"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature.SpaceAfterOpenBracket"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature.SpaceBeforeCloseBracket"/>
+        <exclude name="Generic.WhiteSpace.ArbitraryParenthesesSpacing"/>
+        <exclude name="NormalizedArrays.Arrays.ArrayBraceSpacing"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing"/>
+        <exclude name="WordPress.Arrays.ArrayKeySpacingRestrictions"/>
+        <!-- RRZE: K&R braces, namespaced PSR-4 classes, camelCase. -->
+        <exclude name="Generic.Functions.OpeningFunctionBraceKernighanRitchie"/>
+        <exclude name="WordPress.Files.FileName"/>
+        <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
+        <exclude name="WordPress.NamingConventions.ValidVariableName"/>
+        <exclude name="PSR2.Classes.PropertyDeclaration.Underscore"/>
+        <!-- Formatting preferences without semantic value. -->
+        <exclude name="WordPress.PHP.YodaConditions"/>
+        <exclude name="Generic.Arrays.DisallowShortArraySyntax"/>
+        <exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
+        <exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+        <exclude name="NormalizedArrays.Arrays.CommaAfterLast"/>
+        <exclude name="Universal.Operators.DisallowShortTernary"/>
+        <exclude name="Generic.CodeAnalysis.AssignmentInCondition"/>
+        <exclude name="Squiz.Commenting"/>
+        <exclude name="Generic.Commenting"/>
+        <!-- RRZE: (int)$value without space, compact multi-line calls and arrays, $i++. -->
+        <exclude name="Generic.Formatting.SpaceAfterCast"/>
+        <exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature.CloseBracketLine"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature.ContentAfterOpenBracket"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature.MultipleArguments"/>
+        <exclude name="Universal.Operators.DisallowStandalonePostIncrementDecrement"/>
+        <exclude name="Squiz.ControlStructures.ControlSignature.NewlineAfterOpenBrace"/>
+        <exclude name="Squiz.PHP.EmbeddedPhp"/>
+        <exclude name="PSR12.Traits.UseDeclaration.NoBlankLineAfterUse"/>
+        <exclude name="PSR2.Classes.ClassDeclaration.CloseBraceAfterBody"/>
+        <exclude name="PSR2.Methods.FunctionClosingBrace.SpacingBeforeClose"/>
+        <exclude name="PSR2.Namespaces.NamespaceDeclaration.BlankLineAfter"/>
+    </rule>
+
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="rrze-msm-network"/>
+            </property>
+        </properties>
+    </rule>
+
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <properties>
+            <property name="prefixes" type="array">
+                <element value="RRZE\MsmNetwork"/>
+                <element value="rrze_msm_network"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

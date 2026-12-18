@@ -1,0 +1,966 @@
+# Copyright (C) 2026 RRZE-Webteam
+# This file is distributed under the GNU General Public License v3.
+msgid ""
+msgstr ""
+"Project-Id-Version: RRZE MSM Network 0.1.2\n"
+"Report-Msgid-Bugs-To: https://github.com/RRZE-Webteam/rrze-msm-network/issues\n"
+"Last-Translator: RRZE-Webteam <webmaster@fau.de>\n"
+"Language-Team: RRZE-Webteam <webmaster@fau.de>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-18T15:59:39+00:00\n"
+"PO-Revision-Date: 2026-12-18 15:59+0000\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: rrze-msm-network\n"
+
+#. Plugin Name of the plugin
+#: rrze-msm-network.php
+msgid "RRZE MSM Network"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: rrze-msm-network.php
+msgid "https://github.com/RRZE-Webteam/rrze-msm-network"
+msgstr ""
+
+#. Description of the plugin
+#: rrze-msm-network.php
+msgid "Network operations between multisite installations for the RRZE Multisite Manager"
+msgstr ""
+
+#. Author of the plugin
+#: rrze-msm-network.php
+msgid "RRZE-Webteam"
+msgstr ""
+
+#. Author URI of the plugin
+#: rrze-msm-network.php
+msgid "https://www.wp.rrze.fau.de"
+msgstr ""
+
+#: includes/Admin/IntervalField.php:17
+msgid "Twice a day"
+msgstr ""
+
+#: includes/Admin/IntervalField.php:18
+msgid "Once a day"
+msgstr ""
+
+#: includes/Admin/IntervalField.php:19
+msgid "Once a week"
+msgstr ""
+
+#: includes/Admin/IntervalField.php:28
+msgid "Inventory retrieval"
+msgstr ""
+
+#: includes/Admin/IntervalField.php:37
+msgid "How often this multisite retrieves the inventory of the partners that allow it, in the background. A partner can always be retrieved at once with \"Retrieve inventory\"."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:50
+#: includes/Main.php:151
+msgid "Network"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:56
+msgid "Settings"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:57
+#: includes/Admin/PartnersTab.php:134
+msgid "Partners"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:81
+msgid "Connections to other multisites are still under development. These settings apply to all future connections in both directions."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:85
+#: includes/Dashboard/StatusWidget.php:34
+msgid "Network function"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:89
+msgid "Allow connections to other multisites"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:90
+msgid "On"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:90
+msgid "Off"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:92
+msgid "Switches all connections to other multisites on or off, independent of the allowed address ranges. When switched off, this multisite accepts no connection requests and does not connect to other multisites."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:95
+#: includes/Admin/NetworkSettingsTab.php:216
+msgid "Allowed address ranges"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:98
+msgid "Connection requests are accepted only from multisites in these address ranges, and this multisite connects only to multisites in these ranges. Without any entry, no connection is possible."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:99
+msgid "One entry per line, IPv4 or IPv6:"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:101
+msgid "single address, e.g. 192.0.2.10 or 2001:db8::10"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:102
+msgid "network in CIDR notation, e.g. 192.0.2.0/24 or 2001:db8::/48"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:103
+msgid "range from–to, e.g. 192.0.2.10 - 192.0.2.20"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:105
+msgid "Text after # is kept as a note, e.g. the name of the server. Networks are saved with their network address."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:109
+#: includes/Admin/NetworkSettingsTab.php:220
+msgid "Trusted proxies"
+msgstr ""
+
+#. translators: %s: name of the HTTP header, e.g. X-Forwarded-For.
+#: includes/Admin/NetworkSettingsTab.php:114
+msgid "Addresses of the reverse proxies or load balancers in front of this multisite, in the same formats. Only for requests from these addresses the sender is taken from the header %s. Leave empty if requests reach the web server directly."
+msgstr ""
+
+#. translators: %d: number of allowed address ranges.
+#: includes/Admin/NetworkSettingsTab.php:197
+msgid "The network function is switched on. Connections are possible with multisites in %d allowed address range."
+msgid_plural "The network function is switched on. Connections are possible with multisites in %d allowed address ranges."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/NetworkSettingsTab.php:206
+msgid "The network function is switched on, but no address range is allowed. Until one is entered, this multisite accepts no connection requests and does not connect to other multisites."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:208
+msgid "The network function is switched off. This multisite accepts no connection requests and does not connect to other multisites."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:213
+msgid "The settings were not saved. Please correct these entries:"
+msgstr ""
+
+#. translators: 1: address of the direct connection (REMOTE_ADDR), 2: address determined as sender.
+#: includes/Admin/NetworkSettingsTab.php:240
+msgid "Check with this page view: direct connection from %1$s, determined sender %2$s (with the saved setting)."
+msgstr ""
+
+#. translators: 1: line number, 2: the entry as entered, 3: reason why it is invalid.
+#: includes/Admin/NetworkSettingsTab.php:255
+msgid "Line %1$d, “%2$s”: %3$s"
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:271
+msgid "the network size after “/” is missing or too large (IPv4: 1 to 32, IPv6: 1 to 128)."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:273
+msgid "start and end of a range must both be IPv4 or both be IPv6 addresses."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:275
+msgid "the start of the range is greater than its end."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:277
+msgid "the entry would allow every address. Enter only the address ranges of your multisites."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:279
+msgid "write IPv4 addresses in IPv4 notation, e.g. 192.0.2.10 instead of ::ffff:192.0.2.10."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:281
+msgid "the entry is too long."
+msgstr ""
+
+#. translators: %d: maximum number of entries.
+#: includes/Admin/NetworkSettingsTab.php:285
+msgid "There are more than %d address ranges. Combine neighbouring addresses into networks or ranges."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:289
+msgid "The input is too long."
+msgstr ""
+
+#: includes/Admin/NetworkSettingsTab.php:291
+msgid "this is not a valid IP address."
+msgstr ""
+
+#: includes/Admin/PartnerActionHandler.php:86
+msgid "You are not allowed to manage partners."
+msgstr ""
+
+#. translators: %s: number of partners.
+#: includes/Admin/PartnerMessages.php:20
+msgid "The new key could not be delivered to %s partner. It keeps working with the previous key; send the key again later."
+msgid_plural "The new key could not be delivered to %s partners. They keep working with the previous key; send the key again later."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: message, 2: reason.
+#: includes/Admin/PartnerMessages.php:28
+msgid "%1$s Reason: %2$s"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:38
+msgid "Read the inventory (websites, plugins, themes)"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:40
+msgid "Export websites to the partner (clone)"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:55
+msgid "none"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:61
+msgid "Key available."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:63
+msgid "No key yet. It is created with the first request, or now with the button."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:65
+msgid "The key cannot be read, probably because the security keys (AUTH_KEY) in wp-config.php were changed. Create a new key and pair again with all partners."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:67
+msgid "The PHP extension sodium is missing. Without it this multisite cannot sign requests."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:69
+msgid "AUTH_KEY in wp-config.php is missing, too short or still the placeholder. Without it the key cannot be stored securely; no pairing is possible."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:76
+msgid "Request waiting for your decision"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:78
+msgid "Allowed"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:80
+msgid "Rejected"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:82
+msgid "No request"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:89
+msgid "Requested, waiting for the partner"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:91
+msgid "Allowed by the partner"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:93
+msgid "Rejected by the partner"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:95
+msgid "Request failed"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:97
+msgid "Blocked by the partner"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:99
+msgid "Not requested"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:106
+msgid "The key was created."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:108
+msgid "The request was sent. A super admin of the partner must confirm it there."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:110
+msgid "The partner had already allowed this multisite."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:112
+msgid "The request was confirmed and the partner was informed. A counter request may now be waiting there."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:114
+msgid "The request was rejected."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:116
+msgid "The partner was removed from this multisite. The partner was not informed."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:118
+msgid "Connection checked: the partner accepts requests of this multisite."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:120
+msgid "The permissions of the partner were changed and the partner was informed."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:122
+msgid "The permissions can only be changed for a partner that is allowed here."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:124
+msgid "The network function is switched off or no address range is allowed (tab “Network”)."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:126
+#: includes/Admin/PartnersTab.php:66
+msgid "The address of this network does not use HTTPS. Connections between multisites need HTTPS."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:128
+msgid "This multisite has no usable key."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:130
+msgid "A usable key already exists; it is not replaced."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:132
+msgid "Enter the address of the partner network with https://, e.g. https://www.example.org."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:134
+msgid "This is the address of this multisite."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:136
+msgid "Another change is running at the moment. Please try again."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:138
+msgid "The maximum number of partners is reached. Remove partners you no longer need."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:140
+msgid "The partner already allows requests of this multisite."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:142
+msgid "This partner does not exist (any more)."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:144
+msgid "There is no waiting request of this partner (any more)."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:146
+msgid "The partner could not be reached."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:148
+msgid "The partner refused the request."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:150
+msgid "The answer of the partner could not be read. Is RRZE MSM Network active there in a compatible version?"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:152
+msgid "The partner sent a different key than at the first contact. Compare the fingerprint with the admins of the partner; if the new key is correct, remove the partner and request it again."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:154
+msgid "The change applies here, but the partner could not be informed. Check the connection to the partner later."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:156
+msgid "The partner is blocked and was informed. Its requests are refused; this multisite sends it nothing."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:158
+msgid "The partner is unblocked and was informed. The previous state and permissions apply again."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:160
+msgid "The key was changed and sent to all partners."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:162
+msgid "The new key was sent and confirmed."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:164
+msgid "The inventory of the partner was retrieved."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:166
+msgid "The partner does not allow this multisite to read its inventory, or it is blocked here."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:168
+msgid "The partner is blocked here. Unblock it first."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:170
+msgid "The partner is not blocked."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:172
+msgid "A previous key change is not complete: not all partners have confirmed the new key yet. Send it to them first."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:174
+msgid "The partner has not received the new key of this multisite yet. Send it first."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:176
+msgid "There is no key change to send."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:178
+msgid "The partner does not (yet) accept requests of this multisite."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:180
+msgid "The action failed."
+msgstr ""
+
+#. translators: %s: HTTP status code.
+#: includes/Admin/PartnerMessages.php:193
+msgid "HTTP status %s without an answer of RRZE MSM Network. Is the plugin active there, and is the REST API open for requests without login (e.g. exception for rrze-msm-network/v1 in RRZE Settings)?"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:200
+msgid "the host name could not be resolved."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:202
+msgid "the partner is not in the allowed address ranges of this multisite."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:205
+msgid "the PHP extension cURL is needed for connections to partners."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:207
+msgid "no connection (server down, firewall or certificate error)."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:209
+msgid "this multisite is not in the allowed address ranges of the partner, or the network function is off there."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:211
+msgid "the partner could not check the request back at this multisite (address ranges or firewall here?)."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:213
+msgid "the clocks of the two servers differ by more than five minutes."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:215
+msgid "too many requests; please wait an hour."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:218
+msgid "the partner has too many open requests or partners."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:220
+msgid "the partner knows a different key of this multisite."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:222
+msgid "the partner has blocked this multisite (or is blocked here)."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:224
+msgid "the signature does not match the key the partner knows of this multisite (key change not completed?)."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:227
+msgid "the partner did not accept the new key."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:229
+msgid "the network function is off here or no address range is allowed."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:231
+msgid "this multisite has no usable key for this partner (the previous key expired after a key change?); pair again."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:233
+msgid "the partner has not granted this multisite the permission needed for this request."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:236
+msgid "the partner has not (yet) allowed this multisite."
+msgstr ""
+
+#. translators: %s: technical error code.
+#: includes/Admin/PartnerMessages.php:240
+msgid "error code %s."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:48
+msgid "The network function is switched off or no address range is allowed. Partners can be requested and answered only after this is set in the tab “Network”."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:60
+msgid "This multisite"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:63
+#: includes/Dashboard/InventoryWidget.php:76
+msgid "Address"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:68
+#: includes/Dashboard/InventoryWidget.php:75
+msgid "Name"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:69
+msgid "Key"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:73
+#: includes/Admin/PartnersTab.php:165
+msgid "Fingerprint:"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:74
+msgid "Partners see this fingerprint with your request. Compare it with them by phone or e-mail if you want to be sure. The secret part of the key is never shown."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:80
+msgid "Create key"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:80
+msgid "Create new key"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:82
+msgid "Create a new key? All partners must then be paired again."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:98
+msgid "Change key"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:100
+msgid "Create a new key and send it to all partners? Partners that cannot be reached keep working with the previous key for 30 days."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:101
+msgid "A key change does not help if the key was stolen: whoever has the old key can change it as well. Then block or remove the partners and pair again."
+msgstr ""
+
+#. translators: 1: number of partners, 2: date and time.
+#: includes/Admin/PartnersTab.php:110
+msgid "Key change: %1$s partner has not confirmed the new key yet. The previous key is kept until %2$s; after that, it must pair again."
+msgid_plural "Key change: %1$s partners have not confirmed the new key yet. The previous key is kept until %2$s; after that, they must pair again."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/PartnersTab.php:113
+msgid "Send new key to all of them"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:118
+msgid "Request a multisite"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:122
+msgid "Address of the partner network"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:124
+msgid "The address of the main site of the other network. A super admin there must confirm the request; with that, a counter request for this multisite arrives here."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:125
+msgid "Permissions to ask for"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:126
+msgid "Send request"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:137
+msgid "No partners yet."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:141
+msgid "Partners and the state of the pairing in both directions"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:143
+msgid "Multisite"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:144
+msgid "Requests of this multisite to the partner"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:145
+msgid "Requests of the partner to this multisite"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:146
+msgid "Actions"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Admin/PartnersTab.php:171
+msgid "Blocked here since %s"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:177
+msgid "Has not confirmed the new key of this multisite yet."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:183
+#: includes/Admin/PartnersTab.php:208
+msgid "Granted:"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:183
+#: includes/Admin/PartnersTab.php:204
+msgid "Asked for:"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Admin/PartnersTab.php:188
+msgid "Requested on %s"
+msgstr ""
+
+#. translators: 1: date and time, 2: IP address.
+#: includes/Admin/PartnersTab.php:214
+msgid "Received on %1$s from %2$s"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Admin/PartnersTab.php:238
+msgid "Inventory retrieved on %s"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:240
+msgid "Inventory not retrieved yet"
+msgstr ""
+
+#. translators: %s: reason.
+#: includes/Admin/PartnersTab.php:246
+msgid "Last attempt failed: %s"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:259
+msgid "Unblock"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:259
+msgid "Unblock this partner? The previous state and permissions apply again, and the partner is informed."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:263
+msgid "Send new key"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:268
+msgid "Reject"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:268
+msgid "Reject the request of this multisite?"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:279
+msgid "Send request again"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:284
+msgid "Retrieve inventory"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:288
+msgid "Check connection"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:291
+msgid "Block"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:291
+msgid "Block this partner? All its requests are refused at once and this multisite sends it nothing until it is unblocked. The partner is informed."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:293
+msgid "Remove"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:293
+msgid "Remove this partner here? The partner is not informed; to work together again, both sides must pair again."
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:306
+msgid "Grant to the partner"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:309
+msgid "Ask the partner for"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:312
+msgid "Confirm"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:319
+msgid "Change permissions"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:323
+msgid "Granted to the partner"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:324
+msgid "Save permissions"
+msgstr ""
+
+#: includes/Admin/ScopeFields.php:37
+msgid "No permissions."
+msgstr ""
+
+#. translators: %s: name of the partner multisite.
+#: includes/Dashboard/InventoryWidget.php:41
+msgid "Partner: %s"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:47
+msgid "Inventory of a partner multisite, as it reported it at the last retrieval. The partner sends values its Multisite Manager has already measured; they are as current as its last dashboard run."
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:63
+#: includes/Dashboard/RequestsWidget.php:64
+msgid "Only super admins can see the partners of this multisite."
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Dashboard/InventoryWidget.php:69
+msgid "The last retrieval failed. Shown is the inventory of %s."
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:77
+msgid "Admin email"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:77
+msgid "not stated"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:78
+msgid "Websites"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:79
+msgid "Themes"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:80
+msgid "Plugins"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:81
+msgid "Storage used"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:84
+#: includes/Dashboard/PartnerList.php:62
+msgid "Manage partners"
+msgstr ""
+
+#. translators: 1: number of websites, 2: number of active websites.
+#: includes/Dashboard/InventoryWidget.php:105
+msgid "%1$s (%2$s active)"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:116
+#: includes/Dashboard/InventoryWidget.php:123
+#: includes/Dashboard/InventoryWidget.php:124
+#: includes/Dashboard/InventoryWidget.php:147
+msgid "not measured"
+msgstr ""
+
+#. translators: 1: total size, 2: size of the uploads, 3: size of the database.
+#: includes/Dashboard/InventoryWidget.php:121
+msgid "%1$s (uploads %2$s, database %3$s)"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Dashboard/InventoryWidget.php:131
+msgid "Retrieved %s."
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Dashboard/InventoryWidget.php:138
+msgid "Measured by the partner %s."
+msgstr ""
+
+#: includes/Dashboard/PartnerList.php:50
+msgid "Warning:"
+msgstr ""
+
+#: includes/Dashboard/PartnerList.php:51
+msgid "Error:"
+msgstr ""
+
+#: includes/Dashboard/RequestsWidget.php:42
+msgid "Partner requests and notices"
+msgstr ""
+
+#: includes/Dashboard/RequestsWidget.php:46
+msgid "Requests of other multisites waiting for a decision here, own requests without an answer and notices about partners, such as a block or an incomplete key change."
+msgstr ""
+
+#: includes/Dashboard/RequestsWidget.php:72
+msgid "There are no open requests or notices."
+msgstr ""
+
+#: includes/Dashboard/RequestsWidget.php:80
+msgid "Decision needed:"
+msgstr ""
+
+#. translators: %s: name of the partner multisite.
+#: includes/Dashboard/RequestsWidget.php:105
+msgid "%s is blocked here."
+msgstr ""
+
+#. translators: 1: name of the partner multisite, 2: list of permissions.
+#: includes/Dashboard/RequestsWidget.php:111
+msgid "%1$s asks for access to this multisite (%2$s)."
+msgstr ""
+
+#. translators: %s: name of the partner multisite.
+#: includes/Dashboard/RequestsWidget.php:127
+msgid "The request to %s has not been answered yet."
+msgstr ""
+
+#. translators: %s: name of the partner multisite.
+#: includes/Dashboard/RequestsWidget.php:131
+msgid "The request to %s could not be delivered."
+msgstr ""
+
+#. translators: %s: name of the partner multisite.
+#: includes/Dashboard/RequestsWidget.php:135
+msgid "%s rejected the request of this multisite."
+msgstr ""
+
+#. translators: %s: name of the partner multisite.
+#: includes/Dashboard/RequestsWidget.php:139
+msgid "%s has blocked this multisite."
+msgstr ""
+
+#. translators: 1: name of the partner multisite, 2: date.
+#: includes/Dashboard/RequestsWidget.php:147
+msgid "%1$s has not confirmed the new key of this multisite yet. The previous key is kept until %2$s."
+msgstr ""
+
+#. translators: %s: name of the partner multisite.
+#: includes/Dashboard/RequestsWidget.php:152
+msgid "%s has not confirmed the new key of this multisite, and the previous key has expired. Pair again."
+msgstr ""
+
+#: includes/Dashboard/StatusWidget.php:38
+msgid "Shows whether this multisite can connect to other multisites, and the partner multisites known here with their last known IP address."
+msgstr ""
+
+#. translators: %s: number of allowed address ranges.
+#: includes/Dashboard/StatusWidget.php:64
+msgid "Network function: on (%s allowed address range)."
+msgid_plural "Network function: on (%s allowed address ranges)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Dashboard/StatusWidget.php:68
+msgid "Network function: on, but no address range is allowed. No connections are possible."
+msgstr ""
+
+#: includes/Dashboard/StatusWidget.php:70
+msgid "Network function: off."
+msgstr ""
+
+#: includes/Dashboard/StatusWidget.php:81
+msgid "No partner multisites are known yet."
+msgstr ""
+
+#: includes/Dashboard/StatusWidget.php:82
+msgid "Request a partner"
+msgstr ""
+
+#: includes/Dashboard/StatusWidget.php:87
+msgid "Partner multisite"
+msgstr ""
+
+#: includes/Dashboard/StatusWidget.php:88
+msgid "IP address"
+msgstr ""
+
+#: includes/Dashboard/StatusWidget.php:94
+msgid "(blocked here)"
+msgstr ""
+
+#: includes/Dashboard/StatusWidget.php:96
+msgid "unknown"
+msgstr ""
+
+#: rrze-msm-network.php:100
+msgid "The plugin must be activated network-wide."
+msgstr ""
+
+#. translators: 1: current PHP version, 2: minimum required PHP version.
+#: rrze-msm-network.php:106
+msgid "The server is running PHP version %1$s. The plugin requires at least PHP version %2$s."
+msgstr ""
+
+#. translators: 1: current WordPress version, 2: minimum required WordPress version.
+#: rrze-msm-network.php:115
+msgid "The server is running WordPress version %1$s. The plugin requires at least WordPress version %2$s."
+msgstr ""
+
+#. translators: 1: extension interface version of the Multisite Manager, 2: version required by this plugin.
+#: rrze-msm-network.php:124
+msgid "The extension interface of the RRZE Multisite Manager has version %1$s. The plugin requires a compatible version %2$s."
+msgstr ""
+
+#: rrze-msm-network.php:154
+msgid "The RRZE Multisite Manager did not start its extension interface. Details are in its admin notice or in the error log."
+msgstr ""
+
+#: rrze-msm-network.php:155
+msgid "The plugin requires the RRZE Multisite Manager, activated network-wide."
+msgstr ""
+
+#. translators: 1: plugin name, 2: reason why the plugin is inactive.
+#: rrze-msm-network.php:171
+msgid "Plugin %1$s is inactive: %2$s"
+msgstr ""
