@@ -73,12 +73,14 @@ Permissions of a partner, per direction (`Config::SCOPES`, `Pairing\Scopes`):
 
 | Scope | Allows the partner to | Used by |
 | --- | --- | --- |
-| `inventory:read` | read the inventory of this multisite | stage 2 (not yet) |
+| `inventory:read` | read the inventory of this multisite | `GET /inventory` ([inventory.md](inventory.md)) |
+| `partners:read` | read the list of the other partner multisites of this multisite, with their IP addresses | `GET /partners` ([inventory.md](inventory.md#partner-list)). Tells the partner about third networks |
+| `views:read` | read the dashboard views of the Multisite Manager here, to take them over | `GET /views` ([views.md](views.md)) |
 | `site:export` | have websites of this multisite exported to it (clone, pull) | stage 4 (not yet) |
 
 `site:import` follows once the direction of a clone (pull or push) is decided.
 
-* **Asking:** with the knock (preselected: `Config::DEFAULT_REQUESTED_SCOPES`). "Send request again" asks for the same scopes as last time.
+* **Asking:** with the knock (preselected: `Config::DEFAULT_REQUESTED_SCOPES`, all scopes; untick what is not needed). "Send request again" asks for the same scopes as last time.
 * **Granting:** with the confirmation, only scopes the partner asked for.
 * **Changing:** for a partner allowed here, "Change permissions" sets any known scopes, also more than asked for. The change applies here at once; the partner learns it with a signed `POST /pair/status` (`accepted`, same request ID, new scopes). If the partner cannot be reached, it shows outdated scopes until "Check connection", whose answer carries the current scopes.
 * **Unknown scopes** (newer partner, manipulated input) are dropped wherever scopes are read: request, answer, form, stored record.
@@ -146,6 +148,8 @@ Main site only, and only if the network function is on **and** at least one addr
 | `GET /ping` | as status, plus partner allowed here |
 | `POST /key` | as status; within 30 days after the partner's key change also its previous key |
 | `GET /inventory` | as ping, plus the scope `inventory:read` |
+| `GET /partners` | as ping, plus the scope `partners:read` |
+| `GET /views` | as ping, plus the scope `views:read` |
 | later endpoints | as ping, plus the scope |
 
 * **Once per request:** the result is kept per request object. WordPress calls the `permission_callback` again after the callback, for the `Allow` header (`rest_send_allow_header()`); a second check would find the nonce used and log a false replay.
@@ -162,6 +166,8 @@ Answers carry `Cache-Control: no-store, private`.
 | `GET /ping` | with the stored partner key | test; only for partners allowed here; answers with the scopes granted |
 | `POST /key` | with the stored partner key (repetition: its previous key) | key change of the partner, with proof of the new key |
 | `GET /inventory` | with the stored partner key | summary of the inventory ([inventory.md](inventory.md)) |
+| `GET /partners` | with the stored partner key | other partner multisites with name, address, IP ([inventory.md](inventory.md#partner-list)) |
+| `GET /views` | with the stored partner key | saved dashboard views of the MSM ([views.md](views.md)) |
 
 Errors are JSON `{"protocol": 1, "error": "<code>"}` with HTTP 400, 401, 403, 404, 409, 413, 429 or 503. The codes are deliberately short; the reason is logged on the receiving side.
 

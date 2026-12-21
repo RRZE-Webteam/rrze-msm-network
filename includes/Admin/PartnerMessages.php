@@ -36,6 +36,10 @@ final class PartnerMessages {
         switch ($scope) {
             case 'inventory:read':
                 return __('Read the inventory (websites, plugins, themes)', 'rrze-msm-network');
+            case 'partners:read':
+                return __('Read the list of partner multisites', 'rrze-msm-network');
+            case 'views:read':
+                return __('Take over the dashboard views of the Multisite Manager', 'rrze-msm-network');
             case 'site:export':
                 return __('Export websites to the partner (clone)', 'rrze-msm-network');
             default:
@@ -164,6 +168,16 @@ final class PartnerMessages {
                 return __('The inventory of the partner was retrieved.', 'rrze-msm-network');
             case ActionResult::NO_INVENTORY_ACCESS:
                 return __('The partner does not allow this multisite to read its inventory, or it is blocked here.', 'rrze-msm-network');
+            case ActionResult::VIEWS_TAKEN_OVER:
+                return __('The dashboard views of the partner were taken over. The previous views can be restored once.', 'rrze-msm-network');
+            case ActionResult::VIEWS_RESTORED:
+                return __('The previous dashboard views were restored.', 'rrze-msm-network');
+            case ActionResult::NO_VIEWS_ACCESS:
+                return __('The partner does not allow this multisite to take over its dashboard views, or it is blocked here.', 'rrze-msm-network');
+            case ActionResult::NO_VIEWS_BACKUP:
+                return __('There are no previous dashboard views to restore.', 'rrze-msm-network');
+            case ActionResult::VIEWS_NOT_SAVED:
+                return __('The dashboard views could not be saved. Nothing was changed.', 'rrze-msm-network');
             case ActionResult::BLOCKED:
                 return __('The partner is blocked here. Unblock it first.', 'rrze-msm-network');
             case ActionResult::NOT_BLOCKED:

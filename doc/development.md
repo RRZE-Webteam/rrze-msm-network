@@ -18,6 +18,8 @@ includes/
   Support/              Network-wide lock and fresh reading of network options
   Admin/                Settings tab "Network" with its sections, partner actions, messages, admin assets
   Inventory/            Inventory exchange: endpoint, source, retrieval, storage, cron (doc/inventory.md)
+  PartnerList/          Partner list: endpoint, source, answer check (doc/inventory.md)
+  Views/                Takeover of dashboard views: endpoint, answer check, takeover and restore (doc/views.md)
   Dashboard/            Dashboard view "Network" and its widgets
 src/sass/               SCSS sources; files without leading "_" become build/css/<name>.css
 src/js/                 JavaScript sources; each file becomes build/js/<name>.js
@@ -39,7 +41,7 @@ Logging goes through `Api::getLogger('rrze-msm-network')` only (entries carry th
 
 ## Tab "Network" and dashboard
 
-The plugin registers one tab (`Admin\NetworkSettingsTab`, slug `msm-network`) with the sections *Settings* and *Partners* (`SettingsTabSectionsInterface`, extension interface 1.1.0). The MSM draws the sub tabs, chooses the section (`extension_section`) and calls `setSection()` before rendering and saving. In the section *Partners* `renderFields()` returns `""`, so the MSM draws no form there; the partner forms come from `Admin\PartnersTab` in `renderAdditional()` and return to the section with `Api::getSettingsTabUrl()` (`Admin\PartnersLink`). The dashboard widgets use only the classes the MSM documents for widget content (interface 1.2.0: `rrze-msm-notice`, `rrze-msm-table`, `rrze-msm-widget-footnote`), so they need no styles of their own.
+The plugin registers one tab (`Admin\NetworkSettingsTab`, slug `msm-network`) with the sections *Settings* and *Partners* (`SettingsTabSectionsInterface`, extension interface 1.1.0). The MSM draws the sub tabs, chooses the section (`extension_section`) and calls `setSection()` before rendering and saving. In the section *Partners* `renderFields()` returns `""`, so the MSM draws no form there; the partner forms come from `Admin\PartnersTab` in `renderAdditional()` and return to the section with `Api::getSettingsTabUrl()` (`Admin\PartnersLink`). The plugin requires extension interface 1.3.0 (`Config::REQUIRED_EXTENSION_API_VERSION`), because of `Views` for the takeover of dashboard views. The dashboard widgets use only the classes the MSM documents for widget content (interface 1.2.0: `rrze-msm-notice`, `rrze-msm-table`, `rrze-msm-widget-footnote`), so they need no styles of their own.
 
 The dashboard view `msm-network` comes with `rrze_msm_extension_views`, the widgets `msm_network_status` and `msm_network_requests` with `rrze_msm_extension_widgets` (`Dashboard\`). They read stored state only. Partner names, IP addresses and requests are shown to super admins with `manage_network_options` only, like the tab; other users of the MSM dashboard see whether the network function is on.
 
@@ -98,6 +100,8 @@ composer check
 * `tests/Standalone/rest-routes.php`: the REST routes exist only with the network function on and at least one range, only on the main site.
 * `tests/Standalone/dashboard.php`: the dashboard widgets (interface, states of the network function, partner list with escaping and sorting, requests with decisions first, details only for super admins) and the sections of the tab "Network".
 * `tests/Standalone/inventory.php`: inventory exchange between simulated multisites: fields from the MSM snapshot, cron run and button, logging of changes, failure keeps the last data, scope withdrawn, blocked, answer checks, the real route without the scope. The simulated multisites are shared with `pairing.php` (`tests/Support/test-network.php`).
+* `tests/Standalone/partner-list.php`: partner list between simulated multisites: who is listed (both directions, not blocked, not the asking partner, with IP), retrieval only with the scope, failure and invalid answer keep the last list, partner down, logging, answer checks, refusal of the real route.
+* `tests/Standalone/views.php`: takeover of dashboard views between simulated multisites (Views double of the MSM): refusal without the scope, takeover, backup and restore, failures without change, logging, answer checks, forms.
 * `tests/Standalone/inventory-schedule.php`: the cron event of the retrieval: default daily, scheduled again only when the interval changes, removed when switched off, only schedules of WordPress.
 * `tests/Standalone/languages.php`: choice of the translation catalog, du/Sie forms.
 * `tests/Standalone/security.php`: key pair, request signatures (every signed part), replay protection, sender address behind proxies, network URLs, address check and pinning of the HTTP client.

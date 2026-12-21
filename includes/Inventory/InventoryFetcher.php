@@ -9,6 +9,7 @@ use RRZE\MsmNetwork\Pairing\ActionResult;
 use RRZE\MsmNetwork\Pairing\Messenger;
 use RRZE\MsmNetwork\Pairing\PartnerStore;
 use RRZE\MsmNetwork\Pairing\Protocol;
+use RRZE\MsmNetwork\PartnerList\PartnerListAnswer;
 use RRZE\MsmNetwork\Support\NetworkLock;
 use RRZE\MultisiteManager\Extension\Logger;
 
@@ -20,7 +21,9 @@ defined('ABSPATH') || exit;
  * one of them on request of an admin (refreshOne()). Only partners that
  * allow this multisite with the scope inventory:read and are not blocked
  * here; stored inventories of other partners are deleted. A failing
- * partner keeps its last inventory and blocks nothing.
+ * partner keeps its last inventory and blocks nothing. With the inventory
+ * also the list of the other partner multisites of the partner
+ * (GET /partners), if the partner allows it with the scope partners:read.
  */
 final class InventoryFetcher {
     private ConnectionPolicy $policy;
@@ -29,14 +32,16 @@ final class InventoryFetcher {
     private Messenger $messenger;
     private NetworkLock $lock;
     private Logger $logger;
+    private string $ownUrl;
 
-    public function __construct(ConnectionPolicy $policy, PartnerStore $partners, InventoryStore $store, Messenger $messenger, NetworkLock $lock, Logger $logger) {
+    public function __construct(ConnectionPolicy $policy, PartnerStore $partners, InventoryStore $store, Messenger $messenger, NetworkLock $lock, Logger $logger, string $ownUrl) {
         $this->policy = $policy;
         $this->partners = $partners;
         $this->store = $store;
         $this->messenger = $messenger;
         $this->lock = $lock;
         $this->logger = $logger;
+        $this->ownUrl = $ownUrl;
     }
 
     /** Partner whose inventory this multisite may read. */
@@ -79,6 +84,7 @@ final class InventoryFetcher {
                 $entry = $this->fetch($record, $previous);
                 $this->store->put($id, $entry);
                 $this->logRun($record, $previous, $entry);
+                $this->logList($record, $previous, $entry, false);
             }
 
             $this->store->save();
@@ -126,6 +132,7 @@ final class InventoryFetcher {
         }
 
         $this->logger->audit('RRZE-MSM-Network: Inventory received', ['user_id' => $userId, 'partner' => $record['url']]);
+        $this->logList($record, null, $entry, true);
 
         return ActionResult::success(ActionResult::INVENTORY_RECEIVED);
     }
@@ -157,6 +164,45 @@ final class InventoryFetcher {
             $entry['fetched_at'] = $now;
         }
 
+        return $this->fetchList($record, $previous, $entry);
+    }
+
+    /**
+     * Partner list in $entry: null without the scope; after a failed
+     * inventory request (partner down) the previous list unchanged; after a
+     * failed list request the previous list with the error.
+     */
+    private function fetchList(array $record, ?array $previous, array $entry): array {
+        $result = null;
+        $data = null;
+        $list = null;
+
+        $entry['partners'] = $previous['partners'] ?? null;
+        $entry['partners_error'] = (string)($previous['partners_error'] ?? '');
+
+        if (!in_array(Config::PARTNERS_SCOPE, $record['outbound_scopes'], true)) {
+            $entry['partners'] = null;
+            $entry['partners_error'] = '';
+            return $entry;
+        }
+
+        if ($entry['error'] !== '') {
+            return $entry;
+        }
+
+        $result = $this->messenger->sendSigned('GET', $record['url'], Protocol::ROUTE_PARTNERS, null, $record['key_pending']);
+        $data = $result->getJson();
+
+        if ($result->getError() !== '') {
+            $entry['partners_error'] = ActionResult::UNREACHABLE . ':' . $result->getError();
+        } elseif ($result->getStatus() !== 200) {
+            $entry['partners_error'] = ActionResult::REFUSED . ':' . Protocol::cleanCode(is_array($data) ? ($data['error'] ?? null) : null);
+        } else {
+            $list = PartnerListAnswer::parse($data, $record['url'], $this->ownUrl);
+            $entry['partners_error'] = $list === null ? ActionResult::INVALID_ANSWER : '';
+            $entry['partners'] = $list ?? $entry['partners'];
+        }
+
         return $entry;
     }
 
@@ -168,6 +214,25 @@ final class InventoryFetcher {
             if (!isset($records[$id]) || !self::isEligible($records[$id])) {
                 $this->store->remove($id);
             }
+        }
+    }
+
+    /**
+     * Partner list: a failure always on the button ($always) or as change of
+     * state, the same failure again only as info; success is part of the
+     * entry "Inventory received".
+     */
+    private function logList(array $record, ?array $previous, array $entry, bool $always): void {
+        $context = ['partner' => $record['url'], 'result' => $entry['partners_error']];
+
+        if ($entry['partners_error'] === '' || $entry['error'] !== '') {
+            return;
+        }
+
+        if ($always || ($previous['partners_error'] ?? '') === '') {
+            $this->logger->warning('RRZE-MSM-Network: Partner list retrieval failed', $context);
+        } else {
+            $this->logger->info('RRZE-MSM-Network: Partner list retrieval failed', $context);
         }
     }
 

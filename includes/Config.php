@@ -17,7 +17,7 @@ class Config {
     // Version of the MSM extension interface this plugin is written for
     // (doc/extension-api.md of the MSM). Compatible: same major version and
     // at least this version.
-    public const REQUIRED_EXTENSION_API_VERSION = '1.2.0';
+    public const REQUIRED_EXTENSION_API_VERSION = '1.3.0';
 
     // Slug of the settings tab on the MSM settings page. Must match the
     // pattern of the MSM (Config::EXTENSION_ID_PATTERN) and carries the
@@ -82,6 +82,14 @@ class Config {
     // interval of the background retrieval from all partners, lock of a run
     // (Api::acquireLock(), so two runs never fetch at the same time).
     public const INVENTORY_SCOPE = 'inventory:read';
+    // Other partner multisites (GET /partners), retrieved with the inventory.
+    public const PARTNERS_SCOPE = 'partners:read';
+    // Most entries taken from the partner list of one partner.
+    public const MAX_PARTNER_LIST = 500;
+    // Dashboard views of a partner (GET /views), taken over per button.
+    public const VIEWS_SCOPE = 'views:read';
+    // Most views taken from one answer (the MSM limits them again).
+    public const MAX_VIEWS = 50;
     public const INVENTORY_CRON_HOOK = 'rrze_msm_network_inventory_refresh';
     // Intervals to choose in the settings (decision of the user, 18.12.2026):
     // setting value => WP-Cron schedule. Only schedules of WordPress itself
@@ -149,10 +157,16 @@ class Config {
     // of a newer partner are dropped. site:import is left out until the
     // direction (pull/push, workbook 1.1) is decided.
     // - inventory:read: read the inventory (stage 2).
+    // - partners:read: read the list of the other partner multisites (wish
+    //   of the user, 21.12.2026).
+    // - views:read: read the dashboard views of the Multisite Manager, so
+    //   the partner can take them over (wish of the user, 21.12.2026).
     // - site:export: export a website to the partner (clone, pull).
-    // DEFAULT_REQUESTED_SCOPES: preselected when requesting a partner.
-    public const SCOPES = ['inventory:read', 'site:export'];
-    public const DEFAULT_REQUESTED_SCOPES = ['inventory:read'];
+    // DEFAULT_REQUESTED_SCOPES: preselected when requesting a partner; all
+    // scopes (wish of the user, 21.12.2026). The receiver still decides
+    // what to grant.
+    public const SCOPES = ['inventory:read', 'partners:read', 'views:read', 'site:export'];
+    public const DEFAULT_REQUESTED_SCOPES = self::SCOPES;
 
     // Limits of the messages between multisites: bytes of a request body and
     // of a response, characters of a partner name and URL.

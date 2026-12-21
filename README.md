@@ -31,7 +31,7 @@ Developer documentation: [doc/](doc/README.md).
 * HTTPS for the network address (the identity of a multisite is its HTTPS address)
 * A unique `AUTH_KEY` in `wp-config.php` (the own key is stored encrypted with a key derived from it)
 * The REST API must answer requests without login for the namespace `rrze-msm-network/v1` on the main site. With **RRZE Settings** and a restricted REST API, add `rrze-msm-network/v1` to the REST exceptions (or the server addresses of the partners to the allowed networks); otherwise every pairing fails with HTTP 403. This applies to both sides of a pairing.
-* [RRZE Multisite Manager](https://github.com/RRZE-Webteam/rrze-multisite-manager), activated network-wide, with extension interface 1.2 or newer 1.x (from MSM 1.4.22-7)
+* [RRZE Multisite Manager](https://github.com/RRZE-Webteam/rrze-multisite-manager), activated network-wide, with extension interface 1.3 or newer 1.x (from MSM 1.4.24-1)
 
 ## Installation
 
@@ -53,7 +53,9 @@ The plugin adds the dashboard view *Network* to the MSM dashboard. Super admins 
 
 * **Network function**: whether the network function is on, off, or on without an allowed address range; for super admins also the known partner multisites with name and last known IP address.
 * **Partner requests and notices** (super admins only): requests of other multisites waiting for a decision here and partners with an unconfirmed key change first, then own requests without an answer or that failed, rejections and blocks in both directions.
-* **Partner: <name>**, one per partner whose inventory was retrieved (super admins only): name, address and admin email of the partner network, numbers of websites, themes and plugins, storage used, and when it was retrieved and measured. Retrieved in the background (once a day by default; twice a day or once a week in the settings) and with the button *Retrieve inventory* in the partner row; only from partners that allowed this multisite to read their inventory ([doc/inventory.md](doc/inventory.md)).
+* **Partner: <name>**, one per partner whose inventory was retrieved (super admins only): name, address and admin email of the partner network, numbers of websites, themes and plugins, storage used, and when it was retrieved and measured; if the partner allows it, also its other partner networks with IP address. Retrieved in the background (once a day by default; twice a day or once a week in the settings) and with the button *Retrieve inventory* in the partner row; only from partners that allowed this multisite to read their inventory ([doc/inventory.md](doc/inventory.md)).
+
+**Taking over dashboard views:** with the button *Take over dashboard views* in the partner row, super admins replace all dashboard views of this multisite with the saved views of a partner that allows it. The previous views are kept and can be restored once ([doc/views.md](doc/views.md)).
 
 Details: [doc/settings.md](doc/settings.md), [doc/pairing.md](doc/pairing.md).
 
@@ -65,7 +67,7 @@ Network activation only (`Network: true`). All settings are network-wide (networ
 
 The plugin connects only to other multisite installations that a super admin requested as partners, over HTTPS, and only to addresses in the allowed ranges. No third-party services.
 
-Transmitted in this version: the address (network URL) and name of the own network, its public key, random request IDs, the permissions asked for and granted, the decision about a request, and signed test requests. Partners allowed to read the inventory also get its summary: name, address and **admin email** of the network, numbers of websites, plugins and themes, storage used and the time of the measurement ([doc/inventory.md](doc/inventory.md)). The admin email is personal data if it belongs to a person. No content of websites. Partners store the address the request came from in their partner list.
+Transmitted in this version: the address (network URL) and name of the own network, its public key, random request IDs, the permissions asked for and granted, the decision about a request, and signed test requests. Partners allowed to read the inventory also get its summary: name, address and **admin email** of the network, numbers of websites, plugins and themes, storage used and the time of the measurement ([doc/inventory.md](doc/inventory.md)). The admin email is personal data if it belongs to a person. Partners allowed to read the partner list get name, address and last known IP address of the other partner multisites; the listed multisites are not asked. Partners allowed to take over the dashboard views get the saved views of the MSM (names, widget lists, widths; no personal data). No content of websites. Partners store the address the request came from in their partner list.
 
 ## Data storage
 
@@ -73,7 +75,7 @@ Transmitted in this version: the address (network URL) and name of the own netwo
 * Network option `rrze_msm_network_keypair`: own Ed25519 key pair; the secret key encrypted (libsodium secretbox, key derived from `AUTH_KEY`). Never shown or sent. After a key change also the previous key pair, encrypted the same way, for at most 30 days.
 * Network option `rrze_msm_network_partners`: partners (address, name, public key, state of the pairing and permissions in both directions, block, last known IP address, address and time of requests, the partner's previous key for 30 days after its key change).
 * Network option `rrze_msm_network_nonces`: hashes of used request nonces, for 15 minutes (replay protection).
-* Network option `rrze_msm_network_inventory`: the inventories retrieved from partners (summary above, including their admin email), until the partner no longer allows it or is removed.
+* Network option `rrze_msm_network_inventory`: the inventories and partner lists retrieved from partners (summary above, including their admin email and the IP addresses of third networks), until the partner no longer allows it or is removed.
 * WP-Cron event `rrze_msm_network_inventory_refresh` on the main site (retrieval in the chosen interval), removed on deactivation.
 * Site transients `rrze_msm_network_rejected_settings_<user ID>` and `rrze_msm_network_partner_result_<user ID>`: rejected input and the result of the last action, for at most five minutes; `rrze_msm_network_knocks_<hash>`: number of requests per sender address, for one hour.
 
@@ -87,4 +89,4 @@ The RRZE WordPress standard (1.2.7, 17) requires network-wide API keys on the FA
 
 The plugin uses the hooks of the MSM extension interface (`rrze_msm_loaded`, `rrze_msm_extension_settings_tabs`). It does not provide hooks of its own yet.
 
-REST routes for other multisites (namespace `rrze-msm-network/v1`, main site only, registered only while the network function is on and at least one address range is allowed; otherwise they do not exist, also not in the REST index): `POST /pair`, `GET /pair/outgoing/<id>`, `POST /pair/status`, `GET /ping`, `POST /key`, `GET /inventory`. They are not meant for browsers or other clients; access is decided by address range, signature and pairing ([doc/pairing.md](doc/pairing.md)).
+REST routes for other multisites (namespace `rrze-msm-network/v1`, main site only, registered only while the network function is on and at least one address range is allowed; otherwise they do not exist, also not in the REST index): `POST /pair`, `GET /pair/outgoing/<id>`, `POST /pair/status`, `GET /ping`, `POST /key`, `GET /inventory`, `GET /partners`, `GET /views`. They are not meant for browsers or other clients; access is decided by address range, signature and pairing ([doc/pairing.md](doc/pairing.md)).

@@ -23,6 +23,8 @@ final class ActionResult {
     public const KEY_ROTATED = 'key_rotated';
     public const KEY_SENT = 'key_sent';
     public const INVENTORY_RECEIVED = 'inventory_received';
+    public const VIEWS_TAKEN_OVER = 'views_taken_over';
+    public const VIEWS_RESTORED = 'views_restored';
 
     // Failure.
     public const DISABLED = 'disabled';
@@ -50,6 +52,9 @@ final class ActionResult {
     public const REPLY_FAILED = 'reply_failed';
     public const PING_NOT_ACCEPTED = 'ping_not_accepted';
     public const NO_INVENTORY_ACCESS = 'no_inventory_access';
+    public const NO_VIEWS_ACCESS = 'no_views_access';
+    public const NO_VIEWS_BACKUP = 'no_views_backup';
+    public const VIEWS_NOT_SAVED = 'views_not_saved';
 
     private string $code;
     private bool $ok;

@@ -7,6 +7,7 @@ use RRZE\MsmNetwork\Inventory\InventoryFetcher;
 use RRZE\MsmNetwork\Pairing\ActionResult;
 use RRZE\MsmNetwork\Pairing\PairingActions;
 use RRZE\MsmNetwork\Pairing\PartnerControl;
+use RRZE\MsmNetwork\Views\ViewsTakeover;
 
 defined('ABSPATH') || exit;
 
@@ -30,6 +31,8 @@ final class PartnerActionHandler {
     public const OP_ROTATE_KEY = 'rotate_key';
     public const OP_SEND_KEY = 'send_key';
     public const OP_INVENTORY = 'inventory';
+    public const OP_VIEWS = 'views';
+    public const OP_RESTORE_VIEWS = 'restore_views';
 
     private const NONCE_PREFIX = 'rrze_msm_network_partner_';
     private const RESULT_TRANSIENT = 'rrze_msm_network_partner_result_';
@@ -38,10 +41,12 @@ final class PartnerActionHandler {
     private PartnerControl $control;
     private PartnersLink $link;
     private InventoryFetcher $fetcher;
+    private ViewsTakeover $views;
 
-    public function __construct(PairingActions $actions, PartnerControl $control, PartnersLink $link, InventoryFetcher $fetcher) {
+    public function __construct(PairingActions $actions, PartnerControl $control, PartnersLink $link, InventoryFetcher $fetcher, ViewsTakeover $views) {
         $this->link = $link;
         $this->fetcher = $fetcher;
+        $this->views = $views;
         $this->actions = $actions;
         $this->control = $control;
     }
@@ -124,6 +129,12 @@ final class PartnerActionHandler {
                 break;
             case self::OP_INVENTORY:
                 $result = $this->fetcher->refreshOne($partner, $userId);
+                break;
+            case self::OP_VIEWS:
+                $result = $this->views->takeOver($partner, $userId);
+                break;
+            case self::OP_RESTORE_VIEWS:
+                $result = $this->views->restore($userId);
                 break;
             default:
                 $result = ActionResult::failure(ActionResult::NOT_FOUND);

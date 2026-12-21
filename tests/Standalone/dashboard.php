@@ -222,6 +222,13 @@ namespace {
     $html = (new InventoryWidget($inventoryPartner, ['data' => $inventoryData, 'fetched_at' => $now - 7200, 'checked_at' => $now, 'error' => 'unreachable:connection_failed'], $link))->render();
     check(substr_count($html, 'not measured') === 2 && str_contains($html, 'not stated') && !str_contains($html, 'Measured by the partner'), 'inventory: missing values "not measured", no email "not stated"');
     check(str_contains($html, 'is-warning') && str_contains($html, 'The last retrieval failed.'), 'inventory: failed retrieval as warning, last data shown');
+    check(!str_contains($html, 'Partner networks'), 'inventory: no partner list row without the scope');
+    $listEntry = ['data' => $inventoryData, 'fetched_at' => $now, 'checked_at' => $now, 'error' => '', 'partners' => [['name' => 'Eta <script>x</script>', 'url' => 'https://eta.example', 'address' => '192.0.2.70'], ['name' => '', 'url' => 'https://theta.example', 'address' => '']], 'partners_error' => ''];
+    $html = (new InventoryWidget($inventoryPartner, $listEntry, $link))->render();
+    check(str_contains($html, 'Partner networks') && str_contains($html, '<li><a href="https://eta.example">Eta &lt;script&gt;x&lt;/script&gt;</a> (192.0.2.70)</li>') && str_contains($html, '<li><a href="https://theta.example">https://theta.example</a></li>') && !str_contains($html, '<script>'), 'inventory: partner networks with link and IP, escaped; address as name if none');
+    check(!str_contains($html, 'could not be retrieved again'), 'inventory: no list warning without error');
+    $html = (new InventoryWidget($inventoryPartner, array_merge($listEntry, ['partners' => [], 'partners_error' => 'refused:missing_scope']), $link))->render();
+    check(str_contains($html, 'Partner networks</th><td>none') && str_contains($html, 'could not be retrieved again'), 'inventory: empty list "none", failure of the list noted');
     $GLOBALS['super_admin'] = false;
     check(!str_contains($widget->render(), 'zeta'), 'inventory: nothing for other users');
     $GLOBALS['super_admin'] = true;

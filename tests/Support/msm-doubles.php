@@ -89,6 +89,49 @@ final class Inventory {
     }
 }
 
+/**
+ * Saved dashboard views of one simulated MSM (interface 1.3.0). replace()
+ * keeps the previous views as backup like the MSM; $failReplace simulates
+ * an option that cannot be written.
+ */
+final class Views {
+    public array $saved = [];
+    public ?array $backup = null;
+    public int $backupTime = 0;
+    public bool $failReplace = false;
+
+    public function export(): array {
+        return $this->saved;
+    }
+
+    public function replace(array $views): bool {
+        if ($this->failReplace) {
+            return false;
+        }
+
+        $this->backup = $this->saved;
+        $this->backupTime = time();
+        $this->saved = $views;
+
+        return true;
+    }
+
+    public function getBackupTime(): int {
+        return $this->backup !== null ? $this->backupTime : 0;
+    }
+
+    public function restoreBackup(): bool {
+        if ($this->backup === null) {
+            return false;
+        }
+
+        $this->saved = $this->backup;
+        $this->backup = null;
+
+        return true;
+    }
+}
+
 /** Locks of one simulated database; a held key cannot be taken again. */
 final class Api {
     public array $locks = [];

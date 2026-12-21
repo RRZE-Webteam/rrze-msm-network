@@ -19,6 +19,10 @@ namespace {
     use RRZE\MsmNetwork\Network\Transport;
     use RRZE\MsmNetwork\Inventory\InventoryEndpoint;
     use RRZE\MsmNetwork\Inventory\InventorySource;
+    use RRZE\MsmNetwork\PartnerList\PartnerListEndpoint;
+    use RRZE\MsmNetwork\PartnerList\PartnerListSource;
+    use RRZE\MsmNetwork\Views\ViewsEndpoint;
+    use RRZE\MultisiteManager\Extension\Views;
     use RRZE\MsmNetwork\Pairing\Messenger;
     use RRZE\MsmNetwork\Pairing\PairingEndpoints;
     use RRZE\MsmNetwork\Pairing\KeyEndpoint;
@@ -97,6 +101,8 @@ namespace {
             ),
             new KeyEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new PartnerStore($lock), new Logger(), 'https://a.example.org'),
             new InventoryEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new InventorySource(new Inventory(), 'https://a.example.org', 'A'), new Logger()),
+            new PartnerListEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new PartnerListSource(new PartnerStore($lock)), new Logger(), 'https://a.example.org'),
+            new ViewsEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new Views(), new Logger(), 'https://a.example.org'),
             $settings,
             $policy
         );
@@ -120,8 +126,8 @@ namespace {
     $restRoutes = routesFor(true, '192.0.2.0/24');
     check($restRoutes->register() === true && $GLOBALS['actions'] === ['rest_api_init', 'rest_request_after_callbacks'], 'switch on, with range: routes on rest_api_init, protocol errors on rest_request_after_callbacks');
     $restRoutes->registerRoutes();
-    check(count($GLOBALS['routes']) === 6 && in_array('rrze-msm-network/v1/pair', $GLOBALS['routes'], true) && in_array('rrze-msm-network/v1/inventory', $GLOBALS['routes'], true), 'switch on, with range: six routes, inventory included');
-    check(count($GLOBALS['permissions']) === 6 && !in_array('__return_true', $GLOBALS['permissions'], true) && count(array_unique($GLOBALS['permissions'])) === 6, 'every route has its own access check in permission_callback');
+    check(count($GLOBALS['routes']) === 8 && in_array('rrze-msm-network/v1/partners', $GLOBALS['routes'], true) && in_array('rrze-msm-network/v1/views', $GLOBALS['routes'], true), 'switch on, with range: eight routes, partners and views included');
+    check(count($GLOBALS['permissions']) === 8 && !in_array('__return_true', $GLOBALS['permissions'], true) && count(array_unique($GLOBALS['permissions'])) === 8, 'every route has its own access check in permission_callback');
 
     $GLOBALS['routes'] = [];
     $GLOBALS['is_main_site'] = false;

@@ -56,6 +56,11 @@ namespace {
     use RRZE\MsmNetwork\Inventory\InventoryFetcher;
     use RRZE\MsmNetwork\Inventory\InventorySource;
     use RRZE\MsmNetwork\Inventory\InventoryStore;
+    use RRZE\MsmNetwork\PartnerList\PartnerListEndpoint;
+    use RRZE\MsmNetwork\PartnerList\PartnerListSource;
+    use RRZE\MsmNetwork\Views\ViewsEndpoint;
+    use RRZE\MsmNetwork\Views\ViewsTakeover;
+    use RRZE\MultisiteManager\Extension\Views;
     use RRZE\MultisiteManager\Extension\Api;
     use RRZE\MultisiteManager\Extension\Inventory;
     use RRZE\MultisiteManager\Extension\Logger;
@@ -80,6 +85,8 @@ namespace {
         public Inventory $inventory;
         public InventoryStore $inventoryStore;
         public InventoryFetcher $fetcher;
+        public Views $views;
+        public ViewsTakeover $takeover;
         /** @var list<bool> Per request of any network: the second access check (Allow header) gave the same result. */
         public static array $allowHeader = [];
         /** @var list<IncomingRequest> Requests this network received. */
@@ -119,12 +126,16 @@ namespace {
                 'Network ' . $host
             );
             $this->inventory = new Inventory();
+            $this->views = new Views();
+            $this->takeover = new ViewsTakeover($policy, $this->store, $messenger, $this->views, $this->logger);
             $this->inventoryStore = new InventoryStore();
-            $this->fetcher = new InventoryFetcher($policy, $this->store, $this->inventoryStore, $messenger, $lock, $this->logger);
+            $this->fetcher = new InventoryFetcher($policy, $this->store, $this->inventoryStore, $messenger, $lock, $this->logger, $this->url);
             $this->routes = new RestRoutes(
                 $endpoints,
                 new KeyEndpoint($authenticator, $this->store, $this->logger, $this->url),
                 new InventoryEndpoint($authenticator, new InventorySource($this->inventory, $this->url, 'Network ' . $host), $this->logger),
+                new PartnerListEndpoint($authenticator, new PartnerListSource($this->store), $this->logger, $this->url),
+                new ViewsEndpoint($authenticator, $this->views, $this->logger, $this->url),
                 $settings,
                 $policy
             );
@@ -189,6 +200,16 @@ namespace {
             } else {
                 $result = $this->fetcher->refreshOne($partnerId, 1);
             }
+
+            self::leave($previous);
+
+            return $result;
+        }
+
+        /** Button "Take over dashboard views" ($partnerId) or "Restore previous views" (""). */
+        public function views(string $partnerId = ''): ActionResult {
+            $previous = self::enter($this);
+            $result = $partnerId !== '' ? $this->takeover->takeOver($partnerId, 1) : $this->takeover->restore(1);
 
             self::leave($previous);
 
@@ -282,6 +303,12 @@ namespace {
             } elseif ($route === Protocol::ROUTE_INVENTORY) {
                 $permit = 'permitInventory';
                 $callback = 'inventory';
+            } elseif ($route === Protocol::ROUTE_PARTNERS) {
+                $permit = 'permitPartners';
+                $callback = 'partners';
+            } elseif ($route === Protocol::ROUTE_VIEWS) {
+                $permit = 'permitViews';
+                $callback = 'views';
             }
 
             if ($permit === '') {

@@ -48,7 +48,7 @@ class Main {
             new Network\HttpClient($this->policy, new Network\WordPressTransport($this->plugin->getVersion())),
             $this->ownUrl
         );
-        $fetcher = new Inventory\InventoryFetcher($this->policy, $this->partners, $this->inventory, $messenger, $lock, $this->logger);
+        $fetcher = new Inventory\InventoryFetcher($this->policy, $this->partners, $this->inventory, $messenger, $lock, $this->logger, $this->ownUrl);
         (new Inventory\InventorySchedule($this->policy, $this->settings, $fetcher))->register();
 
         add_filter('rrze_msm_extension_settings_tabs', [$this, 'addSettingsTabs']);
@@ -75,6 +75,8 @@ class Main {
                 new Inventory\InventorySource($this->api->getInventory(), $this->ownUrl, $this->ownName),
                 $this->logger
             ),
+            new PartnerList\PartnerListEndpoint($authenticator, new PartnerList\PartnerListSource($this->partners), $this->logger, $this->ownUrl),
+            new Views\ViewsEndpoint($authenticator, $this->api->getViews(), $this->logger, $this->ownUrl),
             $this->settings,
             $this->policy
         );
@@ -85,7 +87,8 @@ class Main {
                 new Pairing\PairingActions($this->policy, $this->keys, $this->partners, $messenger, $this->logger, $this->ownUrl, $this->ownName),
                 new Pairing\PartnerControl($this->policy, $this->keys, $this->partners, $messenger, $this->logger, $this->ownUrl, $this->ownName),
                 new Admin\PartnersLink($this->api),
-                $fetcher
+                $fetcher,
+                new Views\ViewsTakeover($this->policy, $this->partners, $messenger, $this->api->getViews(), $this->logger)
             );
             $handler->register();
 
@@ -100,7 +103,7 @@ class Main {
             $this->settings,
             $this->policy,
             $this->logger,
-            new Admin\PartnersTab($this->policy, $this->keys, $this->partners, $this->ownUrl, $this->ownName, $this->inventory)
+            new Admin\PartnersTab($this->policy, $this->keys, $this->partners, $this->ownUrl, $this->ownName, $this->inventory, $this->api->getViews())
         );
 
         return $tabs;

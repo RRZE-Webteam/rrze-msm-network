@@ -79,6 +79,12 @@ final class InventoryWidget implements WidgetInterface {
         $html .= $this->row(__('Themes', 'rrze-msm-network'), self::number($data['themes']));
         $html .= $this->row(__('Plugins', 'rrze-msm-network'), self::number($data['plugins']));
         $html .= $this->row(__('Storage used', 'rrze-msm-network'), $this->storage($data));
+
+        // Only if the partner allows this multisite to read its partner list.
+        if (is_array($this->entry['partners'] ?? null)) {
+            $html .= $this->row(__('Partner networks', 'rrze-msm-network'), $this->partnerList($this->entry['partners']));
+        }
+
         $html .= '</tbody></table>';
 
         return $html . '<p class="rrze-msm-widget-footnote">' . esc_html($this->footnote($data)) . ' <a href="' . esc_url($this->link->url()) . '">' . esc_html__('Manage partners', 'rrze-msm-network') . '</a></p>';
@@ -123,6 +129,32 @@ final class InventoryWidget implements WidgetInterface {
             $uploads === null ? __('not measured', 'rrze-msm-network') : size_format($uploads),
             $database === null ? __('not measured', 'rrze-msm-network') : size_format($database)
         ));
+    }
+
+    /** Other partner multisites of the partner: name with link, IP address. */
+    private function partnerList(array $networks): string {
+        $html = '';
+        $item = [];
+
+        if ($networks === []) {
+            $html = esc_html__('none', 'rrze-msm-network');
+        } else {
+            $html = '<ul class="rrze-msm-network-partner-networks">';
+
+            foreach ($networks as $item) {
+                $html .= '<li><a href="' . esc_url($item['url']) . '">' . esc_html($item['name'] !== '' ? $item['name'] : $item['url']) . '</a>';
+                $html .= $item['address'] !== '' ? ' (' . esc_html($item['address']) . ')' : '';
+                $html .= '</li>';
+            }
+
+            $html .= '</ul>';
+        }
+
+        if (($this->entry['partners_error'] ?? '') !== '') {
+            $html .= '<p class="description">' . esc_html__('The list could not be retrieved again; shown is the last one received.', 'rrze-msm-network') . '</p>';
+        }
+
+        return $html;
     }
 
     private function footnote(array $data): string {

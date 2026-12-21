@@ -2,15 +2,15 @@
 # This file is distributed under the GNU General Public License v3.
 msgid ""
 msgstr ""
-"Project-Id-Version: RRZE MSM Network 0.1.2\n"
+"Project-Id-Version: RRZE MSM Network 0.1.3\n"
 "Report-Msgid-Bugs-To: https://github.com/RRZE-Webteam/rrze-msm-network/issues\n"
 "Last-Translator: RRZE-Webteam <webmaster@fau.de>\n"
 "Language-Team: RRZE-Webteam <webmaster@fau.de>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T15:59:39+00:00\n"
-"PO-Revision-Date: 2026-12-18 15:59+0000\n"
+"POT-Creation-Date: 2026-12-21T16:14:16+00:00\n"
+"PO-Revision-Date: 2026-12-21 16:14+0000\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: rrze-msm-network\n"
 
@@ -60,7 +60,7 @@ msgid "How often this multisite retrieves the inventory of the partners that all
 msgstr ""
 
 #: includes/Admin/NetworkSettingsTab.php:50
-#: includes/Main.php:151
+#: includes/Main.php:154
 msgid "Network"
 msgstr ""
 
@@ -69,7 +69,7 @@ msgid "Settings"
 msgstr ""
 
 #: includes/Admin/NetworkSettingsTab.php:57
-#: includes/Admin/PartnersTab.php:134
+#: includes/Admin/PartnersTab.php:139
 msgid "Partners"
 msgstr ""
 
@@ -203,7 +203,7 @@ msgstr ""
 msgid "this is not a valid IP address."
 msgstr ""
 
-#: includes/Admin/PartnerActionHandler.php:86
+#: includes/Admin/PartnerActionHandler.php:91
 msgid "You are not allowed to manage partners."
 msgstr ""
 
@@ -224,531 +224,585 @@ msgid "Read the inventory (websites, plugins, themes)"
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:40
+msgid "Read the list of partner multisites"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:42
+msgid "Take over the dashboard views of the Multisite Manager"
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:44
 msgid "Export websites to the partner (clone)"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:55
+#: includes/Admin/PartnerMessages.php:59
+#: includes/Dashboard/InventoryWidget.php:140
 msgid "none"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:61
+#: includes/Admin/PartnerMessages.php:65
 msgid "Key available."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:63
+#: includes/Admin/PartnerMessages.php:67
 msgid "No key yet. It is created with the first request, or now with the button."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:65
+#: includes/Admin/PartnerMessages.php:69
 msgid "The key cannot be read, probably because the security keys (AUTH_KEY) in wp-config.php were changed. Create a new key and pair again with all partners."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:67
+#: includes/Admin/PartnerMessages.php:71
 msgid "The PHP extension sodium is missing. Without it this multisite cannot sign requests."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:69
+#: includes/Admin/PartnerMessages.php:73
 msgid "AUTH_KEY in wp-config.php is missing, too short or still the placeholder. Without it the key cannot be stored securely; no pairing is possible."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:76
+#: includes/Admin/PartnerMessages.php:80
 msgid "Request waiting for your decision"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:78
+#: includes/Admin/PartnerMessages.php:82
 msgid "Allowed"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:80
+#: includes/Admin/PartnerMessages.php:84
 msgid "Rejected"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:82
+#: includes/Admin/PartnerMessages.php:86
 msgid "No request"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:89
+#: includes/Admin/PartnerMessages.php:93
 msgid "Requested, waiting for the partner"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:91
+#: includes/Admin/PartnerMessages.php:95
 msgid "Allowed by the partner"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:93
+#: includes/Admin/PartnerMessages.php:97
 msgid "Rejected by the partner"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:95
+#: includes/Admin/PartnerMessages.php:99
 msgid "Request failed"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:97
+#: includes/Admin/PartnerMessages.php:101
 msgid "Blocked by the partner"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:99
+#: includes/Admin/PartnerMessages.php:103
 msgid "Not requested"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:106
+#: includes/Admin/PartnerMessages.php:110
 msgid "The key was created."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:108
+#: includes/Admin/PartnerMessages.php:112
 msgid "The request was sent. A super admin of the partner must confirm it there."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:110
+#: includes/Admin/PartnerMessages.php:114
 msgid "The partner had already allowed this multisite."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:112
+#: includes/Admin/PartnerMessages.php:116
 msgid "The request was confirmed and the partner was informed. A counter request may now be waiting there."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:114
+#: includes/Admin/PartnerMessages.php:118
 msgid "The request was rejected."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:116
+#: includes/Admin/PartnerMessages.php:120
 msgid "The partner was removed from this multisite. The partner was not informed."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:118
+#: includes/Admin/PartnerMessages.php:122
 msgid "Connection checked: the partner accepts requests of this multisite."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:120
+#: includes/Admin/PartnerMessages.php:124
 msgid "The permissions of the partner were changed and the partner was informed."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:122
+#: includes/Admin/PartnerMessages.php:126
 msgid "The permissions can only be changed for a partner that is allowed here."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:124
+#: includes/Admin/PartnerMessages.php:128
 msgid "The network function is switched off or no address range is allowed (tab “Network”)."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:126
-#: includes/Admin/PartnersTab.php:66
+#: includes/Admin/PartnerMessages.php:130
+#: includes/Admin/PartnersTab.php:71
 msgid "The address of this network does not use HTTPS. Connections between multisites need HTTPS."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:128
+#: includes/Admin/PartnerMessages.php:132
 msgid "This multisite has no usable key."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:130
+#: includes/Admin/PartnerMessages.php:134
 msgid "A usable key already exists; it is not replaced."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:132
+#: includes/Admin/PartnerMessages.php:136
 msgid "Enter the address of the partner network with https://, e.g. https://www.example.org."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:134
+#: includes/Admin/PartnerMessages.php:138
 msgid "This is the address of this multisite."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:136
+#: includes/Admin/PartnerMessages.php:140
 msgid "Another change is running at the moment. Please try again."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:138
+#: includes/Admin/PartnerMessages.php:142
 msgid "The maximum number of partners is reached. Remove partners you no longer need."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:140
+#: includes/Admin/PartnerMessages.php:144
 msgid "The partner already allows requests of this multisite."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:142
+#: includes/Admin/PartnerMessages.php:146
 msgid "This partner does not exist (any more)."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:144
+#: includes/Admin/PartnerMessages.php:148
 msgid "There is no waiting request of this partner (any more)."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:146
+#: includes/Admin/PartnerMessages.php:150
 msgid "The partner could not be reached."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:148
+#: includes/Admin/PartnerMessages.php:152
 msgid "The partner refused the request."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:150
+#: includes/Admin/PartnerMessages.php:154
 msgid "The answer of the partner could not be read. Is RRZE MSM Network active there in a compatible version?"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:152
+#: includes/Admin/PartnerMessages.php:156
 msgid "The partner sent a different key than at the first contact. Compare the fingerprint with the admins of the partner; if the new key is correct, remove the partner and request it again."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:154
+#: includes/Admin/PartnerMessages.php:158
 msgid "The change applies here, but the partner could not be informed. Check the connection to the partner later."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:156
+#: includes/Admin/PartnerMessages.php:160
 msgid "The partner is blocked and was informed. Its requests are refused; this multisite sends it nothing."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:158
+#: includes/Admin/PartnerMessages.php:162
 msgid "The partner is unblocked and was informed. The previous state and permissions apply again."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:160
+#: includes/Admin/PartnerMessages.php:164
 msgid "The key was changed and sent to all partners."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:162
+#: includes/Admin/PartnerMessages.php:166
 msgid "The new key was sent and confirmed."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:164
+#: includes/Admin/PartnerMessages.php:168
 msgid "The inventory of the partner was retrieved."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:166
+#: includes/Admin/PartnerMessages.php:170
 msgid "The partner does not allow this multisite to read its inventory, or it is blocked here."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:168
-msgid "The partner is blocked here. Unblock it first."
-msgstr ""
-
-#: includes/Admin/PartnerMessages.php:170
-msgid "The partner is not blocked."
-msgstr ""
-
 #: includes/Admin/PartnerMessages.php:172
-msgid "A previous key change is not complete: not all partners have confirmed the new key yet. Send it to them first."
+msgid "The dashboard views of the partner were taken over. The previous views can be restored once."
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:174
-msgid "The partner has not received the new key of this multisite yet. Send it first."
+msgid "The previous dashboard views were restored."
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:176
-msgid "There is no key change to send."
+msgid "The partner does not allow this multisite to take over its dashboard views, or it is blocked here."
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:178
-msgid "The partner does not (yet) accept requests of this multisite."
+msgid "There are no previous dashboard views to restore."
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:180
+msgid "The dashboard views could not be saved. Nothing was changed."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:182
+msgid "The partner is blocked here. Unblock it first."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:184
+msgid "The partner is not blocked."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:186
+msgid "A previous key change is not complete: not all partners have confirmed the new key yet. Send it to them first."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:188
+msgid "The partner has not received the new key of this multisite yet. Send it first."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:190
+msgid "There is no key change to send."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:192
+msgid "The partner does not (yet) accept requests of this multisite."
+msgstr ""
+
+#: includes/Admin/PartnerMessages.php:194
 msgid "The action failed."
 msgstr ""
 
 #. translators: %s: HTTP status code.
-#: includes/Admin/PartnerMessages.php:193
+#: includes/Admin/PartnerMessages.php:207
 msgid "HTTP status %s without an answer of RRZE MSM Network. Is the plugin active there, and is the REST API open for requests without login (e.g. exception for rrze-msm-network/v1 in RRZE Settings)?"
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:200
+#: includes/Admin/PartnerMessages.php:214
 msgid "the host name could not be resolved."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:202
+#: includes/Admin/PartnerMessages.php:216
 msgid "the partner is not in the allowed address ranges of this multisite."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:205
+#: includes/Admin/PartnerMessages.php:219
 msgid "the PHP extension cURL is needed for connections to partners."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:207
+#: includes/Admin/PartnerMessages.php:221
 msgid "no connection (server down, firewall or certificate error)."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:209
+#: includes/Admin/PartnerMessages.php:223
 msgid "this multisite is not in the allowed address ranges of the partner, or the network function is off there."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:211
+#: includes/Admin/PartnerMessages.php:225
 msgid "the partner could not check the request back at this multisite (address ranges or firewall here?)."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:213
+#: includes/Admin/PartnerMessages.php:227
 msgid "the clocks of the two servers differ by more than five minutes."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:215
+#: includes/Admin/PartnerMessages.php:229
 msgid "too many requests; please wait an hour."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:218
+#: includes/Admin/PartnerMessages.php:232
 msgid "the partner has too many open requests or partners."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:220
+#: includes/Admin/PartnerMessages.php:234
 msgid "the partner knows a different key of this multisite."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:222
+#: includes/Admin/PartnerMessages.php:236
 msgid "the partner has blocked this multisite (or is blocked here)."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:224
+#: includes/Admin/PartnerMessages.php:238
 msgid "the signature does not match the key the partner knows of this multisite (key change not completed?)."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:227
+#: includes/Admin/PartnerMessages.php:241
 msgid "the partner did not accept the new key."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:229
+#: includes/Admin/PartnerMessages.php:243
 msgid "the network function is off here or no address range is allowed."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:231
+#: includes/Admin/PartnerMessages.php:245
 msgid "this multisite has no usable key for this partner (the previous key expired after a key change?); pair again."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:233
+#: includes/Admin/PartnerMessages.php:247
 msgid "the partner has not granted this multisite the permission needed for this request."
 msgstr ""
 
-#: includes/Admin/PartnerMessages.php:236
+#: includes/Admin/PartnerMessages.php:250
 msgid "the partner has not (yet) allowed this multisite."
 msgstr ""
 
 #. translators: %s: technical error code.
-#: includes/Admin/PartnerMessages.php:240
+#: includes/Admin/PartnerMessages.php:254
 msgid "error code %s."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:48
+#: includes/Admin/PartnersTab.php:52
 msgid "The network function is switched off or no address range is allowed. Partners can be requested and answered only after this is set in the tab “Network”."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:60
+#: includes/Admin/PartnersTab.php:65
 msgid "This multisite"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:63
+#: includes/Admin/PartnersTab.php:68
 #: includes/Dashboard/InventoryWidget.php:76
 msgid "Address"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:68
+#: includes/Admin/PartnersTab.php:73
 #: includes/Dashboard/InventoryWidget.php:75
 msgid "Name"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:69
+#: includes/Admin/PartnersTab.php:74
 msgid "Key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:73
-#: includes/Admin/PartnersTab.php:165
+#: includes/Admin/PartnersTab.php:78
+#: includes/Admin/PartnersTab.php:170
 msgid "Fingerprint:"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:74
+#: includes/Admin/PartnersTab.php:79
 msgid "Partners see this fingerprint with your request. Compare it with them by phone or e-mail if you want to be sure. The secret part of the key is never shown."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:80
+#: includes/Admin/PartnersTab.php:85
 msgid "Create key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:80
+#: includes/Admin/PartnersTab.php:85
 msgid "Create new key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:82
+#: includes/Admin/PartnersTab.php:87
 msgid "Create a new key? All partners must then be paired again."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:98
+#: includes/Admin/PartnersTab.php:103
 msgid "Change key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:100
+#: includes/Admin/PartnersTab.php:105
 msgid "Create a new key and send it to all partners? Partners that cannot be reached keep working with the previous key for 30 days."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:101
+#: includes/Admin/PartnersTab.php:106
 msgid "A key change does not help if the key was stolen: whoever has the old key can change it as well. Then block or remove the partners and pair again."
 msgstr ""
 
 #. translators: 1: number of partners, 2: date and time.
-#: includes/Admin/PartnersTab.php:110
+#: includes/Admin/PartnersTab.php:115
 msgid "Key change: %1$s partner has not confirmed the new key yet. The previous key is kept until %2$s; after that, it must pair again."
 msgid_plural "Key change: %1$s partners have not confirmed the new key yet. The previous key is kept until %2$s; after that, they must pair again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/PartnersTab.php:113
+#: includes/Admin/PartnersTab.php:118
 msgid "Send new key to all of them"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:118
+#: includes/Admin/PartnersTab.php:123
 msgid "Request a multisite"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:122
+#: includes/Admin/PartnersTab.php:127
 msgid "Address of the partner network"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:124
+#: includes/Admin/PartnersTab.php:129
 msgid "The address of the main site of the other network. A super admin there must confirm the request; with that, a counter request for this multisite arrives here."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:125
+#: includes/Admin/PartnersTab.php:130
 msgid "Permissions to ask for"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:126
+#: includes/Admin/PartnersTab.php:131
 msgid "Send request"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:137
+#: includes/Admin/PartnersTab.php:142
 msgid "No partners yet."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:141
+#: includes/Admin/PartnersTab.php:146
 msgid "Partners and the state of the pairing in both directions"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:143
+#: includes/Admin/PartnersTab.php:148
 msgid "Multisite"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:144
+#: includes/Admin/PartnersTab.php:149
 msgid "Requests of this multisite to the partner"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:145
+#: includes/Admin/PartnersTab.php:150
 msgid "Requests of the partner to this multisite"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:146
+#: includes/Admin/PartnersTab.php:151
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Admin/PartnersTab.php:171
+#: includes/Admin/PartnersTab.php:176
 msgid "Blocked here since %s"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:177
+#: includes/Admin/PartnersTab.php:182
 msgid "Has not confirmed the new key of this multisite yet."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:183
-#: includes/Admin/PartnersTab.php:208
+#: includes/Admin/PartnersTab.php:188
+#: includes/Admin/PartnersTab.php:213
 msgid "Granted:"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:183
-#: includes/Admin/PartnersTab.php:204
+#: includes/Admin/PartnersTab.php:188
+#: includes/Admin/PartnersTab.php:209
 msgid "Asked for:"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Admin/PartnersTab.php:188
+#: includes/Admin/PartnersTab.php:193
 msgid "Requested on %s"
 msgstr ""
 
 #. translators: 1: date and time, 2: IP address.
-#: includes/Admin/PartnersTab.php:214
+#: includes/Admin/PartnersTab.php:219
 msgid "Received on %1$s from %2$s"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Admin/PartnersTab.php:238
+#: includes/Admin/PartnersTab.php:243
 msgid "Inventory retrieved on %s"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:240
+#: includes/Admin/PartnersTab.php:245
 msgid "Inventory not retrieved yet"
 msgstr ""
 
 #. translators: %s: reason.
-#: includes/Admin/PartnersTab.php:246
+#: includes/Admin/PartnersTab.php:251
 msgid "Last attempt failed: %s"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:259
+#: includes/Admin/PartnersTab.php:264
 msgid "Unblock"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:259
+#: includes/Admin/PartnersTab.php:264
 msgid "Unblock this partner? The previous state and permissions apply again, and the partner is informed."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:263
+#: includes/Admin/PartnersTab.php:268
 msgid "Send new key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:268
+#: includes/Admin/PartnersTab.php:273
 msgid "Reject"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:268
+#: includes/Admin/PartnersTab.php:273
 msgid "Reject the request of this multisite?"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:279
+#: includes/Admin/PartnersTab.php:284
 msgid "Send request again"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:284
+#: includes/Admin/PartnersTab.php:289
 msgid "Retrieve inventory"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:288
+#: includes/Admin/PartnersTab.php:295
 msgid "Check connection"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:291
+#: includes/Admin/PartnersTab.php:298
 msgid "Block"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:291
+#: includes/Admin/PartnersTab.php:298
 msgid "Block this partner? All its requests are refused at once and this multisite sends it nothing until it is unblocked. The partner is informed."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:293
+#: includes/Admin/PartnersTab.php:300
 msgid "Remove"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:293
+#: includes/Admin/PartnersTab.php:300
 msgid "Remove this partner here? The partner is not informed; to work together again, both sides must pair again."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:306
+#: includes/Admin/PartnersTab.php:313
 msgid "Grant to the partner"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:309
+#: includes/Admin/PartnersTab.php:316
 msgid "Ask the partner for"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:312
+#: includes/Admin/PartnersTab.php:319
 msgid "Confirm"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:319
+#: includes/Admin/PartnersTab.php:326
 msgid "Change permissions"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:323
+#: includes/Admin/PartnersTab.php:330
 msgid "Granted to the partner"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:324
+#: includes/Admin/PartnersTab.php:331
 msgid "Save permissions"
 msgstr ""
 
 #: includes/Admin/ScopeFields.php:37
 msgid "No permissions."
+msgstr ""
+
+#: includes/Admin/ViewsForms.php:19
+msgid "Take over dashboard views"
+msgstr ""
+
+#: includes/Admin/ViewsForms.php:21
+msgid "Replace all dashboard views of this multisite with those of the partner? The current views are kept and can be restored once."
+msgstr ""
+
+#: includes/Admin/ViewsForms.php:33
+msgid "Dashboard views"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/Admin/ViewsForms.php:35
+msgid "The dashboard views were replaced with those of a partner on %s. The views before that are kept."
+msgstr ""
+
+#: includes/Admin/ViewsForms.php:40
+msgid "Restore previous views"
+msgstr ""
+
+#: includes/Admin/ViewsForms.php:42
+msgid "Restore the dashboard views from before the takeover? The views taken over are replaced."
 msgstr ""
 
 #. translators: %s: name of the partner multisite.
@@ -794,35 +848,43 @@ msgstr ""
 msgid "Storage used"
 msgstr ""
 
-#: includes/Dashboard/InventoryWidget.php:84
+#: includes/Dashboard/InventoryWidget.php:85
+msgid "Partner networks"
+msgstr ""
+
+#: includes/Dashboard/InventoryWidget.php:90
 #: includes/Dashboard/PartnerList.php:62
 msgid "Manage partners"
 msgstr ""
 
 #. translators: 1: number of websites, 2: number of active websites.
-#: includes/Dashboard/InventoryWidget.php:105
+#: includes/Dashboard/InventoryWidget.php:111
 msgid "%1$s (%2$s active)"
 msgstr ""
 
-#: includes/Dashboard/InventoryWidget.php:116
-#: includes/Dashboard/InventoryWidget.php:123
-#: includes/Dashboard/InventoryWidget.php:124
-#: includes/Dashboard/InventoryWidget.php:147
+#: includes/Dashboard/InventoryWidget.php:122
+#: includes/Dashboard/InventoryWidget.php:129
+#: includes/Dashboard/InventoryWidget.php:130
+#: includes/Dashboard/InventoryWidget.php:179
 msgid "not measured"
 msgstr ""
 
 #. translators: 1: total size, 2: size of the uploads, 3: size of the database.
-#: includes/Dashboard/InventoryWidget.php:121
+#: includes/Dashboard/InventoryWidget.php:127
 msgid "%1$s (uploads %2$s, database %3$s)"
 msgstr ""
 
+#: includes/Dashboard/InventoryWidget.php:154
+msgid "The list could not be retrieved again; shown is the last one received."
+msgstr ""
+
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:131
+#: includes/Dashboard/InventoryWidget.php:163
 msgid "Retrieved %s."
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:138
+#: includes/Dashboard/InventoryWidget.php:170
 msgid "Measured by the partner %s."
 msgstr ""
 

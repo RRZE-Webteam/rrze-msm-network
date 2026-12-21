@@ -10,18 +10,24 @@ defined('ABSPATH') || exit;
  * Retrieved inventories of the partners, in a network option, per partner
  * ID: "data" (last valid answer, InventoryAnswer::parse(), null before the
  * first), "fetched_at" (time of that answer), "checked_at" (last attempt),
- * "error" (code of the last failed attempt, "" after a success). Written
+ * "error" (code of the last failed attempt, "" after a success),
+ * "partners" (other partner multisites of the partner, PartnerListAnswer;
+ * null if it does not allow this multisite to read them), "partners_error"
+ * (code of the last failed retrieval of that list). Written
  * only under the lock Config::INVENTORY_LOCK (InventoryFetcher).
  */
 final class InventoryStore {
     public const OPTION_NAME = 'rrze_msm_network_inventory';
-    // 1: first version (0.1.0-13).
-    private const FORMAT_VERSION = 1;
+    // 1: first version (0.1.0-13). 2: partner list (0.1.2-3); older entries
+    // get partners null.
+    private const FORMAT_VERSION = 2;
     private const DEFAULTS = [
         'data' => null,
         'fetched_at' => 0,
         'checked_at' => 0,
         'error' => '',
+        'partners' => null,
+        'partners_error' => '',
     ];
 
     private ?array $entries = null;
@@ -77,9 +83,16 @@ final class InventoryStore {
             $entry['fetched_at'] = (int)$entry['fetched_at'];
             $entry['checked_at'] = (int)$entry['checked_at'];
             $entry['error'] = (string)$entry['error'];
+            $entry['partners'] = is_array($entry['partners']) ? array_values(array_filter($entry['partners'], [self::class, 'isListEntry'])) : null;
+            $entry['partners_error'] = (string)$entry['partners_error'];
             $entries[$id] = $entry;
         }
 
         return $entries;
+    }
+
+    /** Stored entry of a partner list: the three strings of PartnerListAnswer. */
+    public static function isListEntry(mixed $item): bool {
+        return is_array($item) && is_string($item['name'] ?? null) && is_string($item['url'] ?? null) && $item['url'] !== '' && is_string($item['address'] ?? null);
     }
 }

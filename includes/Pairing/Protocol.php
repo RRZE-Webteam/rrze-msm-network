@@ -19,6 +19,10 @@ final class Protocol {
     public const ROUTE_KEY = '/' . Config::REST_NAMESPACE . '/key';
     // Stage 2: summary of the inventory, needs the scope inventory:read.
     public const ROUTE_INVENTORY = '/' . Config::REST_NAMESPACE . '/inventory';
+    // Other partner multisites, needs the scope partners:read.
+    public const ROUTE_PARTNERS = '/' . Config::REST_NAMESPACE . '/partners';
+    // Saved dashboard views, needs the scope views:read.
+    public const ROUTE_VIEWS = '/' . Config::REST_NAMESPACE . '/views';
 
     public const STATUS_PENDING = 'pending';
     public const STATUS_ACCEPTED = 'accepted';

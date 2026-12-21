@@ -97,7 +97,7 @@ namespace {
     check($aB['outbound_scopes'] === Config::DEFAULT_REQUESTED_SCOPES, 'A: scopes granted by B learnt from the counter request');
     check($bA['outbound_scopes'] === Config::DEFAULT_REQUESTED_SCOPES && $aB['inbound_scopes'] === Config::DEFAULT_REQUESTED_SCOPES, 'B: scopes granted by A learnt from the status');
     check($b->authorizeFrom($a, '/test', '') === 'ok' && $b->authorizeFrom($a, '/test', 'inventory:read') === 'ok', 'B: A allowed with granted scope');
-    check($b->authorizeFrom($a, '/test', 'site:export') === 'missing_scope', 'B: A refused without the scope');
+    check($b->actWith('changeScopes', [$bA['id'], 1, ['inventory:read']])->isOk() && $b->authorizeFrom($a, '/test', 'site:export') === 'missing_scope', 'B: A refused without the scope');
     check($b->authorizeFrom($d, '/test', '') === 'unknown_sender', 'B: unknown multisite refused');
     check($b->logger->count('RRZE-MSM-Network: Partner request refused', 'warning') >= 2 && $b->logger->count('RRZE-MSM-Network: Partner request refused') === 0, 'B: refused partner requests logged as warning');
 
@@ -172,7 +172,7 @@ namespace {
     check($b->actWith('changeScopes', [$bA['id'], 1, []])->getCode() === ActionResult::SCOPES_CHANGED && $a->partner($b)['outbound_scopes'] === [], 'B: all scopes of A withdrawn, A informed');
     check($b->authorizeFrom($a, '/test', 'inventory:read') === 'missing_scope' && $b->authorizeFrom($a, '/test', '') === 'ok', 'B: A without scopes, still paired');
     check($a->act('ping', $a->partner($b)['id'])->getCode() === ActionResult::PING_OK && $a->partner($b)['outbound_scopes'] === [], 'A: ping reports the scopes of B');
-    check($b->logger->count('RRZE-MSM-Network: Partner scopes changed') === 2, 'B: changes of scopes logged');
+    check($b->logger->count('RRZE-MSM-Network: Partner scopes changed') === 3, 'B: changes of scopes logged');
 
     // Rejecting: D asked A above; A rejects and D learns it.
     $aD = $a->partner($d);
@@ -218,6 +218,8 @@ namespace {
     check($k->partner($h)['inbound_scopes'] === [], 'K: no granted scopes while the request waits');
 
     check(Scopes::filter(['x', 'site:export', 'inventory:read', 'site:export']) === ['inventory:read', 'site:export'] && Scopes::filter('site:export') === [], 'Scopes::filter keeps known scopes only, in fixed order');
+    check(Scopes::filter(['site:export', 'views:read', 'partners:read', 'inventory:read']) === ['inventory:read', 'partners:read', 'views:read', 'site:export'], 'Scopes::filter knows partners:read and views:read, in fixed order');
+    check(Config::DEFAULT_REQUESTED_SCOPES === Config::SCOPES, 'all scopes preselected when asking a partner');
     check(ScopeFields::read(['scopes' => ['site:export', ['x']]], 'scopes') === null, 'form: group without marker is "not sent"');
     check(ScopeFields::read(['scopes_sent' => '1'], 'scopes') === [] && ScopeFields::read(['scopes_sent' => '1', 'scopes' => 'site:export'], 'scopes') === [], 'form: nothing ticked is an empty list');
     check(ScopeFields::read(['grant_sent' => '1', 'grant' => ['site:export', ['x'], 'admin']], 'grant') === ['site:export'], 'form: only known scopes taken');

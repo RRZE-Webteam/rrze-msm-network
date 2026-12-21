@@ -4,7 +4,7 @@
  * Plugin Name:     RRZE MSM Network
  * Plugin URI:      https://github.com/RRZE-Webteam/rrze-msm-network
  * Description:     Network operations between multisite installations for the RRZE Multisite Manager
- * Version:         0.1.2
+ * Version:         0.1.3
  * Requires at least: 7.2
  * Requires PHP:      8.3
  * Requires Plugins:  rrze-multisite-manager

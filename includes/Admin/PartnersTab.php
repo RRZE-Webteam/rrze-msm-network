@@ -9,6 +9,8 @@ use RRZE\MsmNetwork\Network\ConnectionPolicy;
 use RRZE\MsmNetwork\Pairing\PartnerStore;
 use RRZE\MsmNetwork\Pairing\Protocol;
 use RRZE\MsmNetwork\Security\KeyStore;
+use RRZE\MsmNetwork\Views\ViewsTakeover;
+use RRZE\MultisiteManager\Extension\Views;
 
 defined('ABSPATH') || exit;
 
@@ -25,10 +27,12 @@ final class PartnersTab {
     private PartnerStore $store;
     private string $ownUrl;
     private string $ownName;
+    private ?Views $views;
 
-    /** $inventory: retrieved inventories; null shows no inventory state (tests). */
-    public function __construct(ConnectionPolicy $policy, KeyStore $keys, PartnerStore $store, string $ownUrl, string $ownName, ?InventoryStore $inventory = null) {
+    /** $inventory, $views: null shows no inventory state and no view restore (tests). */
+    public function __construct(ConnectionPolicy $policy, KeyStore $keys, PartnerStore $store, string $ownUrl, string $ownName, ?InventoryStore $inventory = null, ?Views $views = null) {
         $this->inventory = $inventory;
+        $this->views = $views;
         $this->policy = $policy;
         $this->keys = $keys;
         $this->store = $store;
@@ -49,6 +53,7 @@ final class PartnersTab {
         }
 
         $html .= $this->renderIdentity();
+        $html .= $this->views !== null ? ViewsForms::restore($this->views) : '';
         $html .= $this->renderKnockForm();
         $html .= $this->renderPartners();
 
@@ -283,6 +288,8 @@ final class PartnersTab {
         if (InventoryFetcher::isEligible($partner)) {
             $html .= $this->actionForm(PartnerActionHandler::OP_INVENTORY, $partner['id'], __('Retrieve inventory', 'rrze-msm-network'), $label);
         }
+
+        $html .= ViewsTakeover::isEligible($partner) ? ViewsForms::takeOver($partner['id'], $label) : '';
 
         if ($partner['outbound'] !== PartnerStore::OUTBOUND_NONE) {
             $html .= $this->actionForm(PartnerActionHandler::OP_PING, $partner['id'], __('Check connection', 'rrze-msm-network'), $label);

@@ -35,13 +35,23 @@ The admin email is the only personal datum of the exchange, if the address belon
 * **Failure** (unreachable, refused, invalid answer): the last inventory is kept with the error; the widget shows it with a warning. Other partners are not affected.
 * **Partner no longer allowed** (scope withdrawn, blocked here, removed): it is no longer asked, its stored inventory is deleted at the next run, and its widget disappears.
 
+## Partner list
+
+`GET /partners` (`PartnerList\PartnerListEndpoint`, scope `partners:read`) answers with the other partner multisites of this multisite: `{"protocol": 1, "url": "<own address>", "partners": [{"name", "url", "address"}]}`.
+
+* **Listed** (`PartnerListSource`): partners confirmed in both directions and not blocked, sorted by address, without the asking partner. `address` is the last known IP address of the partner (from its requests), `""` if unknown.
+* **No consent of the listed partners** (decision of the user, 21.12.2026): a partner appears in the list of every partner allowed here with `partners:read`, with its IP address. A partner that does not want this has no way to object here; the grant of `partners:read` is the only control.
+* **Retrieval:** with the inventory (same cycle, same button), only from partners that allow this multisite with `partners:read`, and only if the inventory request of that run succeeded. Without the scope the stored list is deleted.
+* **Answer check** (`PartnerListAnswer::parse()`): protocol version, the address must be the partner's; entries without a valid HTTPS network address are dropped, addresses are normalised, names cleaned, an IP address must be one (otherwise `""`), duplicates, this multisite and the partner itself are left out, at most `Config::MAX_PARTNER_LIST` (500) entries.
+* **Failure** of the list (refused, invalid answer): the last list is kept with the error; the inventory is not affected.
+
 ## Storage
 
-Network option `rrze_msm_network_inventory` (`Inventory\InventoryStore`): per partner ID the last valid answer (`data`), its time (`fetched_at`), the last attempt (`checked_at`) and the error of the last attempt (`error`).
+Network option `rrze_msm_network_inventory` (`Inventory\InventoryStore`, format 2): per partner ID the last valid answer (`data`), its time (`fetched_at`), the last attempt (`checked_at`), the error of the last attempt (`error`), the partner list (`partners`, `null` without the scope) and the error of its last retrieval (`partners_error`).
 
 ## Dashboard
 
-One widget per partner with a stored inventory (`Dashboard\InventoryWidget`, ID `msm_network_inventory_<partner ID>`, default width half): name, address, admin email, websites (with active ones), themes, plugins, storage used (uploads and database), time of the retrieval and of the measurement there. The widgets are created on every request from the stored inventories (`rrze_msm_extension_widgets`) and added to the view *Network* (`rrze_msm_extension_views`); the MSM adds widgets that appear later in the definition once to a saved view. Content for super admins only.
+One widget per partner with a stored inventory (`Dashboard\InventoryWidget`, ID `msm_network_inventory_<partner ID>`, default width half): name, address, admin email, websites (with active ones), themes, plugins, storage used (uploads and database), time of the retrieval and of the measurement there; with the scope `partners:read` also the row *Partner networks* (name with link, IP address; "none" for an empty list; a note if the list could not be retrieved again). The widgets are created on every request from the stored inventories (`rrze_msm_extension_widgets`) and added to the view *Network* (`rrze_msm_extension_views`); the MSM adds widgets that appear later in the definition once to a saved view. Content for super admins only.
 
 ## Logging
 
@@ -52,3 +62,6 @@ One widget per partner with a stored inventory (`Dashboard\InventoryWidget`, ID 
 | warning | `Inventory retrieval failed` | first failure after a success (reason) |
 | info | `Inventory received`, `Inventory retrieval failed` | the same result again in the background run (only with info logging of the MSM) |
 | warning | `Partner action failed` (action `inventory`) | button failed |
+| info (audit) | `Partner request` (endpoint `partners`, number of entries) | a partner retrieved the partner list here |
+| warning | `Partner list retrieval failed` | first failure of the list after a success, and on the button (reason) |
+| info | `Partner list retrieval failed` | the same failure again in the background run |

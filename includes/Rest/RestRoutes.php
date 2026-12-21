@@ -4,6 +4,8 @@ namespace RRZE\MsmNetwork\Rest;
 
 use RRZE\MsmNetwork\Config;
 use RRZE\MsmNetwork\Inventory\InventoryEndpoint;
+use RRZE\MsmNetwork\PartnerList\PartnerListEndpoint;
+use RRZE\MsmNetwork\Views\ViewsEndpoint;
 use RRZE\MsmNetwork\Network\ClientAddress;
 use RRZE\MsmNetwork\Network\ConnectionPolicy;
 use RRZE\MsmNetwork\Network\IncomingRequest;
@@ -31,6 +33,8 @@ final class RestRoutes {
     private PairingEndpoints $endpoints;
     private KeyEndpoint $keyEndpoint;
     private InventoryEndpoint $inventoryEndpoint;
+    private PartnerListEndpoint $partnerListEndpoint;
+    private ViewsEndpoint $viewsEndpoint;
     private Settings $settings;
     private ConnectionPolicy $policy;
 
@@ -44,10 +48,12 @@ final class RestRoutes {
      */
     private array $checked = [];
 
-    public function __construct(PairingEndpoints $endpoints, KeyEndpoint $keyEndpoint, InventoryEndpoint $inventoryEndpoint, Settings $settings, ConnectionPolicy $policy) {
+    public function __construct(PairingEndpoints $endpoints, KeyEndpoint $keyEndpoint, InventoryEndpoint $inventoryEndpoint, PartnerListEndpoint $partnerListEndpoint, ViewsEndpoint $viewsEndpoint, Settings $settings, ConnectionPolicy $policy) {
         $this->endpoints = $endpoints;
         $this->keyEndpoint = $keyEndpoint;
         $this->inventoryEndpoint = $inventoryEndpoint;
+        $this->partnerListEndpoint = $partnerListEndpoint;
+        $this->viewsEndpoint = $viewsEndpoint;
         $this->settings = $settings;
         $this->policy = $policy;
     }
@@ -100,6 +106,16 @@ final class RestRoutes {
             'methods' => 'GET',
             'callback' => [$this, 'inventory'],
             'permission_callback' => [$this, 'permitInventory'],
+        ]);
+        register_rest_route(Config::REST_NAMESPACE, '/partners', [
+            'methods' => 'GET',
+            'callback' => [$this, 'partners'],
+            'permission_callback' => [$this, 'permitPartners'],
+        ]);
+        register_rest_route(Config::REST_NAMESPACE, '/views', [
+            'methods' => 'GET',
+            'callback' => [$this, 'views'],
+            'permission_callback' => [$this, 'permitViews'],
         ]);
     }
 
@@ -167,6 +183,30 @@ final class RestRoutes {
         return $this->permission($request);
     }
 
+    /** Partner allowed here with the scope partners:read. */
+    public function permitPartners(\WP_REST_Request $request): bool|\WP_Error {
+        $result = [];
+
+        if (!isset($this->checked[spl_object_id($request)])) {
+            $result = $this->partnerListEndpoint->authorize($this->toIncoming($request));
+            $this->remember($request, $result['error'], $result['partner']);
+        }
+
+        return $this->permission($request);
+    }
+
+    /** Partner allowed here with the scope views:read. */
+    public function permitViews(\WP_REST_Request $request): bool|\WP_Error {
+        $result = [];
+
+        if (!isset($this->checked[spl_object_id($request)])) {
+            $result = $this->viewsEndpoint->authorize($this->toIncoming($request));
+            $this->remember($request, $result['error'], $result['partner']);
+        }
+
+        return $this->permission($request);
+    }
+
     public function knock(\WP_REST_Request $request): \WP_REST_Response {
         return $this->respond($this->isPermitted($request) ? $this->endpoints->handleKnock($this->toIncoming($request)) : EndpointResponse::error(403, 'forbidden'));
     }
@@ -197,6 +237,18 @@ final class RestRoutes {
         $partner = $this->checkedPartner($request);
 
         return $this->respond($partner !== null ? $this->inventoryEndpoint->handle($this->toIncoming($request), $partner) : EndpointResponse::error(403, 'forbidden'));
+    }
+
+    public function partners(\WP_REST_Request $request): \WP_REST_Response {
+        $partner = $this->checkedPartner($request);
+
+        return $this->respond($partner !== null ? $this->partnerListEndpoint->handle($this->toIncoming($request), $partner) : EndpointResponse::error(403, 'forbidden'));
+    }
+
+    public function views(\WP_REST_Request $request): \WP_REST_Response {
+        $partner = $this->checkedPartner($request);
+
+        return $this->respond($partner !== null ? $this->viewsEndpoint->handle($this->toIncoming($request), $partner) : EndpointResponse::error(403, 'forbidden'));
     }
 
     /**
