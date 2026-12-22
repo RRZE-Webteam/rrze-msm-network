@@ -151,7 +151,7 @@ final class InventoryFetcher {
         ];
 
         if ($result->getError() !== '') {
-            $entry['error'] = ActionResult::UNREACHABLE . ':' . $result->getError();
+            $entry['error'] = ActionResult::UNREACHABLE . ':' . $result->getErrorDetail();
         } elseif ($result->getStatus() !== 200) {
             $entry['error'] = ActionResult::REFUSED . ':' . Protocol::cleanCode(is_array($data) ? ($data['error'] ?? null) : null);
         } else {
@@ -194,7 +194,7 @@ final class InventoryFetcher {
         $data = $result->getJson();
 
         if ($result->getError() !== '') {
-            $entry['partners_error'] = ActionResult::UNREACHABLE . ':' . $result->getError();
+            $entry['partners_error'] = ActionResult::UNREACHABLE . ':' . $result->getErrorDetail();
         } elseif ($result->getStatus() !== 200) {
             $entry['partners_error'] = ActionResult::REFUSED . ':' . Protocol::cleanCode(is_array($data) ? ($data['error'] ?? null) : null);
         } else {

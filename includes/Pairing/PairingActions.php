@@ -348,7 +348,7 @@ final class PairingActions {
         }
 
         if ($result->getError() !== '') {
-            return $this->fail('ping', $userId, (string)($record['url'] ?? $id), ActionResult::UNREACHABLE, $result->getError());
+            return $this->fail('ping', $userId, (string)($record['url'] ?? $id), ActionResult::UNREACHABLE, $result->getErrorDetail());
         }
 
         return $this->fail('ping', $userId, (string)($record['url'] ?? $id), ActionResult::PING_NOT_ACCEPTED, Protocol::cleanCode(is_array($data) ? ($data['error'] ?? null) : null));

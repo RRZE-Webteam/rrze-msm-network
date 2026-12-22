@@ -36,6 +36,8 @@ namespace {
     use RRZE\MsmNetwork\Network\IncomingRequest;
     use RRZE\MsmNetwork\Network\Transport;
     use RRZE\MsmNetwork\Pairing\ActionResult;
+    use RRZE\MsmNetwork\Pairing\BackCheck;
+    use RRZE\MsmNetwork\Pairing\FailedKnockStore;
     use RRZE\MsmNetwork\Pairing\Messenger;
     use RRZE\MsmNetwork\Pairing\PairingActions;
     use RRZE\MsmNetwork\Pairing\PairingEndpoints;
@@ -76,6 +78,8 @@ namespace {
         public string $host;
         public string $url;
         public string $address;
+        /** @var list<string> Addresses the host name resolves to; [] means [$address]. */
+        public array $dns = [];
         public Logger $logger;
         public KeyStore $keys;
         public PartnerStore $store;
@@ -120,7 +124,8 @@ namespace {
                 $this->keys,
                 $this->store,
                 new NonceStore($lock),
-                $messenger,
+                new BackCheck($messenger, $this->url),
+                new FailedKnockStore(),
                 $this->logger,
                 $this->url,
                 'Network ' . $host
@@ -143,6 +148,16 @@ namespace {
         }
 
         /** Makes $network the current one; returns the previous one. */
+        /** Refused incoming requests stored here (FailedKnockStore::all()). */
+        public function failedKnocks(): array {
+            $previous = self::enter($this);
+            $entries = (new FailedKnockStore())->all();
+
+            self::leave($previous);
+
+            return $entries;
+        }
+
         public static function enter(TestNetwork $network): ?TestNetwork {
             $previous = self::$current;
 
@@ -372,7 +387,11 @@ namespace {
         }
 
         public function resolve(string $host): array {
-            return isset(TestNetwork::$all[$host]) ? [TestNetwork::$all[$host]->address] : [];
+            if (!isset(TestNetwork::$all[$host])) {
+                return [];
+            }
+
+            return TestNetwork::$all[$host]->dns !== [] ? TestNetwork::$all[$host]->dns : [TestNetwork::$all[$host]->address];
         }
 
         public function send(string $method, string $url, array $headers, string $body, string $pinnedAddress): HttpResult {

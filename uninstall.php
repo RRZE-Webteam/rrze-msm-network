@@ -3,7 +3,7 @@
 /**
  * Removes the data of the plugin when it is deleted (not on deactivation),
  * on every network of the installation: settings, own key pair, partners,
- * used nonces and retrieved inventories, and the cron event of the
+ * used nonces, retrieved inventories and failed incoming requests, and the cron event of the
  * inventory retrieval. Deleting the key ends all pairings; the partners are not
  * informed. Rejected inputs, action results and knock counters are kept in
  * site transients that expire by themselves.
@@ -12,7 +12,8 @@
 defined('WP_UNINSTALL_PLUGIN') || exit;
 
 // Same names as the OPTION_NAME constants of Settings, Security\KeyStore,
-// Pairing\PartnerStore, Security\NonceStore and Inventory\InventoryStore;
+// Pairing\PartnerStore, Security\NonceStore, Inventory\InventoryStore and
+// Pairing\FailedKnockStore;
 // uninstall.php runs without
 // the plugin's autoloader.
 $rrze_msm_network_options = [
@@ -21,6 +22,7 @@ $rrze_msm_network_options = [
     'rrze_msm_network_partners',
     'rrze_msm_network_nonces',
     'rrze_msm_network_inventory',
+    'rrze_msm_network_failed_knocks',
 ];
 
 // Same name as Config::INVENTORY_CRON_HOOK (normally removed on deactivation).

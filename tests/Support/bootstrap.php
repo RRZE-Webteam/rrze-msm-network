@@ -46,6 +46,12 @@ function update_site_option($name, $value) {
     return true;
 }
 
+function delete_site_option($name) {
+    unset($GLOBALS['site_options'][$name]);
+
+    return true;
+}
+
 function get_site_transient($name) {
     return $GLOBALS['site_transients'][$name] ?? false;
 }

@@ -1,0 +1,175 @@
+<?php
+/**
+ * Regression for refused incoming requests (Pairing\FailedKnockStore) between
+ * simulated multisites (tests/Support/test-network.php):
+ * - a knock with a valid signature whose back-check fails is kept at the
+ *   receiver with sender, address and reason (e.g. the IPv6 address of the
+ *   sender outside the ranges of the receiver, or no open request there);
+ * - the reason is logged with the warning and sent to the sender, which
+ *   shows it from its own view (stored request too); a malformed reason of
+ *   the partner is dropped;
+ * - an accepted request of the address removes the entry; blocked senders
+ *   and knocks without valid signature leave none;
+ * - limit, expiry, removal and the section in the tab.
+ * Run: php tests/Standalone/failed-knocks.php
+ */
+declare(strict_types=1);
+
+namespace {
+    require dirname(__DIR__) . '/Support/test-network.php';
+
+    $GLOBALS['options'] = ['date_format' => 'd.m.Y', 'time_format' => 'H:i'];
+
+    if (!function_exists('__')) {
+        function __($text, $domain = 'default') {
+            return $text;
+        }
+    }
+
+    if (!function_exists('_n')) {
+        function _n($single, $plural, $number, $domain = 'default') {
+            return $number === 1 ? $single : $plural;
+        }
+    }
+
+    if (!function_exists('esc_html')) {
+        function esc_html($text) {
+            return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
+        }
+
+        function esc_attr($text) {
+            return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
+        }
+
+        function esc_url($url) {
+            return htmlspecialchars((string)$url, ENT_QUOTES, 'UTF-8');
+        }
+    }
+
+    if (!function_exists('esc_html__')) {
+        function esc_html__($text, $domain = 'default') {
+            return esc_html($text);
+        }
+    }
+
+    if (!function_exists('number_format_i18n')) {
+        function number_format_i18n($number, $decimals = 0) {
+            return (string)$number;
+        }
+    }
+
+    function get_option($name, $default = false) {
+        return $GLOBALS['options'][$name] ?? $default;
+    }
+
+    function wp_date($format, $timestamp = null) {
+        return date($format, (int)$timestamp);
+    }
+
+    function admin_url($path = '') {
+        return 'https://example.org/wp-admin/' . $path;
+    }
+
+    function wp_nonce_field($action, $name = '_wpnonce', $referer = true, $display = true) {
+        return '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">';
+    }
+
+    use RRZE\MsmNetwork\Admin\FailedKnocksSection;
+    use RRZE\MsmNetwork\Admin\PartnerActionHandler;
+    use RRZE\MsmNetwork\Admin\PartnerMessages;
+    use RRZE\MsmNetwork\Config;
+    use RRZE\MsmNetwork\Pairing\ActionResult;
+    use RRZE\MsmNetwork\Pairing\FailedKnockStore;
+    use RRZE\MsmNetwork\Pairing\PartnerStore;
+    use RRZE\MsmNetwork\Pairing\Protocol;
+
+    $ranges = '192.0.2.0/24';
+    $a = new TestNetwork('a.example.org', '192.0.2.10', $ranges . "\n2001:db8:9::/48");
+    $b = new TestNetwork('b.example.org', '192.0.2.20', $ranges);
+    $e = new TestNetwork('e.example.org', '192.0.2.50', $ranges);
+    $aId = PartnerStore::idForUrl($a->url);
+
+    // The host name of A also resolves to an IPv6 address outside the ranges of B.
+    $a->dns = ['192.0.2.10', '2001:db8:9::1'];
+    $result = $a->act('knock', $b->url);
+    check($result->getCode() === ActionResult::REFUSED && $result->getDetail() === 'back_check_failed|address_not_allowed@2001:db8:9::1', 'A: request refused by B (back-check), with the reason of B');
+    $text = PartnerMessages::result($result->getCode(), $result->getDetail());
+    check(str_contains($text, 'could not check the request back at this multisite: the partner does not allow this address of this multisite: 2001:db8:9::1.'), 'A: message names its own address that B does not allow');
+    check(str_ends_with($a->partner($b)['outbound_error'], '|address_not_allowed@2001:db8:9::1') && str_contains(PartnerMessages::result(...explode(':', $a->partner($b)['outbound_error'], 2)), '2001:db8:9::1'), 'A: failed request stored with the reason of B, shown in the list');
+    check($b->partner($a) === null, 'B: no partner entry for A');
+    $entry = $b->failedKnocks()[$aId] ?? null;
+    check($entry !== null && $entry['url'] === $a->url && $entry['name'] === 'Network a.example.org' && $entry['address'] === '192.0.2.10' && $entry['at'] > 0, 'B: refused request kept with address, name and sender IP');
+    check($entry !== null && $entry['reason'] === 'back_check_failed' && $entry['detail'] === 'address_not_allowed@2001:db8:9::1', 'B: reason and refused address of the back-check kept');
+    $text = $entry !== null ? PartnerMessages::failedKnock($entry['reason'], $entry['detail']) : '';
+    check(str_contains($text, 'could not check the request back') && str_contains($text, '2001:db8:9::1'), 'B: message names the back-check and the address');
+    $logged = array_values(array_filter($b->logger->entries, 'isRefusedKnock'));
+    check($logged !== [] && ($logged[count($logged) - 1][2]['detail'] ?? '') === 'address_not_allowed@2001:db8:9::1', 'B: warning in the log with the detail');
+
+    // Section in the tab, with the button to remove the entry.
+    $html = FailedKnocksSection::render($b->failedKnocks());
+    check(str_contains($html, '<code>https://a.example.org</code>') && str_contains($html, '192.0.2.10') && str_contains($html, '2001:db8:9::1') && str_contains($html, 'value="' . PartnerActionHandler::OP_DISMISS_KNOCK . '"') && str_contains($html, 'name="partner" value="' . $aId . '"'), 'tab: entry with address, reason and remove button');
+    check(FailedKnocksSection::render([]) === '', 'tab: nothing without entries');
+
+    // A no longer resolves to the IPv6 address: accepted, entry gone.
+    $a->dns = [];
+    $result = $a->act('knock', $b->url);
+    check($result->isOk() && $b->partner($a) !== null && !isset($b->failedKnocks()[$aId]), 'A: request accepted later, entry at B removed');
+
+    // E claims to be the unknown network F: no open request there.
+    $e->act('generateKey');
+    $answer = $b->receive(knockRequest($e, 'https://f.example.org', $b->url, [
+        'protocol' => Config::PROTOCOL_VERSION,
+        'request_id' => Protocol::newRequestId(),
+        'url' => 'https://f.example.org',
+        'name' => 'F',
+        'public_key' => base64_encode($e->keys->getPublicKey()),
+    ]));
+    $entry = $b->failedKnocks()[PartnerStore::idForUrl('https://f.example.org')] ?? null;
+    check($answer['body']['error'] === 'back_check_failed' && $entry !== null && $entry['address'] === '192.0.2.50' && $entry['detail'] === 'dns_failed', 'B: false F kept with the IP of E, back-check found no host');
+
+    // Invalid signature: nothing kept.
+    $before = count($b->failedKnocks());
+    $answer = $b->receive(knockRequest($e, 'https://g.example.org', $b->url, [
+        'protocol' => Config::PROTOCOL_VERSION,
+        'request_id' => Protocol::newRequestId(),
+        'url' => 'https://g.example.org',
+        'name' => 'G',
+        'public_key' => base64_encode($a->keys->getPublicKey()),
+    ]));
+    check($answer['status'] === 401 && count($b->failedKnocks()) === $before, 'B: knock with invalid signature not kept');
+
+    // Blocked sender: nothing kept.
+    check($b->control('block', [$b->partner($a)['id'], 1])->isOk(), 'B blocks A');
+    $a->act('knock', $b->url);
+    check(!isset($b->failedKnocks()[$aId]), 'B: request of a blocked partner not kept');
+
+    // Limit, expiry and removal (store directly, at network B).
+    $previous = TestNetwork::enter($b);
+    $store = new FailedKnockStore();
+
+    for ($i = 0; $i < Config::MAX_FAILED_KNOCKS + 5; $i++) {
+        $store->add('https://n' . $i . '.example.org', '', '192.0.2.99', 'not_ready', '');
+    }
+
+    $all = $store->all();
+    check(count($all) === Config::MAX_FAILED_KNOCKS && isset($all[PartnerStore::idForUrl('https://n' . (Config::MAX_FAILED_KNOCKS + 4) . '.example.org')]) && !isset($all[PartnerStore::idForUrl('https://n0.example.org')]), 'at most MAX_FAILED_KNOCKS kept, newest first');
+    $stored = get_site_option(FailedKnockStore::OPTION_NAME);
+    $stored['entries'][PartnerStore::idForUrl('https://n24.example.org')]['at'] = time() - Config::FAILED_KNOCK_TTL - 1;
+    update_site_option(FailedKnockStore::OPTION_NAME, $stored);
+    check(!isset($store->all()[PartnerStore::idForUrl('https://n24.example.org')]), 'expired entry dropped');
+    check($store->remove(PartnerStore::idForUrl('https://n23.example.org')) && !$store->remove(PartnerStore::idForUrl('https://n23.example.org')), 'entry removed once');
+    TestNetwork::leave($previous);
+
+    check(str_contains(PartnerMessages::failedKnock('back_check_failed', 'not_found'), 'no open request'), 'message: sender has no open request');
+    check(Protocol::cleanBackCheckDetail('address_not_allowed@192.0.2.1,2001:db8::1') === 'address_not_allowed@192.0.2.1,2001:db8::1' && Protocol::cleanBackCheckDetail('404') === '404', 'reason of the partner: code, status and addresses kept');
+    check(Protocol::cleanBackCheckDetail('x@<b>') === '' && Protocol::cleanBackCheckDetail(['x']) === '' && Protocol::cleanBackCheckDetail('a@' . str_repeat('1', Config::MAX_BACK_CHECK_DETAIL + 1)) === '', 'reason of the partner: markup, other types and too long dropped');
+    check(str_contains(PartnerMessages::result(ActionResult::REFUSED, 'back_check_failed|connection_failed'), 'got no connection to this multisite') && str_contains(PartnerMessages::result(ActionResult::REFUSED, 'back_check_failed|404'), 'HTTP status 404'), 'message: other reasons of the partner from the view of the sender');
+    check(str_contains(PartnerMessages::result(ActionResult::REFUSED, 'back_check_failed'), 'address ranges or firewall here?'), 'message: without reason of the partner as before');
+    check(PartnerMessages::result(ActionResult::KNOCK_DISMISSED, '') === 'The entry was removed.', 'message: entry removed');
+
+    finish('failed-knocks');
+
+    function isRefusedKnock(array $entry): bool {
+        return $entry[0] === 'warning' && $entry[1] === 'RRZE-MSM-Network: Pairing request refused';
+    }
+}

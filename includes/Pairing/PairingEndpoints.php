@@ -23,7 +23,8 @@ defined('ABSPATH') || exit;
  * after that check passed. A knock is accepted only with a valid signature, a
  * fresh nonce and a successful back-check over HTTPS at the URL the sender
  * claims; it then waits for a super admin. Nothing is ever accepted
- * automatically. Requests of known partners are checked by
+ * automatically. A knock with a valid signature that is refused afterwards
+ * is kept with the reason in FailedKnockStore (blocked partners excepted). Requests of known partners are checked by
  * PartnerAuthenticator.
  *
  * Each method returns ['status' => HTTP status, 'body' => JSON object].
@@ -43,18 +44,20 @@ final class PairingEndpoints {
     private KeyStore $keys;
     private PartnerStore $store;
     private NonceStore $nonces;
-    private Messenger $messenger;
+    private BackCheck $backCheck;
+    private FailedKnockStore $failed;
     private PartnerAuthenticator $authenticator;
     private Logger $logger;
     private string $ownUrl;
     private string $ownName;
 
-    public function __construct(PartnerAuthenticator $authenticator, KeyStore $keys, PartnerStore $store, NonceStore $nonces, Messenger $messenger, Logger $logger, string $ownUrl, string $ownName) {
+    public function __construct(PartnerAuthenticator $authenticator, KeyStore $keys, PartnerStore $store, NonceStore $nonces, BackCheck $backCheck, FailedKnockStore $failed, Logger $logger, string $ownUrl, string $ownName) {
         $this->authenticator = $authenticator;
         $this->keys = $keys;
         $this->store = $store;
         $this->nonces = $nonces;
-        $this->messenger = $messenger;
+        $this->backCheck = $backCheck;
+        $this->failed = $failed;
         $this->logger = $logger;
         $this->ownUrl = $ownUrl;
         $this->ownName = $ownName;
@@ -117,6 +120,7 @@ final class PairingEndpoints {
         $publicKey = '';
         $record = null;
         $check = '';
+        $name = '';
 
         if (strlen($request->getBody()) > Config::MAX_REQUEST_BODY_BYTES) {
             return $this->refuse(413, 'too_large', $address, '');
@@ -143,6 +147,7 @@ final class PairingEndpoints {
         }
 
         $record = $this->store->findByUrl($url);
+        $name = Protocol::cleanName($data['name'] ?? '');
 
         // Before the back-check: a blocked partner makes this side send nothing.
         if ($record !== null && $record['blocked']) {
@@ -150,19 +155,21 @@ final class PairingEndpoints {
         }
 
         if ($record !== null && $record['public_key'] !== '' && !hash_equals((string)$record['public_key'], base64_encode($publicKey))) {
-            return $this->refuse(409, 'key_mismatch', $address, $url);
+            return $this->refuseKnock(409, 'key_mismatch', $address, $url, $name);
         }
 
         if ($record === null && count($this->store->all()) >= Config::MAX_PARTNERS) {
-            return $this->refuse(503, 'too_many_partners', $address, $url);
+            return $this->refuseKnock(503, 'too_many_partners', $address, $url, $name);
         }
 
         if (($record === null || $record['inbound'] !== PartnerStore::INBOUND_PENDING) && $this->store->countPendingInbound() >= Config::MAX_PENDING_INCOMING) {
-            return $this->refuse(503, 'too_many_requests', $address, $url);
+            return $this->refuseKnock(503, 'too_many_requests', $address, $url, $name);
         }
 
-        if (!$this->backCheck($url, (string)$data['request_id'], $publicKey)) {
-            return $this->refuse(403, 'back_check_failed', $address, $url);
+        $check = $this->backCheck->check($url, (string)$data['request_id'], $publicKey);
+
+        if ($check !== '') {
+            return $this->refuseKnock(403, 'back_check_failed', $address, $url, $name, $check);
         }
 
         // A first knock may arrive before this multisite has a key.
@@ -171,7 +178,7 @@ final class PairingEndpoints {
         }
 
         if (!$this->keys->isReady()) {
-            return $this->refuse(503, 'not_ready', $address, $url);
+            return $this->refuseKnock(503, 'not_ready', $address, $url, $name);
         }
 
         return $this->storeKnock($url, $data, $publicKey, $address);
@@ -270,20 +277,6 @@ final class PairingEndpoints {
         return EndpointResponse::ok(200, ['status' => 'ok', 'url' => $this->ownUrl, 'scopes' => $partner['inbound_scopes']]);
     }
 
-    /** The sender has an open request with this id and key at its URL. */
-    private function backCheck(string $url, string $requestId, string $publicKey): bool {
-        $result = $this->messenger->fetch($url, Protocol::ROUTE_OUTGOING . $requestId);
-        $data = $result->getJson();
-
-        return $result->getStatus() === 200
-            && is_array($data)
-            && Protocol::hasVersion($data)
-            && ($data['request_id'] ?? '') === $requestId
-            && ($data['url'] ?? '') === $url
-            && ($data['target'] ?? '') === $this->ownUrl
-            && hash_equals(base64_encode($publicKey), base64_encode(Protocol::decodePublicKey($data['public_key'] ?? null)));
-    }
-
     private function storeKnock(string $url, array $data, string $publicKey, string $address): array {
         $replyTo = Protocol::isRequestId($data['reply_to'] ?? null) ? (string)$data['reply_to'] : '';
         $record = null;
@@ -330,6 +323,7 @@ final class PairingEndpoints {
         }
 
         $record = $this->store->findByUrl($url) ?? $record;
+        $this->failed->removeUrl($url);
 
         $this->logger->audit('RRZE-MSM-Network: Pairing request received', [
             'partner' => $url,
@@ -373,6 +367,23 @@ final class PairingEndpoints {
         }
 
         return $entry['count'] <= Config::MAX_KNOCKS_PER_ADDRESS;
+    }
+
+    /**
+     * Refusal of a knock with a valid signature: also kept for the admin.
+     * The reason of a failed back-check goes to the sender as "detail" (wish
+     * of the user, 21.12.2026): it describes only how this side reached it.
+     */
+    private function refuseKnock(int $status, string $reason, string $address, string $url, string $name, string $detail = ''): array {
+        $response = EndpointResponse::refuse($this->logger, $status, $reason, $address, $url, 'pair', $detail);
+
+        $this->failed->add($url, $name, $address, $reason, $detail);
+
+        if ($detail !== '') {
+            $response['body']['detail'] = $detail;
+        }
+
+        return $response;
     }
 
     private function refuse(int $status, string $reason, string $address, string $partner, string $endpoint = 'pair'): array {

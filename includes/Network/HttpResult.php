@@ -2,6 +2,8 @@
 
 namespace RRZE\MsmNetwork\Network;
 
+use RRZE\MsmNetwork\Config;
+
 defined('ABSPATH') || exit;
 
 /** Result of an outgoing request: an error code or HTTP status and body. */
@@ -18,6 +20,8 @@ final class HttpResult {
     private int $status;
     private string $body;
     private string $address = '';
+    /** @var list<string> */
+    private array $refusedAddresses = [];
 
     public function __construct(string $error, int $status = 0, string $body = '') {
         $this->error = $error;
@@ -27,6 +31,19 @@ final class HttpResult {
 
     public static function failed(string $error): self {
         return new self($error);
+    }
+
+    /**
+     * Request not sent: the resolved $addresses are outside the allowed
+     * ranges (all of them, so they can be allowed in one go).
+     *
+     * @param list<string> $addresses
+     */
+    public static function addressNotAllowed(array $addresses): self {
+        $result = new self(self::ERROR_ADDRESS_NOT_ALLOWED);
+        $result->refusedAddresses = array_slice(array_values(array_unique($addresses)), 0, Config::MAX_REFUSED_ADDRESSES);
+
+        return $result;
     }
 
     public static function response(int $status, string $body): self {
@@ -49,6 +66,15 @@ final class HttpResult {
     /** Error code of the transport, "" if an HTTP answer arrived. */
     public function getError(): string {
         return $this->error;
+    }
+
+    /**
+     * Error code for messages and logs: for ERROR_ADDRESS_NOT_ALLOWED with
+     * the refused addresses after "@", separated by "," (PartnerMessages),
+     * else the error code.
+     */
+    public function getErrorDetail(): string {
+        return $this->refusedAddresses !== [] ? $this->error . '@' . implode(',', $this->refusedAddresses) : $this->error;
     }
 
     public function getStatus(): int {

@@ -6,6 +6,7 @@ use RRZE\MsmNetwork\Config;
 use RRZE\MsmNetwork\Inventory\InventoryFetcher;
 use RRZE\MsmNetwork\Inventory\InventoryStore;
 use RRZE\MsmNetwork\Network\ConnectionPolicy;
+use RRZE\MsmNetwork\Pairing\FailedKnockStore;
 use RRZE\MsmNetwork\Pairing\PartnerStore;
 use RRZE\MsmNetwork\Pairing\Protocol;
 use RRZE\MsmNetwork\Security\KeyStore;
@@ -28,9 +29,11 @@ final class PartnersTab {
     private string $ownUrl;
     private string $ownName;
     private ?Views $views;
+    private ?FailedKnockStore $failedKnocks;
 
-    /** $inventory, $views: null shows no inventory state and no view restore (tests). */
-    public function __construct(ConnectionPolicy $policy, KeyStore $keys, PartnerStore $store, string $ownUrl, string $ownName, ?InventoryStore $inventory = null, ?Views $views = null) {
+    /** $inventory, $views, $failedKnocks: null shows no inventory state, view restore or refused requests (tests). */
+    public function __construct(ConnectionPolicy $policy, KeyStore $keys, PartnerStore $store, string $ownUrl, string $ownName, ?InventoryStore $inventory = null, ?Views $views = null, ?FailedKnockStore $failedKnocks = null) {
+        $this->failedKnocks = $failedKnocks;
         $this->inventory = $inventory;
         $this->views = $views;
         $this->policy = $policy;
@@ -56,6 +59,7 @@ final class PartnersTab {
         $html .= $this->views !== null ? ViewsForms::restore($this->views) : '';
         $html .= $this->renderKnockForm();
         $html .= $this->renderPartners();
+        $html .= $this->failedKnocks !== null ? FailedKnocksSection::render($this->failedKnocks->all()) : '';
 
         return $html . '</div>';
     }

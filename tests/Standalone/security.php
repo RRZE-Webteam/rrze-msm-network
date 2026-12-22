@@ -184,10 +184,14 @@ namespace {
     $transport->dns['b.example.org'] = ['192.0.2.20'];
     $transport->dns['mixed.example.org'] = ['192.0.2.30', '203.0.113.9'];
     $transport->dns['outside.example.org'] = ['203.0.113.9'];
+    $transport->dns['dual.example.org'] = ['203.0.113.9', '192.0.2.31', '2001:db8:ffff::1'];
     check($client->request('GET', 'https://b.example.org/?rest_route=/x')->getStatus() === 200 && $transport->pinned === '192.0.2.20', 'allowed host: request pinned to the checked address');
     check($client->request('GET', 'https://mixed.example.org/?rest_route=/x')->getError() === HttpResult::ERROR_ADDRESS_NOT_ALLOWED, 'one resolved address outside the ranges: refused');
     check($client->request('GET', 'https://outside.example.org/?rest_route=/x')->getError() === HttpResult::ERROR_ADDRESS_NOT_ALLOWED, 'host outside the ranges refused');
+    check($client->request('GET', 'https://mixed.example.org/?rest_route=/x')->getErrorDetail() === HttpResult::ERROR_ADDRESS_NOT_ALLOWED . '@203.0.113.9', 'refused address named in the error detail');
+    check($client->request('GET', 'https://dual.example.org/?rest_route=/x')->getErrorDetail() === HttpResult::ERROR_ADDRESS_NOT_ALLOWED . '@203.0.113.9,2001:db8:ffff::1', 'all refused addresses (IPv4 and IPv6) named, allowed ones not');
     check($client->request('GET', 'https://unknown.example.org/?rest_route=/x')->getError() === HttpResult::ERROR_DNS, 'unresolvable host refused');
+    check($client->request('GET', 'https://unknown.example.org/?rest_route=/x')->getErrorDetail() === HttpResult::ERROR_DNS, 'other errors: detail is the error code');
     check($client->request('GET', 'http://b.example.org/?rest_route=/x')->getError() === HttpResult::ERROR_INVALID_URL, 'HTTP URL refused');
     check($client->request('GET', 'https://203.0.113.9/?rest_route=/x')->getError() === HttpResult::ERROR_ADDRESS_NOT_ALLOWED, 'IP literal outside the ranges refused');
     check($transport->sent === 1, 'only the allowed request reached the transport');

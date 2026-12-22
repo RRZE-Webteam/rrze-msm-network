@@ -63,6 +63,15 @@ final class Protocol {
     }
 
     /**
+     * Reason of a failed back-check sent by the partner (BackCheck::check()),
+     * reduced to a harmless token: an error code or HTTP status, optionally
+     * with "@" and a "," separated address list; "" otherwise.
+     */
+    public static function cleanBackCheckDetail(mixed $value): string {
+        return is_string($value) && preg_match('/^[a-z_0-9]{1,40}(@[0-9a-fA-F:.,]{1,' . Config::MAX_BACK_CHECK_DETAIL . '})?$/', $value) === 1 ? $value : '';
+    }
+
+    /**
      * Text signed with the new key on a key change: binds the new key to
      * sender, receiver and this one request (timestamp and nonce of the
      * signed request).

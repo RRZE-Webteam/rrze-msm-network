@@ -30,7 +30,7 @@ Developer documentation: [doc/](doc/README.md).
 * WordPress Multisite 7.2 or newer, PHP 8.3 or newer with the extensions sodium and cURL
 * HTTPS for the network address (the identity of a multisite is its HTTPS address)
 * A unique `AUTH_KEY` in `wp-config.php` (the own key is stored encrypted with a key derived from it)
-* The REST API must answer requests without login for the namespace `rrze-msm-network/v1` on the main site. With **RRZE Settings** and a restricted REST API, add `rrze-msm-network/v1` to the REST exceptions (or the server addresses of the partners to the allowed networks); otherwise every pairing fails with HTTP 403. This applies to both sides of a pairing.
+* The REST API must answer requests without login for the namespace `rrze-msm-network/v1` on the main site. With **RRZE Settings** and a restricted REST API, add `rrze-msm-network/v1` to the REST exceptions (or the server addresses of the partners to the allowed networks); otherwise every pairing fails with HTTP 403. This applies to both sides of a pairing. The tab "Network" warns while the exception is missing and links to the setting; this plugin does not change RRZE Settings itself.
 * [RRZE Multisite Manager](https://github.com/RRZE-Webteam/rrze-multisite-manager), activated network-wide, with extension interface 1.3 or newer 1.x (from MSM 1.4.24-1)
 
 ## Installation
@@ -75,6 +75,7 @@ Transmitted in this version: the address (network URL) and name of the own netwo
 * Network option `rrze_msm_network_keypair`: own Ed25519 key pair; the secret key encrypted (libsodium secretbox, key derived from `AUTH_KEY`). Never shown or sent. After a key change also the previous key pair, encrypted the same way, for at most 30 days.
 * Network option `rrze_msm_network_partners`: partners (address, name, public key, state of the pairing and permissions in both directions, block, last known IP address, address and time of requests, the partner's previous key for 30 days after its key change).
 * Network option `rrze_msm_network_nonces`: hashes of used request nonces, for 15 minutes (replay protection).
+* Network option `rrze_msm_network_failed_knocks`: refused incoming pairing requests with a valid signature (claimed address and name, sender IP address, time, reason), at most 20, each for 7 days.
 * Network option `rrze_msm_network_inventory`: the inventories and partner lists retrieved from partners (summary above, including their admin email and the IP addresses of third networks), until the partner no longer allows it or is removed.
 * WP-Cron event `rrze_msm_network_inventory_refresh` on the main site (retrieval in the chosen interval), removed on deactivation.
 * Site transients `rrze_msm_network_rejected_settings_<user ID>` and `rrze_msm_network_partner_result_<user ID>`: rejected input and the result of the last action, for at most five minutes; `rrze_msm_network_knocks_<hash>`: number of requests per sender address, for one hour.

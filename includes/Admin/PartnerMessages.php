@@ -2,8 +2,10 @@
 
 namespace RRZE\MsmNetwork\Admin;
 
+use RRZE\MsmNetwork\Config;
 use RRZE\MsmNetwork\Network\HttpResult;
 use RRZE\MsmNetwork\Pairing\ActionResult;
+use RRZE\MsmNetwork\Pairing\BackCheck;
 use RRZE\MsmNetwork\Pairing\PartnerStore;
 use RRZE\MsmNetwork\Security\KeyStore;
 
@@ -170,6 +172,8 @@ final class PartnerMessages {
                 return __('The partner does not allow this multisite to read its inventory, or it is blocked here.', 'rrze-msm-network');
             case ActionResult::VIEWS_TAKEN_OVER:
                 return __('The dashboard views of the partner were taken over. The previous views can be restored once.', 'rrze-msm-network');
+            case ActionResult::KNOCK_DISMISSED:
+                return __('The entry was removed.', 'rrze-msm-network');
             case ActionResult::VIEWS_RESTORED:
                 return __('The previous dashboard views were restored.', 'rrze-msm-network');
             case ActionResult::NO_VIEWS_ACCESS:
@@ -195,9 +199,85 @@ final class PartnerMessages {
         }
     }
 
+    /**
+     * Reason of a refused incoming request (Pairing\FailedKnockStore), from
+     * the view of this multisite; $detail: why the back-check failed.
+     */
+    public static function failedKnock(string $reason, string $detail): string {
+        switch ($reason) {
+            case 'back_check_failed':
+                return sprintf(
+                    /* translators: %s: reason. */
+                    __('This multisite could not check the request back at the address of the sender. Reason: %s', 'rrze-msm-network'),
+                    self::backCheckDetail($detail)
+                );
+            case 'key_mismatch':
+                return __('The request came with a different key than the one known here for this address.', 'rrze-msm-network');
+            case 'too_many_partners':
+            case 'too_many_requests':
+                return __('Too many partners or open requests here.', 'rrze-msm-network');
+            case 'not_ready':
+                return __('This multisite had no usable key.', 'rrze-msm-network');
+            default:
+                return self::detail($reason);
+        }
+    }
+
+    private static function backCheckDetail(string $detail): string {
+        switch ($detail) {
+            case '':
+                return __('unknown.', 'rrze-msm-network');
+            case 'not_found':
+                return __('the sender knows no open request with this ID (withdrawn, already answered, or not sent by it).', 'rrze-msm-network');
+            case BackCheck::INVALID_ANSWER:
+                return __('the answer of the sender did not match the request (other address, key or target).', 'rrze-msm-network');
+            default:
+                return self::detail($detail);
+        }
+    }
+
+    /**
+     * Valid IP addresses of a "," separated list, at most
+     * Config::MAX_REFUSED_ADDRESSES.
+     *
+     * @return list<string>
+     */
+    public static function addresses(string $joined): array {
+        $addresses = [];
+
+        foreach (array_slice(explode(',', $joined), 0, Config::MAX_REFUSED_ADDRESSES) as $address) {
+            if (filter_var($address, FILTER_VALIDATE_IP) !== false) {
+                $addresses[] = $address;
+            }
+        }
+
+        return $addresses;
+    }
+
     /** Reason from a transport error or an error code of the partner. */
     private static function detail(string $detail): string {
         $code = (string)preg_replace('/^[a-z_]+:/', '', $detail);
+        $addresses = [];
+        $remote = '';
+
+        // Reason of a failed back-check sent by the partner, after "|".
+        if (str_contains($code, '|')) {
+            [$code, $remote] = explode('|', $code, 2);
+        }
+
+        if ($code === 'back_check_failed' && $remote !== '') {
+            return sprintf(
+                /* translators: %s: reason. */
+                __('the partner could not check the request back at this multisite: %s', 'rrze-msm-network'),
+                BackCheckMessages::forRequester($remote)
+            );
+        }
+
+        // Refused addresses of HttpResult::getErrorDetail() after "@".
+        if (str_contains($code, '@')) {
+            [$code, $joined] = explode('@', $code, 2);
+            $addresses = self::addresses($joined);
+        }
 
         // An HTTP status instead of an error code: the answer did not come
         // from this plugin (REST API blocked, plugin inactive, error page).
@@ -213,7 +293,11 @@ final class PartnerMessages {
             case HttpResult::ERROR_DNS:
                 return __('the host name could not be resolved.', 'rrze-msm-network');
             case HttpResult::ERROR_ADDRESS_NOT_ALLOWED:
-                return __('the partner is not in the allowed address ranges of this multisite.', 'rrze-msm-network');
+                return $addresses === [] ? __('the partner is not in the allowed address ranges of this multisite.', 'rrze-msm-network') : sprintf(
+                    /* translators: %s: comma-separated IP addresses the host name of the partner resolved to. */
+                    _n('the partner is not in the allowed address ranges of this multisite (address outside: %s; every address of the partner must be allowed).', 'the partner is not in the allowed address ranges of this multisite (addresses outside: %s; every address of the partner must be allowed).', count($addresses), 'rrze-msm-network'),
+                    implode(', ', $addresses)
+                );
             case HttpResult::ERROR_NO_CURL:
             case HttpResult::ERROR_PIN_FAILED:
                 return __('the PHP extension cURL is needed for connections to partners.', 'rrze-msm-network');

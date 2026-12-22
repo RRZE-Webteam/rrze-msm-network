@@ -21,6 +21,7 @@ class Main {
     protected Security\KeyStore $keys;
     protected Pairing\PartnerStore $partners;
     protected Inventory\InventoryStore $inventory;
+    protected Pairing\FailedKnockStore $failedKnocks;
     protected string $ownUrl = '';
     protected string $ownName = '';
 
@@ -41,6 +42,7 @@ class Main {
         $this->keys = Security\KeyStore::fromWordPress();
         $this->partners = new Pairing\PartnerStore($lock);
         $this->inventory = new Inventory\InventoryStore();
+        $this->failedKnocks = new Pairing\FailedKnockStore();
         $this->ownUrl = Network\NetworkUrl::own();
         $this->ownName = $this->getOwnName();
         $messenger = new Pairing\Messenger(
@@ -64,7 +66,8 @@ class Main {
                 $this->keys,
                 $this->partners,
                 $nonces,
-                $messenger,
+                new Pairing\BackCheck($messenger, $this->ownUrl),
+                $this->failedKnocks,
                 $this->logger,
                 $this->ownUrl,
                 $this->ownName
@@ -88,7 +91,8 @@ class Main {
                 new Pairing\PartnerControl($this->policy, $this->keys, $this->partners, $messenger, $this->logger, $this->ownUrl, $this->ownName),
                 new Admin\PartnersLink($this->api),
                 $fetcher,
-                new Views\ViewsTakeover($this->policy, $this->partners, $messenger, $this->api->getViews(), $this->logger)
+                new Views\ViewsTakeover($this->policy, $this->partners, $messenger, $this->api->getViews(), $this->logger),
+                $this->failedKnocks
             );
             $handler->register();
 
@@ -103,7 +107,7 @@ class Main {
             $this->settings,
             $this->policy,
             $this->logger,
-            new Admin\PartnersTab($this->policy, $this->keys, $this->partners, $this->ownUrl, $this->ownName, $this->inventory, $this->api->getViews())
+            new Admin\PartnersTab($this->policy, $this->keys, $this->partners, $this->ownUrl, $this->ownName, $this->inventory, $this->api->getViews(), $this->failedKnocks)
         );
 
         return $tabs;

@@ -23,6 +23,7 @@ final class HttpClient {
     public function request(string $method, string $url, array $headers = [], string $body = ''): HttpResult {
         $host = NetworkUrl::getHost($url);
         $addresses = [];
+        $refused = [];
         $address = '';
 
         if (!$this->policy->canConnect()) {
@@ -40,11 +41,16 @@ final class HttpClient {
         }
 
         // All addresses, not just the first: a host with one address inside
-        // and one outside the ranges is not a host of the network.
+        // and one outside the ranges is not a host of the network. All
+        // refused ones are named, so they can be allowed in one go.
         foreach ($addresses as $address) {
             if (!$this->policy->isAddressAllowed($address)) {
-                return HttpResult::failed(HttpResult::ERROR_ADDRESS_NOT_ALLOWED);
+                $refused[] = $address;
             }
+        }
+
+        if ($refused !== []) {
+            return HttpResult::addressNotAllowed($refused);
         }
 
         return $this->transport->send($method, $url, $headers, $body, $addresses[0])->withAddress($addresses[0]);

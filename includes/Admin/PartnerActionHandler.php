@@ -5,6 +5,7 @@ namespace RRZE\MsmNetwork\Admin;
 use RRZE\MsmNetwork\Config;
 use RRZE\MsmNetwork\Inventory\InventoryFetcher;
 use RRZE\MsmNetwork\Pairing\ActionResult;
+use RRZE\MsmNetwork\Pairing\FailedKnockStore;
 use RRZE\MsmNetwork\Pairing\PairingActions;
 use RRZE\MsmNetwork\Pairing\PartnerControl;
 use RRZE\MsmNetwork\Views\ViewsTakeover;
@@ -33,6 +34,7 @@ final class PartnerActionHandler {
     public const OP_INVENTORY = 'inventory';
     public const OP_VIEWS = 'views';
     public const OP_RESTORE_VIEWS = 'restore_views';
+    public const OP_DISMISS_KNOCK = 'dismiss_knock';
 
     private const NONCE_PREFIX = 'rrze_msm_network_partner_';
     private const RESULT_TRANSIENT = 'rrze_msm_network_partner_result_';
@@ -42,8 +44,10 @@ final class PartnerActionHandler {
     private PartnersLink $link;
     private InventoryFetcher $fetcher;
     private ViewsTakeover $views;
+    private FailedKnockStore $failedKnocks;
 
-    public function __construct(PairingActions $actions, PartnerControl $control, PartnersLink $link, InventoryFetcher $fetcher, ViewsTakeover $views) {
+    public function __construct(PairingActions $actions, PartnerControl $control, PartnersLink $link, InventoryFetcher $fetcher, ViewsTakeover $views, FailedKnockStore $failedKnocks) {
+        $this->failedKnocks = $failedKnocks;
         $this->link = $link;
         $this->fetcher = $fetcher;
         $this->views = $views;
@@ -135,6 +139,9 @@ final class PartnerActionHandler {
                 break;
             case self::OP_RESTORE_VIEWS:
                 $result = $this->views->restore($userId);
+                break;
+            case self::OP_DISMISS_KNOCK:
+                $result = $this->failedKnocks->remove($partner) ? ActionResult::success(ActionResult::KNOCK_DISMISSED) : ActionResult::failure(ActionResult::NOT_FOUND);
                 break;
             default:
                 $result = ActionResult::failure(ActionResult::NOT_FOUND);

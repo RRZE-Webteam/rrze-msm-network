@@ -24,6 +24,8 @@ namespace {
     use RRZE\MsmNetwork\Views\ViewsEndpoint;
     use RRZE\MultisiteManager\Extension\Views;
     use RRZE\MsmNetwork\Pairing\Messenger;
+    use RRZE\MsmNetwork\Pairing\BackCheck;
+    use RRZE\MsmNetwork\Pairing\FailedKnockStore;
     use RRZE\MsmNetwork\Pairing\PairingEndpoints;
     use RRZE\MsmNetwork\Pairing\KeyEndpoint;
     use RRZE\MsmNetwork\Pairing\PartnerAuthenticator;
@@ -94,7 +96,8 @@ namespace {
                 $keys,
                 new PartnerStore($lock),
                 new NonceStore($lock),
-                new Messenger($keys, new HttpClient($policy, new NoTransport()), 'https://a.example.org'),
+                new BackCheck(new Messenger($keys, new HttpClient($policy, new NoTransport()), 'https://a.example.org'), 'https://a.example.org'),
+                new FailedKnockStore(),
                 new Logger(),
                 'https://a.example.org',
                 'A'

@@ -90,6 +90,12 @@ class Config {
     public const VIEWS_SCOPE = 'views:read';
     // Most views taken from one answer (the MSM limits them again).
     public const MAX_VIEWS = 50;
+    // Most refused addresses of a partner host named in an error message
+    // (all resolved addresses must be in the allowed ranges).
+    public const MAX_REFUSED_ADDRESSES = 10;
+    // Most characters of the address list in the reason of a failed
+    // back-check that a partner sends with its refusal.
+    public const MAX_BACK_CHECK_DETAIL = 500;
     public const INVENTORY_CRON_HOOK = 'rrze_msm_network_inventory_refresh';
     // Intervals to choose in the settings (decision of the user, 18.12.2026):
     // setting value => WP-Cron schedule. Only schedules of WordPress itself
@@ -113,6 +119,16 @@ class Config {
     // rule 10), a partner with another protocol version is rejected.
     public const REST_NAMESPACE = 'rrze-msm-network/v1';
     public const PROTOCOL_VERSION = 1;
+
+    // RRZE Settings (optional, network plugin): its "General Restriction"
+    // refuses REST requests without login with HTTP 403 unless the route is
+    // listed under "Allowed Namespaces and Routes". It offers no API to add
+    // such an entry; the settings tab only reads its network option and shows
+    // a notice (decision of 22.12.2026). Names as used by RRZE Settings 2.7.
+    public const RRZE_SETTINGS_REST_CLASS = 'RRZE\\Settings\\RestAPI\\API';
+    public const RRZE_SETTINGS_OPTION = 'rrze_settings';
+    public const RRZE_SETTINGS_REST_PAGE = 'rrze-settings-rest-api';
+    public const RRZE_SETTINGS_REST_ANCHOR = 'rrze-settings-rest-api-exceptions';
 
     // Own signing key (Ed25519, encrypted with a key derived from AUTH_KEY;
     // decision of 17.12.2026). KEY_DERIVATION_CONTEXT is the fixed purpose of
@@ -151,6 +167,12 @@ class Config {
     public const MAX_PARTNERS = 50;
     public const MAX_KNOCKS_PER_ADDRESS = 10;
     public const KNOCK_RATE_WINDOW = 3600;
+
+    // Failed incoming requests (Pairing\FailedKnockStore), shown in the
+    // section "Partners" with the reason (wish of the user, 21.12.2026):
+    // at most MAX_FAILED_KNOCKS, each kept FAILED_KNOCK_TTL seconds.
+    public const MAX_FAILED_KNOCKS = 20;
+    public const FAILED_KNOCK_TTL = 604800;
 
     // Permissions a partner can be granted, per direction (workbook 1.3).
     // Only scopes known here are requested, granted or stored; unknown ones

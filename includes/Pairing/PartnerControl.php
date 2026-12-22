@@ -185,7 +185,7 @@ final class PartnerControl {
         $current = null;
 
         if ($result->getError() !== '') {
-            $error = $result->getError();
+            $error = $result->getErrorDetail();
         } elseif ($result->getStatus() !== 200 || !is_array($data) || !Protocol::hasVersion($data) || ($data['status'] ?? '') !== 'ok') {
             $error = Protocol::cleanCode(is_array($data) ? ($data['error'] ?? null) : (string)$result->getStatus());
         }

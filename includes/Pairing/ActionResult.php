@@ -25,6 +25,7 @@ final class ActionResult {
     public const INVENTORY_RECEIVED = 'inventory_received';
     public const VIEWS_TAKEN_OVER = 'views_taken_over';
     public const VIEWS_RESTORED = 'views_restored';
+    public const KNOCK_DISMISSED = 'knock_dismissed';
 
     // Failure.
     public const DISABLED = 'disabled';

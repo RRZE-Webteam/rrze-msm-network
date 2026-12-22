@@ -149,10 +149,21 @@ final class Outbox {
         $data = $result->getJson();
 
         if ($result->getError() !== '') {
-            return $result->getError();
+            return $result->getErrorDetail();
         }
 
         return $result->getStatus() === 200 ? '' : Protocol::cleanCode(is_array($data) ? ($data['error'] ?? null) : (string)$result->getStatus());
+    }
+
+    /**
+     * Error code of a refused knock; for a failed back-check with the
+     * reason of the partner after "|" (PartnerMessages).
+     */
+    private static function refusal(array $data): string {
+        $code = Protocol::cleanCode($data['error'] ?? null);
+        $detail = $code === 'back_check_failed' ? Protocol::cleanBackCheckDetail($data['detail'] ?? null) : '';
+
+        return $detail !== '' ? $code . '|' . $detail : $code;
     }
 
     private function evaluateKnockAnswer(array $record, HttpResult $result): ActionResult {
@@ -160,11 +171,11 @@ final class Outbox {
         $publicKey = '';
 
         if ($result->getError() !== '') {
-            return ActionResult::failure(ActionResult::UNREACHABLE, $result->getError());
+            return ActionResult::failure(ActionResult::UNREACHABLE, $result->getErrorDetail());
         }
 
         if ($result->getStatus() !== 200 && $result->getStatus() !== 202) {
-            return ActionResult::failure(ActionResult::REFUSED, is_array($data) ? Protocol::cleanCode($data['error'] ?? null) : (string)$result->getStatus());
+            return ActionResult::failure(ActionResult::REFUSED, is_array($data) ? self::refusal($data) : (string)$result->getStatus());
         }
 
         $publicKey = is_array($data) ? Protocol::decodePublicKey($data['public_key'] ?? null) : '';

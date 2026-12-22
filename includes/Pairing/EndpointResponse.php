@@ -20,13 +20,17 @@ final class EndpointResponse {
     /**
      * Error answer with a warning in rrze.log (workbook 1.3: also refused
      * requests). Knocks (endpoint "pair") and requests of partners are
-     * logged under different messages.
+     * logged under different messages. $detail: more about the reason (e.g.
+     * why a back-check failed), logged only if not "".
      */
-    public static function refuse(Logger $logger, int $status, string $reason, string $address, string $partner, string $endpoint = 'pair'): array {
-        $logger->warning(
-            $endpoint === 'pair' ? 'RRZE-MSM-Network: Pairing request refused' : 'RRZE-MSM-Network: Partner request refused',
-            ['address' => $address, 'partner' => $partner, 'endpoint' => $endpoint, 'reason' => $reason]
-        );
+    public static function refuse(Logger $logger, int $status, string $reason, string $address, string $partner, string $endpoint = 'pair', string $detail = ''): array {
+        $context = ['address' => $address, 'partner' => $partner, 'endpoint' => $endpoint, 'reason' => $reason];
+
+        if ($detail !== '') {
+            $context['detail'] = $detail;
+        }
+
+        $logger->warning($endpoint === 'pair' ? 'RRZE-MSM-Network: Pairing request refused' : 'RRZE-MSM-Network: Partner request refused', $context);
 
         return self::error($status, $reason);
     }

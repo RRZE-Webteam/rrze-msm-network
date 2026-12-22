@@ -60,7 +60,7 @@ final class ViewsTakeover {
         $data = $result->getJson();
 
         if ($result->getError() !== '') {
-            return ActionLog::fail($this->logger, 'views', $userId, $record['url'], ActionResult::UNREACHABLE, $result->getError());
+            return ActionLog::fail($this->logger, 'views', $userId, $record['url'], ActionResult::UNREACHABLE, $result->getErrorDetail());
         }
 
         if ($result->getStatus() !== 200) {

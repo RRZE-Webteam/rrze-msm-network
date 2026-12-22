@@ -80,6 +80,8 @@ final class NetworkSettingsTab implements SettingsTabInterface, SettingsTabSecti
         $html .= '<div class="rrze-msm-network-settings">';
         $html .= '<p>' . esc_html__('Connections to other multisites are still under development. These settings apply to all future connections in both directions.', 'rrze-msm-network') . '</p>';
         $html .= $rejected !== null ? $this->renderRejected($rejected) : $this->renderStatus();
+        // Only while the endpoints are registered (switched on, with ranges).
+        $html .= $this->policy->canConnect() ? RestRestrictionNotice::render() : '';
         $html .= '<table class="form-table" role="presentation"><tbody>';
 
         $html .= '<tr><th scope="row">' . esc_html__('Network function', 'rrze-msm-network') . '</th><td>';
