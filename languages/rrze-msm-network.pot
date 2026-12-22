@@ -2,15 +2,15 @@
 # This file is distributed under the GNU General Public License v3.
 msgid ""
 msgstr ""
-"Project-Id-Version: RRZE MSM Network 0.1.9\n"
+"Project-Id-Version: RRZE MSM Network 0.1.10\n"
 "Report-Msgid-Bugs-To: https://github.com/RRZE-Webteam/rrze-msm-network/issues\n"
 "Last-Translator: RRZE-Webteam <webmaster@fau.de>\n"
 "Language-Team: RRZE-Webteam <webmaster@fau.de>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T10:17:30+00:00\n"
-"PO-Revision-Date: 2026-12-22 10:17+0000\n"
+"POT-Creation-Date: 2026-12-22T11:59:36+00:00\n"
+"PO-Revision-Date: 2026-12-22 11:59+0000\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: rrze-msm-network\n"
 
@@ -158,7 +158,7 @@ msgid "How often this multisite retrieves the inventory of the partners that all
 msgstr ""
 
 #: includes/Admin/NetworkSettingsTab.php:50
-#: includes/Main.php:175
+#: includes/Main.php:185
 msgid "Network"
 msgstr ""
 
@@ -395,8 +395,7 @@ msgid "Export websites to the partner (clone)"
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:77
-#: includes/Dashboard/InventoryWidget.php:160
-#: includes/Dashboard/SoftwareDetails.php:36
+#: includes/Dashboard/SoftwareDetails.php:55
 msgid "none"
 msgstr ""
 
@@ -421,7 +420,7 @@ msgid "AUTH_KEY in wp-config.php is missing, too short or still the placeholder.
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:98
-#: includes/Dashboard/StatusWidget.php:89
+#: includes/Dashboard/StatusWidget.php:114
 msgid "Request waiting for your decision"
 msgstr ""
 
@@ -438,7 +437,7 @@ msgid "No request"
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:111
-#: includes/Dashboard/StatusWidget.php:97
+#: includes/Dashboard/StatusWidget.php:122
 msgid "Requested, waiting for the partner"
 msgstr ""
 
@@ -455,7 +454,7 @@ msgid "Request failed"
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:119
-#: includes/Dashboard/StatusWidget.php:85
+#: includes/Dashboard/StatusWidget.php:110
 msgid "Blocked by the partner"
 msgstr ""
 
@@ -776,12 +775,15 @@ msgid "This multisite"
 msgstr ""
 
 #: includes/Admin/PartnersTab.php:84
-#: includes/Dashboard/InventoryWidget.php:76
+#: includes/Dashboard/InventoryWidget.php:81
+#: includes/Dashboard/NetworkOverviewWidget.php:87
 msgid "Address"
 msgstr ""
 
 #: includes/Admin/PartnersTab.php:89
-#: includes/Dashboard/InventoryWidget.php:75
+#: includes/Dashboard/InventoryWidget.php:80
+#: includes/Dashboard/NetworkOverviewWidget.php:86
+#: includes/Dashboard/SoftwareOverviewWidget.php:154
 msgid "Name"
 msgstr ""
 
@@ -1027,99 +1029,146 @@ msgstr ""
 msgid "Restore the dashboard views from before the takeover? The views taken over are replaced."
 msgstr ""
 
+#: includes/Dashboard/InventoryValues.php:20
+#: includes/Dashboard/InventoryValues.php:39
+#: includes/Dashboard/NetworkOverviewWidget.php:96
+#: includes/Dashboard/NetworkStatisticsWidget.php:74
+#: includes/Dashboard/StatTiles.php:73
+msgid "not measured"
+msgstr ""
+
+#: includes/Dashboard/InventoryValues.php:35
+#: includes/Dashboard/NetworkOverviewWidget.php:109
+#: includes/Dashboard/NetworkOverviewWidget.php:110
+#: includes/Dashboard/NetworkOverviewWidget.php:111
+#: includes/Dashboard/NetworkOverviewWidget.php:114
+#: includes/Dashboard/SoftwareDetails.php:46
+msgid "not stated"
+msgstr ""
+
 #. translators: %s: name of the partner multisite.
-#: includes/Dashboard/InventoryWidget.php:41
+#: includes/Dashboard/InventoryWidget.php:46
 msgid "Partner: %s"
 msgstr ""
 
-#: includes/Dashboard/InventoryWidget.php:47
+#: includes/Dashboard/InventoryWidget.php:52
 msgid "Inventory of a partner multisite, as it reported it at the last retrieval. The partner sends values its Multisite Manager has already measured; they are as current as its last dashboard run."
 msgstr ""
 
-#: includes/Dashboard/InventoryWidget.php:63
+#: includes/Dashboard/InventoryWidget.php:68
+#: includes/Dashboard/NetworkOverviewWidget.php:52
 #: includes/Dashboard/NetworkSiteStatusWidget.php:55
 #: includes/Dashboard/NetworkStatisticsWidget.php:49
-#: includes/Dashboard/NetworkWebsitesWidget.php:69
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:57
+#: includes/Dashboard/NetworkStorageWidget.php:71
+#: includes/Dashboard/NetworkThemeUsageWidget.php:58
+#: includes/Dashboard/NetworkWebsitesWidget.php:70
 #: includes/Dashboard/RequestsWidget.php:64
+#: includes/Dashboard/SoftwareOverviewWidget.php:70
 msgid "Only super admins can see the partners of this multisite."
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:69
+#: includes/Dashboard/InventoryWidget.php:74
 msgid "The last retrieval failed. Shown is the inventory of %s."
 msgstr ""
 
-#: includes/Dashboard/InventoryWidget.php:77
+#: includes/Dashboard/InventoryWidget.php:82
+#: includes/Dashboard/NetworkOverviewWidget.php:88
 msgid "Admin email"
 msgstr ""
 
-#: includes/Dashboard/InventoryWidget.php:77
-#: includes/Dashboard/SoftwareDetails.php:27
-msgid "not stated"
-msgstr ""
-
-#: includes/Dashboard/InventoryWidget.php:78
+#: includes/Dashboard/InventoryWidget.php:83
+#: includes/Dashboard/NetworkOverviewWidget.php:89
 msgid "Websites"
 msgstr ""
 
-#: includes/Dashboard/InventoryWidget.php:80
+#: includes/Dashboard/InventoryWidget.php:85
+#: includes/Dashboard/NetworkOverviewWidget.php:95
 msgid "Storage used"
 msgstr ""
 
-#: includes/Dashboard/InventoryWidget.php:84
-msgid "Partner networks"
-msgstr ""
-
-#: includes/Dashboard/InventoryWidget.php:89
+#: includes/Dashboard/InventoryWidget.php:88
 #: includes/Dashboard/PartnerList.php:65
 msgid "Manage partners"
 msgstr ""
 
 #. translators: %s: number of network-enabled themes.
-#: includes/Dashboard/InventoryWidget.php:102
-#: includes/Dashboard/NetworkStatisticsWidget.php:68
-#: includes/Dashboard/SoftwareDetails.php:20
+#: includes/Dashboard/InventoryWidget.php:101
+#: includes/Dashboard/NetworkOverviewWidget.php:112
+#: includes/Dashboard/NetworkStatisticsWidget.php:71
+#: includes/Dashboard/SoftwareDetails.php:21
+#: includes/Dashboard/SoftwareDetails.php:39
 msgid "Themes"
 msgstr ""
 
 #. translators: %s: number of network-active plugins.
-#: includes/Dashboard/InventoryWidget.php:103
-#: includes/Dashboard/NetworkStatisticsWidget.php:66
-#: includes/Dashboard/SoftwareDetails.php:21
+#: includes/Dashboard/InventoryWidget.php:102
+#: includes/Dashboard/NetworkOverviewWidget.php:113
+#: includes/Dashboard/NetworkStatisticsWidget.php:69
+#: includes/Dashboard/SoftwareDetails.php:22
+#: includes/Dashboard/SoftwareDetails.php:40
 msgid "Plugins"
 msgstr ""
 
-#. translators: 1: number of websites, 2: number of active websites.
-#: includes/Dashboard/InventoryWidget.php:131
-msgid "%1$s (%2$s active)"
-msgstr ""
-
-#: includes/Dashboard/InventoryWidget.php:142
-#: includes/Dashboard/InventoryWidget.php:149
-#: includes/Dashboard/InventoryWidget.php:150
-#: includes/Dashboard/InventoryWidget.php:199
-#: includes/Dashboard/NetworkStatisticsWidget.php:71
-#: includes/Dashboard/StatTiles.php:73
-msgid "not measured"
-msgstr ""
-
-#. translators: 1: total size, 2: size of the uploads, 3: size of the database.
-#: includes/Dashboard/InventoryWidget.php:147
-msgid "%1$s (uploads %2$s, database %3$s)"
-msgstr ""
-
-#: includes/Dashboard/InventoryWidget.php:174
-msgid "The list could not be retrieved again; shown is the last one received."
-msgstr ""
-
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:183
+#: includes/Dashboard/InventoryWidget.php:126
 msgid "Retrieved %s."
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:190
+#: includes/Dashboard/InventoryWidget.php:133
 msgid "Measured by the partner %s."
+msgstr ""
+
+#: includes/Dashboard/NetworkInventory.php:49
+msgid "Local"
+msgstr ""
+
+#: includes/Dashboard/NetworkOverviewWidget.php:30
+msgid "Network overview"
+msgstr ""
+
+#: includes/Dashboard/NetworkOverviewWidget.php:34
+msgid "Inventory of this multisite and all partner multisites side by side. Partner values are those of the last inventory retrieval; they are as current as the last dashboard run of their Multisite Manager."
+msgstr ""
+
+#: includes/Dashboard/NetworkOverviewWidget.php:58
+msgid "There is no inventory yet."
+msgstr ""
+
+#: includes/Dashboard/NetworkOverviewWidget.php:96
+msgid "Measured"
+msgstr ""
+
+#: includes/Dashboard/NetworkOverviewWidget.php:109
+#: includes/Dashboard/SoftwareDetails.php:18
+#: includes/Dashboard/SoftwareDetails.php:36
+msgid "WordPress"
+msgstr ""
+
+#: includes/Dashboard/NetworkOverviewWidget.php:110
+#: includes/Dashboard/SoftwareDetails.php:19
+#: includes/Dashboard/SoftwareDetails.php:37
+msgid "PHP"
+msgstr ""
+
+#: includes/Dashboard/NetworkOverviewWidget.php:111
+#: includes/Dashboard/NetworkStorageWidget.php:110
+#: includes/Dashboard/SoftwareDetails.php:20
+#: includes/Dashboard/SoftwareDetails.php:38
+msgid "Database"
+msgstr ""
+
+#: includes/Dashboard/NetworkOverviewWidget.php:114
+#: includes/Dashboard/SoftwareDetails.php:23
+#: includes/Dashboard/SoftwareDetails.php:41
+msgid "Must-use plugins"
+msgstr ""
+
+#. translators: %s: list of names of partner multisites.
+#: includes/Dashboard/NetworkOverviewWidget.php:135
+msgid "The last retrieval failed for %s; shown is the last inventory received."
 msgstr ""
 
 #: includes/Dashboard/NetworkSiteStatusWidget.php:32
@@ -1132,11 +1181,13 @@ msgstr ""
 
 #: includes/Dashboard/NetworkSiteStatusWidget.php:61
 #: includes/Dashboard/NetworkStatisticsWidget.php:55
-#: includes/Dashboard/NetworkWebsitesWidget.php:77
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:63
+#: includes/Dashboard/NetworkWebsitesWidget.php:78
 msgid "There are no figures yet. They appear after the first dashboard run of the Multisite Manager."
 msgstr ""
 
 #: includes/Dashboard/NetworkSiteStatusWidget.php:78
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:70
 msgid "There are no websites."
 msgstr ""
 
@@ -1189,7 +1240,7 @@ msgid "Network statistics"
 msgstr ""
 
 #: includes/Dashboard/NetworkStatisticsWidget.php:33
-msgid "Key figures of this multisite and all partner multisites added up: websites, users and storage. Plugins and themes count once in the network, however many multisites have them. Partner values are those of the last inventory retrieval."
+msgid "Key figures of this multisite and all partner multisites added up: websites, accounts and storage. Plugins and themes count once in the network, however many multisites have them. Accounts are added up per multisite: a person with accounts on several multisites may be counted more than once. Partner values are those of the last inventory retrieval."
 msgstr ""
 
 #. translators: %s: number of active websites.
@@ -1203,57 +1254,92 @@ msgid "of which %s active"
 msgstr ""
 
 #. translators: %s: number of super admins.
-#: includes/Dashboard/NetworkStatisticsWidget.php:64
-msgid "Users"
+#: includes/Dashboard/NetworkStatisticsWidget.php:67
+msgid "Accounts"
 msgstr ""
 
 #. translators: %s: number of super admins.
-#: includes/Dashboard/NetworkStatisticsWidget.php:64
+#: includes/Dashboard/NetworkStatisticsWidget.php:67
 msgid "of which %s super admins"
 msgstr ""
 
 #. translators: %s: number of network-active plugins.
-#: includes/Dashboard/NetworkStatisticsWidget.php:66
+#: includes/Dashboard/NetworkStatisticsWidget.php:69
 msgid "of which %s are network-active"
 msgstr ""
 
 #. translators: %s: number of network-enabled themes.
-#: includes/Dashboard/NetworkStatisticsWidget.php:68
+#: includes/Dashboard/NetworkStatisticsWidget.php:71
 msgid "of which %s are network-enabled"
 msgstr ""
 
-#: includes/Dashboard/NetworkStatisticsWidget.php:70
+#: includes/Dashboard/NetworkStatisticsWidget.php:73
 msgid "Storage usage"
 msgstr ""
 
 #. translators: %s: sum of the storage volumes.
-#: includes/Dashboard/NetworkStatisticsWidget.php:73
+#: includes/Dashboard/NetworkStatisticsWidget.php:76
 msgid "of %s"
 msgstr ""
 
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:35
+msgid "Network-wide status distribution"
+msgstr ""
+
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:39
+msgid "Distribution of the website states of this multisite and all partner multisites together. Partner values are those of the last inventory retrieval."
+msgstr ""
+
+#: includes/Dashboard/NetworkStorageWidget.php:46
+msgid "Network storage"
+msgstr ""
+
+#: includes/Dashboard/NetworkStorageWidget.php:50
+msgid "Storage used by this multisite and every partner multisite as WordPress counts it: uploads of all websites and the database. Partner values are those of the last inventory retrieval."
+msgstr ""
+
+#: includes/Dashboard/NetworkStorageWidget.php:77
 #: includes/Dashboard/NetworkTotals.php:65
 msgid "this multisite"
 msgstr ""
 
-#: includes/Dashboard/NetworkWebsitesWidget.php:45
+#: includes/Dashboard/NetworkStorageWidget.php:104
+msgid "There are no storage values yet. They appear after the first dashboard run of the Multisite Manager."
+msgstr ""
+
+#: includes/Dashboard/NetworkStorageWidget.php:109
+msgid "Uploads"
+msgstr ""
+
+#. translators: %s: list of multisite names.
+#: includes/Dashboard/NetworkStorageWidget.php:149
+msgid "No storage values yet from: %s."
+msgstr ""
+
+#: includes/Dashboard/NetworkThemeUsageWidget.php:35
+msgid "Network-wide theme usage"
+msgstr ""
+
+#: includes/Dashboard/NetworkThemeUsageWidget.php:39
+msgid "Websites per theme on this multisite and all partner multisites together. Partner values are those of the last inventory retrieval."
+msgstr ""
+
+#: includes/Dashboard/NetworkThemeUsageWidget.php:78
+msgid "No theme usage data available."
+msgstr ""
+
+#. translators: %s: list of names of multisites.
+#: includes/Dashboard/NetworkThemeUsageWidget.php:129
+msgid "No theme usage yet from: %s."
+msgstr ""
+
+#: includes/Dashboard/NetworkWebsitesWidget.php:46
 msgid "Network websites"
 msgstr ""
 
-#: includes/Dashboard/NetworkWebsitesWidget.php:49
+#: includes/Dashboard/NetworkWebsitesWidget.php:50
 msgid "Websites of this multisite and of every partner multisite, split by their status. Partner values are those of the last inventory retrieval."
 msgstr ""
-
-#. translators: 1: website status, 2: number of websites.
-#: includes/Dashboard/NetworkWebsitesWidget.php:131
-msgid "%1$s: %2$s"
-msgstr ""
-
-#. translators: 1: name of the network, 2: number of websites, 3: list of states with their numbers.
-#: includes/Dashboard/NetworkWebsitesWidget.php:143
-msgid "%1$s: %2$s website (%3$s)"
-msgid_plural "%1$s: %2$s websites (%3$s)"
-msgstr[0] ""
-msgstr[1] ""
 
 #: includes/Dashboard/PartnerList.php:51
 msgid "Warning:"
@@ -1319,48 +1405,95 @@ msgstr ""
 msgid "%s has not confirmed the new key of this multisite, and the previous key has expired. Pair again."
 msgstr ""
 
-#: includes/Dashboard/SoftwareDetails.php:17
-msgid "WordPress"
-msgstr ""
-
-#: includes/Dashboard/SoftwareDetails.php:18
-msgid "PHP"
-msgstr ""
-
-#: includes/Dashboard/SoftwareDetails.php:19
-msgid "Database"
-msgstr ""
-
-#: includes/Dashboard/SoftwareDetails.php:22
-msgid "Must-use plugins"
-msgstr ""
-
 #. translators: %s: number of entries.
-#: includes/Dashboard/SoftwareDetails.php:41
+#: includes/Dashboard/SoftwareDetails.php:60
 msgid "%s entry"
 msgid_plural "%s entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Dashboard/SoftwareDetails.php:57
+#: includes/Dashboard/SoftwareDetails.php:76
 msgid "active on the whole network"
 msgstr ""
 
 #. translators: %s: directory of the parent theme.
-#: includes/Dashboard/SoftwareDetails.php:73
+#: includes/Dashboard/SoftwareDetails.php:92
 msgid "child theme of %s"
 msgstr ""
 
-#: includes/Dashboard/SoftwareDetails.php:77
+#: includes/Dashboard/SoftwareDetails.php:96
 msgid "enabled for the network"
 msgstr ""
 
 #. translators: %s: number of websites.
-#: includes/Dashboard/SoftwareDetails.php:90
+#: includes/Dashboard/SoftwareDetails.php:109
 msgid "used by %s website"
 msgid_plural "used by %s websites"
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:45
+msgid "Theme overview"
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:45
+msgid "Plugin overview"
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:50
+msgid "All themes installed on this multisite or a partner multisite, with the version each multisite reported. An empty cell: the multisite does not have the theme."
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:51
+msgid "All plugins installed on this multisite or a partner multisite, with the version each multisite reported. An empty cell: the multisite does not have the plugin. Must-use plugins are not listed."
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:84
+msgid "No multisite reported any theme yet."
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:84
+msgid "No multisite reported any plugin yet."
+msgstr ""
+
+#. translators: %s: number of themes.
+#: includes/Dashboard/SoftwareOverviewWidget.php:142
+msgid "%s theme in the network."
+msgid_plural "%s themes in the network."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of plugins.
+#: includes/Dashboard/SoftwareOverviewWidget.php:147
+msgid "%s plugin in the network."
+msgid_plural "%s plugins in the network."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:181
+msgid "no version"
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:212
+msgid "Filter themes:"
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:212
+msgid "Search by theme name"
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:213
+msgid "Filter plugins:"
+msgstr ""
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:213
+msgid "Search by plugin name"
+msgstr ""
+
+#. translators: %s: list of names of multisites.
+#: includes/Dashboard/SoftwareOverviewWidget.php:224
+msgid "No software list yet from: %s."
+msgstr ""
 
 #. translators: 1: number of multisites in the sum, 2: number of partners among them.
 #: includes/Dashboard/StatTiles.php:39
@@ -1379,74 +1512,74 @@ msgid "Shows whether this multisite can connect to other multisites, open reques
 msgstr ""
 
 #. translators: %s: number of requests.
-#: includes/Dashboard/StatusWidget.php:70
+#: includes/Dashboard/StatusWidget.php:95
 msgid "%s request of another multisite waits for a decision here. It is not paired until a super admin confirms it."
 msgid_plural "%s requests of other multisites wait for a decision here. They are not paired until a super admin confirms them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Dashboard/StatusWidget.php:72
+#: includes/Dashboard/StatusWidget.php:97
 msgid "Decide on the request"
 msgid_plural "Decide on the requests"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Dashboard/StatusWidget.php:81
+#: includes/Dashboard/StatusWidget.php:106
 msgid "Blocked here"
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:93
+#: includes/Dashboard/StatusWidget.php:118
 msgid "Paired"
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:101
+#: includes/Dashboard/StatusWidget.php:126
 msgid "Allowed here only"
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:104
+#: includes/Dashboard/StatusWidget.php:129
 msgid "Allowed by the partner only"
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:104
+#: includes/Dashboard/StatusWidget.php:129
 msgid "Not paired"
 msgstr ""
 
 #. translators: %s: number of allowed address ranges.
-#: includes/Dashboard/StatusWidget.php:112
+#: includes/Dashboard/StatusWidget.php:137
 msgid "Network function: on (%s allowed address range)."
 msgid_plural "Network function: on (%s allowed address ranges)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Dashboard/StatusWidget.php:116
+#: includes/Dashboard/StatusWidget.php:141
 msgid "Network function: on, but no address range is allowed. No connections are possible."
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:118
+#: includes/Dashboard/StatusWidget.php:143
 msgid "Network function: off."
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:129
+#: includes/Dashboard/StatusWidget.php:154
 msgid "No partner multisites are known yet."
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:130
+#: includes/Dashboard/StatusWidget.php:155
 msgid "Request a partner"
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:135
+#: includes/Dashboard/StatusWidget.php:160
 msgid "Partner multisite"
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:136
+#: includes/Dashboard/StatusWidget.php:161
 msgid "IP address"
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:137
+#: includes/Dashboard/StatusWidget.php:162
 msgid "State"
 msgstr ""
 
-#: includes/Dashboard/StatusWidget.php:143
+#: includes/Dashboard/StatusWidget.php:168
 msgid "unknown"
 msgstr ""
 

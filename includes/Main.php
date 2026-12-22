@@ -128,17 +128,27 @@ class Main {
 
         $widgets[] = new Dashboard\StatusWidget($this->policy, $this->partners, $link);
         $widgets[] = new Dashboard\RequestsWidget($this->partners, $this->keys, $link);
-        // One instance for both: the own figures are read once.
-        $totals = new Dashboard\NetworkTotals(
-            $this->api->getInventory(),
-            $this->inventoryWidgetData(),
-            new Inventory\SoftwareSource($this->api->getInventory(), new Inventory\WordPressSoftwareReader())
+        // One instance each for all widgets: the own figures and inventory
+        // are read once per instance.
+        $partners = $this->inventoryWidgetData();
+        $software = new Inventory\SoftwareSource($this->api->getInventory(), new Inventory\WordPressSoftwareReader());
+        $totals = new Dashboard\NetworkTotals($this->api->getInventory(), $partners, $software);
+        $network = new Dashboard\NetworkInventory(
+            new Inventory\InventorySource($this->api->getInventory(), $software, $this->ownUrl, $this->ownName),
+            $partners,
+            $this->ownUrl
         );
         $widgets[] = new Dashboard\NetworkStatisticsWidget($totals);
         $widgets[] = new Dashboard\NetworkSiteStatusWidget($totals, $this->api->getStatusKeyClasses());
         $widgets[] = new Dashboard\NetworkWebsitesWidget($totals, $this->api, $this->ownName, $this->ownUrl);
+        $widgets[] = new Dashboard\NetworkStorageWidget($this->api->getInventory(), $partners, $this->api, $this->ownName, $this->ownUrl);
+        $widgets[] = new Dashboard\NetworkOverviewWidget($network);
+        $widgets[] = new Dashboard\SoftwareOverviewWidget($network, $this->api, Dashboard\SoftwareOverviewWidget::PLUGINS);
+        $widgets[] = new Dashboard\SoftwareOverviewWidget($network, $this->api, Dashboard\SoftwareOverviewWidget::THEMES);
+        $widgets[] = new Dashboard\NetworkThemeUsageWidget($network, $this->api);
+        $widgets[] = new Dashboard\NetworkStatusDistributionWidget($totals, $this->api);
 
-        foreach ($this->inventoryWidgetData() as [$partner, $entry]) {
+        foreach ($partners as [$partner, $entry]) {
             $widgets[] = new Dashboard\InventoryWidget($partner, $entry, $link);
         }
 
@@ -173,7 +183,7 @@ class Main {
         $views[] = [
             'slug' => Config::VIEW_SLUG,
             'label' => __('Network', 'rrze-msm-network'),
-            'widgets' => array_merge([Config::WIDGET_STATUS, Config::WIDGET_REQUESTS, Config::WIDGET_NETWORK_STATISTICS, Config::WIDGET_NETWORK_SITE_STATUS, Config::WIDGET_NETWORK_WEBSITES], $this->inventoryWidgetIds()),
+            'widgets' => array_merge([Config::WIDGET_STATUS, Config::WIDGET_REQUESTS, Config::WIDGET_NETWORK_STATISTICS, Config::WIDGET_NETWORK_SITE_STATUS, Config::WIDGET_NETWORK_WEBSITES, Config::WIDGET_NETWORK_STORAGE, Config::WIDGET_NETWORK_OVERVIEW, Config::WIDGET_PLUGIN_OVERVIEW, Config::WIDGET_THEME_OVERVIEW, Config::WIDGET_NETWORK_THEME_USAGE, Config::WIDGET_NETWORK_STATUS_DISTRIBUTION], $this->inventoryWidgetIds()),
         ];
 
         return $views;

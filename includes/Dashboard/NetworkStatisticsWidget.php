@@ -30,7 +30,7 @@ final class NetworkStatisticsWidget implements WidgetInterface {
     }
 
     public function getDescription(): string {
-        return __('Key figures of this multisite and all partner multisites added up: websites, users and storage. Plugins and themes count once in the network, however many multisites have them. Partner values are those of the last inventory retrieval.', 'rrze-msm-network');
+        return __('Key figures of this multisite and all partner multisites added up: websites, accounts and storage. Plugins and themes count once in the network, however many multisites have them. Accounts are added up per multisite: a person with accounts on several multisites may be counted more than once. Partner values are those of the last inventory retrieval.', 'rrze-msm-network');
     }
 
     public function getAvailableWidths(): array {
@@ -60,8 +60,11 @@ final class NetworkStatisticsWidget implements WidgetInterface {
         return StatTiles::render([
             /* translators: %s: number of active websites. */
             self::tile(__('Sites', 'rrze-msm-network'), $sum['sites_total'], __('of which %s active', 'rrze-msm-network'), $sum['sites_active']),
+            // Accounts, not persons: the same person on several multisites
+            // counts once per account (wish of the user, 22.12.2026; comparing
+            // the account lists of all partners would be too costly).
             /* translators: %s: number of super admins. */
-            self::tile(__('Users', 'rrze-msm-network'), $sum['users_total'], __('of which %s super admins', 'rrze-msm-network'), $sum['super_admins']),
+            self::tile(__('Accounts', 'rrze-msm-network'), $sum['users_total'], __('of which %s super admins', 'rrze-msm-network'), $sum['super_admins']),
             /* translators: %s: number of network-active plugins. */
             self::tile(__('Plugins', 'rrze-msm-network'), $sum['plugins_total'], __('of which %s are network-active', 'rrze-msm-network'), $sum['plugins_network_active']),
             /* translators: %s: number of network-enabled themes. */

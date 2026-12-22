@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: RRZE MSM Network 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/RRZE-Webteam/rrze-msm-network/"
 "issues\n"
-"POT-Creation-Date: 2026-12-22T10:13:34+00:00\n"
+"POT-Creation-Date: 2026-12-22T11:53:27+00:00\n"
 "PO-Revision-Date: 2026-12-18T07:28:39+00:00\n"
 "Last-Translator: RRZE-Webteam <webmaster@fau.de>\n"
 "Language-Team: RRZE-Webteam <webmaster@fau.de>\n"
@@ -212,7 +212,7 @@ msgstr ""
 "es erlauben. Mit „Inventar abrufen“ können Sie einen Partner jederzeit "
 "sofort abrufen."
 
-#: includes/Admin/NetworkSettingsTab.php:50 includes/Main.php:175
+#: includes/Admin/NetworkSettingsTab.php:50 includes/Main.php:185
 msgid "Network"
 msgstr "Netzwerk"
 
@@ -539,8 +539,7 @@ msgid "Export websites to the partner (clone)"
 msgstr "Websites an den Partner exportieren (Klonen)"
 
 #: includes/Admin/PartnerMessages.php:77
-#: includes/Dashboard/InventoryWidget.php:160
-#: includes/Dashboard/SoftwareDetails.php:36
+#: includes/Dashboard/SoftwareDetails.php:55
 msgid "none"
 msgstr "keine"
 
@@ -581,7 +580,8 @@ msgstr ""
 "Ohne ihn kann der Schlüssel nicht sicher gespeichert werden; eine Kopplung "
 "ist nicht möglich."
 
-#: includes/Admin/PartnerMessages.php:98 includes/Dashboard/StatusWidget.php:89
+#: includes/Admin/PartnerMessages.php:98
+#: includes/Dashboard/StatusWidget.php:114
 msgid "Request waiting for your decision"
 msgstr "Anfrage wartet auf Ihre Entscheidung"
 
@@ -598,7 +598,7 @@ msgid "No request"
 msgstr "Keine Anfrage"
 
 #: includes/Admin/PartnerMessages.php:111
-#: includes/Dashboard/StatusWidget.php:97
+#: includes/Dashboard/StatusWidget.php:122
 msgid "Requested, waiting for the partner"
 msgstr "Angefragt, wartet auf den Partner"
 
@@ -615,7 +615,7 @@ msgid "Request failed"
 msgstr "Anfrage fehlgeschlagen"
 
 #: includes/Admin/PartnerMessages.php:119
-#: includes/Dashboard/StatusWidget.php:85
+#: includes/Dashboard/StatusWidget.php:110
 msgid "Blocked by the partner"
 msgstr "Vom Partner gesperrt"
 
@@ -1086,11 +1086,14 @@ msgstr ""
 msgid "This multisite"
 msgstr "Diese Multisite"
 
-#: includes/Admin/PartnersTab.php:84 includes/Dashboard/InventoryWidget.php:76
+#: includes/Admin/PartnersTab.php:84 includes/Dashboard/InventoryWidget.php:81
+#: includes/Dashboard/NetworkOverviewWidget.php:87
 msgid "Address"
 msgstr "Adresse"
 
-#: includes/Admin/PartnersTab.php:89 includes/Dashboard/InventoryWidget.php:75
+#: includes/Admin/PartnersTab.php:89 includes/Dashboard/InventoryWidget.php:80
+#: includes/Dashboard/NetworkOverviewWidget.php:86
+#: includes/Dashboard/SoftwareOverviewWidget.php:154
 msgid "Name"
 msgstr "Name"
 
@@ -1411,12 +1414,29 @@ msgstr ""
 "Die Dashboard-Ansichten von vor der Übernahme wiederherstellen? Die "
 "übernommenen Ansichten werden ersetzt."
 
+#: includes/Dashboard/InventoryValues.php:20
+#: includes/Dashboard/InventoryValues.php:39
+#: includes/Dashboard/NetworkOverviewWidget.php:96
+#: includes/Dashboard/NetworkStatisticsWidget.php:74
+#: includes/Dashboard/StatTiles.php:73
+msgid "not measured"
+msgstr "nicht gemessen"
+
+#: includes/Dashboard/InventoryValues.php:35
+#: includes/Dashboard/NetworkOverviewWidget.php:109
+#: includes/Dashboard/NetworkOverviewWidget.php:110
+#: includes/Dashboard/NetworkOverviewWidget.php:111
+#: includes/Dashboard/NetworkOverviewWidget.php:114
+#: includes/Dashboard/SoftwareDetails.php:46
+msgid "not stated"
+msgstr "nicht angegeben"
+
 #. translators: %s: name of the partner multisite.
-#: includes/Dashboard/InventoryWidget.php:41
+#: includes/Dashboard/InventoryWidget.php:46
 msgid "Partner: %s"
 msgstr "Partner: %s"
 
-#: includes/Dashboard/InventoryWidget.php:47
+#: includes/Dashboard/InventoryWidget.php:52
 msgid ""
 "Inventory of a partner multisite, as it reported it at the last retrieval. "
 "The partner sends values its Multisite Manager has already measured; they "
@@ -1426,94 +1446,130 @@ msgstr ""
 "hat. Der Partner sendet Werte, die sein Multisite Manager bereits gemessen "
 "hat; sie sind so aktuell wie sein letzter Dashboard-Lauf."
 
-#: includes/Dashboard/InventoryWidget.php:63
+#: includes/Dashboard/InventoryWidget.php:68
+#: includes/Dashboard/NetworkOverviewWidget.php:52
 #: includes/Dashboard/NetworkSiteStatusWidget.php:55
 #: includes/Dashboard/NetworkStatisticsWidget.php:49
-#: includes/Dashboard/NetworkWebsitesWidget.php:69
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:57
+#: includes/Dashboard/NetworkStorageWidget.php:71
+#: includes/Dashboard/NetworkThemeUsageWidget.php:58
+#: includes/Dashboard/NetworkWebsitesWidget.php:70
 #: includes/Dashboard/RequestsWidget.php:64
+#: includes/Dashboard/SoftwareOverviewWidget.php:70
 msgid "Only super admins can see the partners of this multisite."
 msgstr "Nur Super-Admins sehen die Partner dieser Multisite."
 
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:69
+#: includes/Dashboard/InventoryWidget.php:74
 msgid "The last retrieval failed. Shown is the inventory of %s."
 msgstr ""
 "Der letzte Abruf ist fehlgeschlagen. Angezeigt wird das Inventar vom %s."
 
-#: includes/Dashboard/InventoryWidget.php:77
+#: includes/Dashboard/InventoryWidget.php:82
+#: includes/Dashboard/NetworkOverviewWidget.php:88
 msgid "Admin email"
 msgstr "Admin-E-Mail"
 
-#: includes/Dashboard/InventoryWidget.php:77
-#: includes/Dashboard/SoftwareDetails.php:27
-msgid "not stated"
-msgstr "nicht angegeben"
-
-#: includes/Dashboard/InventoryWidget.php:78
+#: includes/Dashboard/InventoryWidget.php:83
+#: includes/Dashboard/NetworkOverviewWidget.php:89
 msgid "Websites"
 msgstr "Websites"
 
-#: includes/Dashboard/InventoryWidget.php:80
+#: includes/Dashboard/InventoryWidget.php:85
+#: includes/Dashboard/NetworkOverviewWidget.php:95
 msgid "Storage used"
 msgstr "Belegter Speicherplatz"
 
-#: includes/Dashboard/InventoryWidget.php:84
-msgid "Partner networks"
-msgstr "Partner-Netzwerke"
-
-#: includes/Dashboard/InventoryWidget.php:89
+#: includes/Dashboard/InventoryWidget.php:88
 #: includes/Dashboard/PartnerList.php:65
 msgid "Manage partners"
 msgstr "Partner verwalten"
 
 #. translators: %s: number of network-enabled themes.
-#: includes/Dashboard/InventoryWidget.php:102
-#: includes/Dashboard/NetworkStatisticsWidget.php:68
-#: includes/Dashboard/SoftwareDetails.php:20
+#: includes/Dashboard/InventoryWidget.php:101
+#: includes/Dashboard/NetworkOverviewWidget.php:112
+#: includes/Dashboard/NetworkStatisticsWidget.php:71
+#: includes/Dashboard/SoftwareDetails.php:21
+#: includes/Dashboard/SoftwareDetails.php:39
 msgid "Themes"
 msgstr "Themes"
 
 #. translators: %s: number of network-active plugins.
-#: includes/Dashboard/InventoryWidget.php:103
-#: includes/Dashboard/NetworkStatisticsWidget.php:66
-#: includes/Dashboard/SoftwareDetails.php:21
+#: includes/Dashboard/InventoryWidget.php:102
+#: includes/Dashboard/NetworkOverviewWidget.php:113
+#: includes/Dashboard/NetworkStatisticsWidget.php:69
+#: includes/Dashboard/SoftwareDetails.php:22
+#: includes/Dashboard/SoftwareDetails.php:40
 msgid "Plugins"
 msgstr "Plugins"
 
-#. translators: 1: number of websites, 2: number of active websites.
-#: includes/Dashboard/InventoryWidget.php:131
-msgid "%1$s (%2$s active)"
-msgstr "%1$s (%2$s aktiv)"
-
-#: includes/Dashboard/InventoryWidget.php:142
-#: includes/Dashboard/InventoryWidget.php:149
-#: includes/Dashboard/InventoryWidget.php:150
-#: includes/Dashboard/InventoryWidget.php:199
-#: includes/Dashboard/NetworkStatisticsWidget.php:71
-#: includes/Dashboard/StatTiles.php:73
-msgid "not measured"
-msgstr "nicht gemessen"
-
-#. translators: 1: total size, 2: size of the uploads, 3: size of the database.
-#: includes/Dashboard/InventoryWidget.php:147
-msgid "%1$s (uploads %2$s, database %3$s)"
-msgstr "%1$s (Uploads %2$s, Datenbank %3$s)"
-
-#: includes/Dashboard/InventoryWidget.php:174
-msgid "The list could not be retrieved again; shown is the last one received."
-msgstr ""
-"Die Liste konnte nicht erneut abgerufen werden; angezeigt wird die zuletzt "
-"empfangene."
-
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:183
+#: includes/Dashboard/InventoryWidget.php:126
 msgid "Retrieved %s."
 msgstr "Abgerufen am %s."
 
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:190
+#: includes/Dashboard/InventoryWidget.php:133
 msgid "Measured by the partner %s."
 msgstr "Vom Partner gemessen am %s."
+
+#: includes/Dashboard/NetworkInventory.php:49
+msgid "Local"
+msgstr "Lokal"
+
+#: includes/Dashboard/NetworkOverviewWidget.php:30
+msgid "Network overview"
+msgstr "Netzwerk-Überblick"
+
+#: includes/Dashboard/NetworkOverviewWidget.php:34
+msgid ""
+"Inventory of this multisite and all partner multisites side by side. Partner "
+"values are those of the last inventory retrieval; they are as current as the "
+"last dashboard run of their Multisite Manager."
+msgstr ""
+"Inventar dieser Multisite und aller Partner-Multisites nebeneinander. Die "
+"Werte der Partner stammen aus dem letzten Inventarabruf; sie sind so aktuell "
+"wie der letzte Dashboard-Lauf ihres Multisite Managers."
+
+#: includes/Dashboard/NetworkOverviewWidget.php:58
+msgid "There is no inventory yet."
+msgstr "Es gibt noch kein Inventar."
+
+#: includes/Dashboard/NetworkOverviewWidget.php:96
+msgid "Measured"
+msgstr "Gemessen"
+
+#: includes/Dashboard/NetworkOverviewWidget.php:109
+#: includes/Dashboard/SoftwareDetails.php:18
+#: includes/Dashboard/SoftwareDetails.php:36
+msgid "WordPress"
+msgstr "WordPress"
+
+#: includes/Dashboard/NetworkOverviewWidget.php:110
+#: includes/Dashboard/SoftwareDetails.php:19
+#: includes/Dashboard/SoftwareDetails.php:37
+msgid "PHP"
+msgstr "PHP"
+
+#: includes/Dashboard/NetworkOverviewWidget.php:111
+#: includes/Dashboard/NetworkStorageWidget.php:110
+#: includes/Dashboard/SoftwareDetails.php:20
+#: includes/Dashboard/SoftwareDetails.php:38
+msgid "Database"
+msgstr "Datenbank"
+
+#: includes/Dashboard/NetworkOverviewWidget.php:114
+#: includes/Dashboard/SoftwareDetails.php:23
+#: includes/Dashboard/SoftwareDetails.php:41
+msgid "Must-use plugins"
+msgstr "Must-use-Plugins"
+
+#. translators: %s: list of names of partner multisites.
+#: includes/Dashboard/NetworkOverviewWidget.php:135
+msgid "The last retrieval failed for %s; shown is the last inventory received."
+msgstr ""
+"Der letzte Abruf ist fehlgeschlagen bei %s; gezeigt wird das zuletzt "
+"empfangene Inventar."
 
 #: includes/Dashboard/NetworkSiteStatusWidget.php:32
 msgid "Network website status"
@@ -1529,7 +1585,8 @@ msgstr ""
 
 #: includes/Dashboard/NetworkSiteStatusWidget.php:61
 #: includes/Dashboard/NetworkStatisticsWidget.php:55
-#: includes/Dashboard/NetworkWebsitesWidget.php:77
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:63
+#: includes/Dashboard/NetworkWebsitesWidget.php:78
 msgid ""
 "There are no figures yet. They appear after the first dashboard run of the "
 "Multisite Manager."
@@ -1538,6 +1595,7 @@ msgstr ""
 "Multisite Managers."
 
 #: includes/Dashboard/NetworkSiteStatusWidget.php:78
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:70
 msgid "There are no websites."
 msgstr "Es gibt keine Websites."
 
@@ -1592,14 +1650,17 @@ msgstr "Netzwerk Statistik"
 #: includes/Dashboard/NetworkStatisticsWidget.php:33
 msgid ""
 "Key figures of this multisite and all partner multisites added up: websites, "
-"users and storage. Plugins and themes count once in the network, however "
-"many multisites have them. Partner values are those of the last inventory "
-"retrieval."
+"accounts and storage. Plugins and themes count once in the network, however "
+"many multisites have them. Accounts are added up per multisite: a person "
+"with accounts on several multisites may be counted more than once. Partner "
+"values are those of the last inventory retrieval."
 msgstr ""
 "Kernzahlen dieser Multisite und aller Partner-Multisites zusammengezählt: "
-"Websites, Benutzer und Speicher. Plugins und Themes zählen im Netzwerk "
-"einmal, egal auf wie vielen Multisites sie installiert sind. Für die Partner "
-"gelten die Werte des letzten Inventarabrufs."
+"Websites, Accounts und Speicher. Plugins und Themes zählen im Netzwerk "
+"einmal, egal auf wie vielen Multisites sie installiert sind. Accounts werden "
+"je Multisite addiert: Wer auf mehreren Multisites einen Account hat, wird "
+"gegebenenfalls mehrfach gezählt. Für die Partner gelten die Werte des "
+"letzten Inventarabrufs."
 
 #. translators: %s: number of active websites.
 #: includes/Dashboard/NetworkStatisticsWidget.php:62
@@ -1612,61 +1673,116 @@ msgid "of which %s active"
 msgstr "davon %s aktiv"
 
 #. translators: %s: number of super admins.
-#: includes/Dashboard/NetworkStatisticsWidget.php:64
-msgid "Users"
-msgstr "Benutzer"
+#: includes/Dashboard/NetworkStatisticsWidget.php:67
+msgid "Accounts"
+msgstr "Accounts"
 
 #. translators: %s: number of super admins.
-#: includes/Dashboard/NetworkStatisticsWidget.php:64
+#: includes/Dashboard/NetworkStatisticsWidget.php:67
 msgid "of which %s super admins"
 msgstr "davon %s Superadmins"
 
 #. translators: %s: number of network-active plugins.
-#: includes/Dashboard/NetworkStatisticsWidget.php:66
+#: includes/Dashboard/NetworkStatisticsWidget.php:69
 msgid "of which %s are network-active"
 msgstr "davon %s netzwerkweit aktiv"
 
 #. translators: %s: number of network-enabled themes.
-#: includes/Dashboard/NetworkStatisticsWidget.php:68
+#: includes/Dashboard/NetworkStatisticsWidget.php:71
 msgid "of which %s are network-enabled"
 msgstr "davon %s netzwerkweit verfügbar"
 
-#: includes/Dashboard/NetworkStatisticsWidget.php:70
+#: includes/Dashboard/NetworkStatisticsWidget.php:73
 msgid "Storage usage"
 msgstr "Speicherbelegung"
 
 #. translators: %s: sum of the storage volumes.
-#: includes/Dashboard/NetworkStatisticsWidget.php:73
+#: includes/Dashboard/NetworkStatisticsWidget.php:76
 msgid "of %s"
 msgstr "von %s"
 
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:35
+msgid "Network-wide status distribution"
+msgstr "Netzwerkweite Statusverteilung"
+
+#: includes/Dashboard/NetworkStatusDistributionWidget.php:39
+msgid ""
+"Distribution of the website states of this multisite and all partner "
+"multisites together. Partner values are those of the last inventory "
+"retrieval."
+msgstr ""
+"Verteilung der Status der Websites dieser Multisite und aller Partner-"
+"Multisites zusammen. Die Werte der Partner stammen aus dem letzten "
+"Inventarabruf."
+
+#: includes/Dashboard/NetworkStorageWidget.php:46
+msgid "Network storage"
+msgstr "Netzwerk Speicherplatz"
+
+#: includes/Dashboard/NetworkStorageWidget.php:50
+msgid ""
+"Storage used by this multisite and every partner multisite as WordPress "
+"counts it: uploads of all websites and the database. Partner values are "
+"those of the last inventory retrieval."
+msgstr ""
+"Belegter Speicherplatz dieser Multisite und jeder Partner-Multisite, wie "
+"WordPress ihn zählt: Uploads aller Websites und die Datenbank. Für die "
+"Partner gelten die Werte des letzten Inventarabrufs."
+
+#: includes/Dashboard/NetworkStorageWidget.php:77
 #: includes/Dashboard/NetworkTotals.php:65
 msgid "this multisite"
 msgstr "diese Multisite"
 
-#: includes/Dashboard/NetworkWebsitesWidget.php:45
+#: includes/Dashboard/NetworkStorageWidget.php:104
+msgid ""
+"There are no storage values yet. They appear after the first dashboard run "
+"of the Multisite Manager."
+msgstr ""
+"Es gibt noch keine Speicherwerte. Sie erscheinen nach dem ersten Dashboard-"
+"Lauf des Multisite Managers."
+
+#: includes/Dashboard/NetworkStorageWidget.php:109
+msgid "Uploads"
+msgstr "Uploads"
+
+#. translators: %s: list of multisite names.
+#: includes/Dashboard/NetworkStorageWidget.php:149
+msgid "No storage values yet from: %s."
+msgstr "Noch keine Speicherwerte von: %s."
+
+#: includes/Dashboard/NetworkThemeUsageWidget.php:35
+msgid "Network-wide theme usage"
+msgstr "Netzwerkweite Theme-Nutzung"
+
+#: includes/Dashboard/NetworkThemeUsageWidget.php:39
+msgid ""
+"Websites per theme on this multisite and all partner multisites together. "
+"Partner values are those of the last inventory retrieval."
+msgstr ""
+"Websites je Theme auf dieser Multisite und allen Partner-Multisites "
+"zusammen. Die Werte der Partner stammen aus dem letzten Inventarabruf."
+
+#: includes/Dashboard/NetworkThemeUsageWidget.php:78
+msgid "No theme usage data available."
+msgstr "Keine Daten zur Theme-Nutzung vorhanden."
+
+#. translators: %s: list of names of multisites.
+#: includes/Dashboard/NetworkThemeUsageWidget.php:129
+msgid "No theme usage yet from: %s."
+msgstr "Noch keine Theme-Nutzung von: %s."
+
+#: includes/Dashboard/NetworkWebsitesWidget.php:46
 msgid "Network websites"
 msgstr "Netzwerk Websites"
 
-#: includes/Dashboard/NetworkWebsitesWidget.php:49
+#: includes/Dashboard/NetworkWebsitesWidget.php:50
 msgid ""
 "Websites of this multisite and of every partner multisite, split by their "
 "status. Partner values are those of the last inventory retrieval."
 msgstr ""
 "Websites dieser Multisite und jeder Partner-Multisite, aufgeteilt nach ihrem "
 "Status. Für die Partner gelten die Werte des letzten Inventarabrufs."
-
-#. translators: 1: website status, 2: number of websites.
-#: includes/Dashboard/NetworkWebsitesWidget.php:131
-msgid "%1$s: %2$s"
-msgstr "%1$s: %2$s"
-
-#. translators: 1: name of the network, 2: number of websites, 3: list of states with their numbers.
-#: includes/Dashboard/NetworkWebsitesWidget.php:143
-msgid "%1$s: %2$s website (%3$s)"
-msgid_plural "%1$s: %2$s websites (%3$s)"
-msgstr[0] "%1$s: %2$s Website (%3$s)"
-msgstr[1] "%1$s: %2$s Websites (%3$s)"
 
 #: includes/Dashboard/PartnerList.php:51
 msgid "Warning:"
@@ -1746,48 +1862,108 @@ msgstr ""
 "%s hat den neuen Schlüssel dieser Multisite nicht bestätigt, und der "
 "bisherige Schlüssel ist abgelaufen. Koppeln Sie neu."
 
-#: includes/Dashboard/SoftwareDetails.php:17
-msgid "WordPress"
-msgstr "WordPress"
-
-#: includes/Dashboard/SoftwareDetails.php:18
-msgid "PHP"
-msgstr "PHP"
-
-#: includes/Dashboard/SoftwareDetails.php:19
-msgid "Database"
-msgstr "Datenbank"
-
-#: includes/Dashboard/SoftwareDetails.php:22
-msgid "Must-use plugins"
-msgstr "Must-use-Plugins"
-
 #. translators: %s: number of entries.
-#: includes/Dashboard/SoftwareDetails.php:41
+#: includes/Dashboard/SoftwareDetails.php:60
 msgid "%s entry"
 msgid_plural "%s entries"
 msgstr[0] "%s Eintrag"
 msgstr[1] "%s Einträge"
 
-#: includes/Dashboard/SoftwareDetails.php:57
+#: includes/Dashboard/SoftwareDetails.php:76
 msgid "active on the whole network"
 msgstr "im ganzen Netzwerk aktiv"
 
 #. translators: %s: directory of the parent theme.
-#: includes/Dashboard/SoftwareDetails.php:73
+#: includes/Dashboard/SoftwareDetails.php:92
 msgid "child theme of %s"
 msgstr "Child-Theme von %s"
 
-#: includes/Dashboard/SoftwareDetails.php:77
+#: includes/Dashboard/SoftwareDetails.php:96
 msgid "enabled for the network"
 msgstr "für das Netzwerk freigegeben"
 
 #. translators: %s: number of websites.
-#: includes/Dashboard/SoftwareDetails.php:90
+#: includes/Dashboard/SoftwareDetails.php:109
 msgid "used by %s website"
 msgid_plural "used by %s websites"
 msgstr[0] "von %s Website genutzt"
 msgstr[1] "von %s Websites genutzt"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:45
+msgid "Theme overview"
+msgstr "Theme-Überblick"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:45
+msgid "Plugin overview"
+msgstr "Plugin-Überblick"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:50
+msgid ""
+"All themes installed on this multisite or a partner multisite, with the "
+"version each multisite reported. An empty cell: the multisite does not have "
+"the theme."
+msgstr ""
+"Alle Themes, die auf dieser Multisite oder einer Partner-Multisite "
+"installiert sind, mit der Version, die jede Multisite übermittelt hat. Ein "
+"leeres Feld: Die Multisite hat das Theme nicht."
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:51
+msgid ""
+"All plugins installed on this multisite or a partner multisite, with the "
+"version each multisite reported. An empty cell: the multisite does not have "
+"the plugin. Must-use plugins are not listed."
+msgstr ""
+"Alle Plugins, die auf dieser Multisite oder einer Partner-Multisite "
+"installiert sind, mit der Version, die jede Multisite übermittelt hat. Ein "
+"leeres Feld: Die Multisite hat das Plugin nicht. Must-use-Plugins sind nicht "
+"aufgeführt."
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:84
+msgid "No multisite reported any theme yet."
+msgstr "Noch keine Multisite hat Themes übermittelt."
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:84
+msgid "No multisite reported any plugin yet."
+msgstr "Noch keine Multisite hat Plugins übermittelt."
+
+#. translators: %s: number of themes.
+#: includes/Dashboard/SoftwareOverviewWidget.php:142
+msgid "%s theme in the network."
+msgid_plural "%s themes in the network."
+msgstr[0] "%s Theme im Netzwerk."
+msgstr[1] "%s Themes im Netzwerk."
+
+#. translators: %s: number of plugins.
+#: includes/Dashboard/SoftwareOverviewWidget.php:147
+msgid "%s plugin in the network."
+msgid_plural "%s plugins in the network."
+msgstr[0] "%s Plugin im Netzwerk."
+msgstr[1] "%s Plugins im Netzwerk."
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:181
+msgid "no version"
+msgstr "keine Version"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:212
+msgid "Filter themes:"
+msgstr "Theme filtern:"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:212
+msgid "Search by theme name"
+msgstr "Nach Themename suchen"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:213
+msgid "Filter plugins:"
+msgstr "Plugin filtern:"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:213
+msgid "Search by plugin name"
+msgstr "Nach Pluginname suchen"
+
+#. translators: %s: list of names of multisites.
+#: includes/Dashboard/SoftwareOverviewWidget.php:224
+msgid "No software list yet from: %s."
+msgstr "Noch keine Softwareliste von: %s."
 
 #. translators: 1: number of multisites in the sum, 2: number of partners among them.
 #: includes/Dashboard/StatTiles.php:39
@@ -1817,7 +1993,7 @@ msgstr ""
 "Kopplung."
 
 #. translators: %s: number of requests.
-#: includes/Dashboard/StatusWidget.php:70
+#: includes/Dashboard/StatusWidget.php:95
 msgid ""
 "%s request of another multisite waits for a decision here. It is not paired "
 "until a super admin confirms it."
@@ -1831,40 +2007,40 @@ msgstr[1] ""
 "%s Anfragen anderer Multisites warten hier auf eine Entscheidung. Gekoppelt "
 "sind sie erst, wenn ein Super-Admin sie bestätigt."
 
-#: includes/Dashboard/StatusWidget.php:72
+#: includes/Dashboard/StatusWidget.php:97
 msgid "Decide on the request"
 msgid_plural "Decide on the requests"
 msgstr[0] "Über die Anfrage entscheiden"
 msgstr[1] "Über die Anfragen entscheiden"
 
-#: includes/Dashboard/StatusWidget.php:81
+#: includes/Dashboard/StatusWidget.php:106
 msgid "Blocked here"
 msgstr "Hier gesperrt"
 
-#: includes/Dashboard/StatusWidget.php:93
+#: includes/Dashboard/StatusWidget.php:118
 msgid "Paired"
 msgstr "Gekoppelt"
 
-#: includes/Dashboard/StatusWidget.php:101
+#: includes/Dashboard/StatusWidget.php:126
 msgid "Allowed here only"
 msgstr "Nur hier erlaubt"
 
-#: includes/Dashboard/StatusWidget.php:104
+#: includes/Dashboard/StatusWidget.php:129
 msgid "Allowed by the partner only"
 msgstr "Nur vom Partner erlaubt"
 
-#: includes/Dashboard/StatusWidget.php:104
+#: includes/Dashboard/StatusWidget.php:129
 msgid "Not paired"
 msgstr "Nicht gekoppelt"
 
 #. translators: %s: number of allowed address ranges.
-#: includes/Dashboard/StatusWidget.php:112
+#: includes/Dashboard/StatusWidget.php:137
 msgid "Network function: on (%s allowed address range)."
 msgid_plural "Network function: on (%s allowed address ranges)."
 msgstr[0] "Netzwerkfunktion: an (%s erlaubter Adressbereich)."
 msgstr[1] "Netzwerkfunktion: an (%s erlaubte Adressbereiche)."
 
-#: includes/Dashboard/StatusWidget.php:116
+#: includes/Dashboard/StatusWidget.php:141
 msgid ""
 "Network function: on, but no address range is allowed. No connections are "
 "possible."
@@ -1872,31 +2048,31 @@ msgstr ""
 "Netzwerkfunktion: an, aber kein Adressbereich ist erlaubt. Es sind keine "
 "Verbindungen möglich."
 
-#: includes/Dashboard/StatusWidget.php:118
+#: includes/Dashboard/StatusWidget.php:143
 msgid "Network function: off."
 msgstr "Netzwerkfunktion: aus."
 
-#: includes/Dashboard/StatusWidget.php:129
+#: includes/Dashboard/StatusWidget.php:154
 msgid "No partner multisites are known yet."
 msgstr "Es sind noch keine Partner-Multisites bekannt."
 
-#: includes/Dashboard/StatusWidget.php:130
+#: includes/Dashboard/StatusWidget.php:155
 msgid "Request a partner"
 msgstr "Partner anfragen"
 
-#: includes/Dashboard/StatusWidget.php:135
+#: includes/Dashboard/StatusWidget.php:160
 msgid "Partner multisite"
 msgstr "Partner-Multisite"
 
-#: includes/Dashboard/StatusWidget.php:136
+#: includes/Dashboard/StatusWidget.php:161
 msgid "IP address"
 msgstr "IP-Adresse"
 
-#: includes/Dashboard/StatusWidget.php:137
+#: includes/Dashboard/StatusWidget.php:162
 msgid "State"
 msgstr "Stand"
 
-#: includes/Dashboard/StatusWidget.php:143
+#: includes/Dashboard/StatusWidget.php:168
 msgid "unknown"
 msgstr "unbekannt"
 
@@ -1949,6 +2125,92 @@ msgstr ""
 #: rrze-msm-network.php:171
 msgid "Plugin %1$s is inactive: %2$s"
 msgstr "Plugin %1$s ist inaktiv: %2$s"
+
+#~ msgid "%1$s (%2$s active)"
+#~ msgstr "%1$s (%2$s aktiv)"
+
+#~ msgid "%1$s (uploads %2$s, database %3$s)"
+#~ msgstr "%1$s (Uploads %2$s, Datenbank %3$s)"
+
+#~ msgid "Pages"
+#~ msgstr "Seiten"
+
+#~ msgid "First page"
+#~ msgstr "Erste Seite"
+
+#~ msgid "Previous page"
+#~ msgstr "Vorherige Seite"
+
+#~ msgid "Next page"
+#~ msgstr "Nächste Seite"
+
+#~ msgid "Last page"
+#~ msgstr "Letzte Seite"
+
+#~ msgid "Page %1$s of %2$s"
+#~ msgstr "Seite %1$s von %2$s"
+
+#~ msgid "Partner networks"
+#~ msgstr "Partner-Netzwerke"
+
+#~ msgid ""
+#~ "The list could not be retrieved again; shown is the last one received."
+#~ msgstr ""
+#~ "Die Liste konnte nicht erneut abgerufen werden; angezeigt wird die "
+#~ "zuletzt empfangene."
+
+#~ msgid "%1$s: %2$s (uploads %3$s, database %4$s)"
+#~ msgstr "%1$s: %2$s (Uploads %3$s, Datenbank %4$s)"
+
+#~ msgid "%1$s: %2$s"
+#~ msgstr "%1$s: %2$s"
+
+#~ msgid "%1$s: %2$s website (%3$s)"
+#~ msgid_plural "%1$s: %2$s websites (%3$s)"
+#~ msgstr[0] "%1$s: %2$s Website (%3$s)"
+#~ msgstr[1] "%1$s: %2$s Websites (%3$s)"
+
+#~ msgid "%1$s (WordPress files %2$s, database %3$s)"
+#~ msgstr "%1$s (WordPress-Dateien %2$s, Datenbank %3$s)"
+
+#~ msgid ""
+#~ "Storage used by this multisite and every partner multisite: files of the "
+#~ "WordPress installation including the uploads, and the database. Partner "
+#~ "values are those of the last inventory retrieval."
+#~ msgstr ""
+#~ "Belegter Speicherplatz dieser Multisite und jeder Partner-Multisite: "
+#~ "Dateien der WordPress-Installation einschließlich der Uploads sowie die "
+#~ "Datenbank. Für die Partner gelten die Werte des letzten Inventarabrufs."
+
+#~ msgid "Uploads only (no storage analysis)"
+#~ msgstr "Nur Uploads (keine Speicheranalyse)"
+
+#~ msgid "%1$s: %2$s (%3$s %4$s, database %5$s)"
+#~ msgstr "%1$s: %2$s (%3$s %4$s, Datenbank %5$s)"
+
+#~ msgid "WordPress files"
+#~ msgstr "WordPress-Dateien"
+
+#~ msgid ""
+#~ "Only the uploads are known from: %s (no result of the storage analysis "
+#~ "there, or an older version of the network plugin)."
+#~ msgstr ""
+#~ "Nur die Uploads sind bekannt von: %s (dort noch kein Ergebnis der "
+#~ "Speicheranalyse oder eine ältere Version des Netzwerk-Plugins)."
+
+#~ msgid ""
+#~ "Key figures of this multisite and all partner multisites added up: "
+#~ "websites, users and storage. Plugins and themes count once in the "
+#~ "network, however many multisites have them. Partner values are those of "
+#~ "the last inventory retrieval."
+#~ msgstr ""
+#~ "Kernzahlen dieser Multisite und aller Partner-Multisites zusammengezählt: "
+#~ "Websites, Benutzer und Speicher. Plugins und Themes zählen im Netzwerk "
+#~ "einmal, egal auf wie vielen Multisites sie installiert sind. Für die "
+#~ "Partner gelten die Werte des letzten Inventarabrufs."
+
+#~ msgid "Users"
+#~ msgstr "Benutzer"
 
 #~ msgid ""
 #~ "Key figures of this multisite and all partner multisites added up: "

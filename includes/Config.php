@@ -17,7 +17,7 @@ class Config {
     // Version of the MSM extension interface this plugin is written for
     // (doc/extension-api.md of the MSM). Compatible: same major version and
     // at least this version.
-    public const REQUIRED_EXTENSION_API_VERSION = '1.5.0';
+    public const REQUIRED_EXTENSION_API_VERSION = '1.10.0';
 
     // Slug of the settings tab on the MSM settings page. Must match the
     // pattern of the MSM (Config::EXTENSION_ID_PATTERN) and carries the
@@ -77,11 +77,22 @@ class Config {
     public const WIDGET_NETWORK_STATISTICS = 'msm_network_statistics';
     public const WIDGET_NETWORK_SITE_STATUS = 'msm_network_site_status';
     public const WIDGET_NETWORK_WEBSITES = 'msm_network_websites';
+    public const WIDGET_NETWORK_STORAGE = 'msm_network_storage';
+    // Overviews and charts over this multisite and its partners (wish of the
+    // user, 22.12.2026).
+    public const WIDGET_NETWORK_OVERVIEW = 'msm_network_overview';
+    public const WIDGET_PLUGIN_OVERVIEW = 'msm_network_plugin_overview';
+    public const WIDGET_THEME_OVERVIEW = 'msm_network_theme_overview';
+    public const WIDGET_NETWORK_THEME_USAGE = 'msm_network_theme_usage';
+    public const WIDGET_NETWORK_STATUS_DISTRIBUTION = 'msm_network_status_distribution';
 
-    // MSM dashboard relative to the main site URL of a network: link of the
-    // network names in the widget "Network websites" (wish of the user,
-    // 22.12.2026). Same for every network, because the MSM fixes the slug.
-    public const PARTNER_DASHBOARD_PATH = 'wp-admin/admin.php?page=rrze-multisite-manager-dashboard';
+    // MSM dashboard: page slug (the admin CSS for the wide tables is loaded
+    // there) and its address relative to the main site URL of a
+    // network, link of the network names in the widget "Network websites"
+    // (wish of the user, 22.12.2026). Same for every network, because the
+    // MSM fixes the slug.
+    public const MSM_DASHBOARD_PAGE = 'rrze-multisite-manager-dashboard';
+    public const PARTNER_DASHBOARD_PATH = 'wp-admin/admin.php?page=' . self::MSM_DASHBOARD_PAGE;
     // Inventory widget per partner: prefix + partner ID (16 hex digits,
     // PartnerStore::idForUrl()), created for every partner whose inventory
     // is stored (decision of the user, 18.12.2026).

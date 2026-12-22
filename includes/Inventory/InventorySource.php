@@ -43,15 +43,27 @@ final class InventorySource {
             ],
             'plugins' => self::count($snapshot, 'plugin_count'),
             'themes' => self::count($snapshot, 'theme_count'),
-            // Uploads as in the storage widget of the MSM: storage analysis
-            // where available, otherwise the value counted by WordPress.
-            'storage' => [
-                'uploads_bytes' => self::count($snapshot, 'filesystem_bytes') ?? self::count($snapshot, 'space_used_bytes'),
-                'database_bytes' => self::count($snapshot, 'database_bytes'),
-            ],
+            'storage' => self::storage($snapshot),
             'software' => $this->software->build(),
             // Key figures and website states as the MSM widgets show them.
             'figures' => FiguresAnswer::parse($this->inventory->getDashboardFigures()),
+        ];
+    }
+
+    /**
+     * Storage of the network from the network row of the MSM metric history,
+     * only values WordPress counts itself (decision of the user, 22.12.2026:
+     * large networks have no storage analysis for all websites):
+     * - uploads_bytes: uploads of all websites as WordPress counts them
+     *   (until 0.1.9-1 the file value of the storage analysis where known);
+     * - database_bytes: the whole active database.
+     *
+     * @return array{uploads_bytes: int|null, database_bytes: int|null}
+     */
+    public static function storage(array $snapshot): array {
+        return [
+            'uploads_bytes' => self::count($snapshot, 'space_used_bytes'),
+            'database_bytes' => self::count($snapshot, 'database_bytes'),
         ];
     }
 

@@ -9,7 +9,8 @@ defined('ABSPATH') || exit;
 
 /**
  * Admin CSS and JavaScript (build/css, build/js). Loaded only on the settings
- * tabs of this plugin on the MSM settings page.
+ * tabs of this plugin on the MSM settings page; the CSS also on the MSM
+ * dashboard (side scrolling of the wide overview tables, since 0.1.9-5).
  */
 final class Assets {
     private const HANDLE = 'rrze-msm-network-admin';
@@ -27,7 +28,9 @@ final class Assets {
     public function enqueue(): void {
         $version = $this->plugin->getVersion();
 
-        if (!$this->isOwnSettingsTab()) {
+        $settings = $this->isOwnSettingsTab();
+
+        if (!$settings && !$this->isDashboard()) {
             return;
         }
 
@@ -35,7 +38,7 @@ final class Assets {
             wp_enqueue_style(self::HANDLE, $this->plugin->getUrl('build/css/rrze-msm-network-admin.css'), [], $version);
         }
 
-        if (is_readable($this->plugin->getPath('build/js/rrze-msm-network-admin.js'))) {
+        if ($settings && is_readable($this->plugin->getPath('build/js/rrze-msm-network-admin.js'))) {
             wp_enqueue_script(self::HANDLE, $this->plugin->getUrl('build/js/rrze-msm-network-admin.js'), [], $version, ['in_footer' => true]);
         }
     }
@@ -52,5 +55,13 @@ final class Assets {
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
         return str_starts_with($page, Config::MSM_PAGE_PREFIX) && $tab === Config::SETTINGS_TAB_SLUG;
+    }
+
+    /** MSM dashboard, recognised by its fixed slug (read-only use of the query). */
+    private function isDashboard(): bool {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $page = isset($_GET['page']) ? sanitize_key((string)wp_unslash($_GET['page'])) : '';
+
+        return $page === Config::MSM_DASHBOARD_PAGE;
     }
 }

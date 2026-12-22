@@ -166,6 +166,45 @@ final class Api {
         return ['active_public' => '#43A047', 'active_private' => '#039BE5', 'archived' => '#A15C00', 'blocked' => '#9F1239', 'deleted' => '#7F1D1D'];
     }
 
+    public function getStorageColors(): array {
+        return ['filesystem' => ['light' => '#4394e5', 'dark' => '#4394e5'], 'database' => ['light' => '#63993d', 'dark' => '#63993d']];
+    }
+
+    public function getPluginDetailsUrl(string $pluginFile): string {
+        return 'https://a.example/wp-admin/admin.php?page=rrze-multisite-manager-plugin-details&plugin=' . rawurlencode($pluginFile);
+    }
+
+    public function getThemeDetailsUrl(string $stylesheet): string {
+        return 'https://a.example/wp-admin/admin.php?page=rrze-multisite-manager-theme-details&theme=' . rawurlencode($stylesheet);
+    }
+
+    /** Arguments of the last renderFilterTable() call (interface 1.9.0). */
+    public array $filterTable = [];
+
+    public function renderFilterTable(array $columns, array $rows, array $args = []): string {
+        $this->filterTable = ['columns' => $columns, 'rows' => $rows, 'args' => $args];
+
+        return $rows === [] ? '' : '<filter-table>';
+    }
+
+    /** Arguments of the last renderPieChart() call (interface 1.8.0). */
+    public array $pie = [];
+
+    public function renderPieChart(array $items, string $emptyMessage, bool $websiteCounts = false): string {
+        $this->pie = ['items' => $items, 'empty_message' => $emptyMessage, 'website_counts' => $websiteCounts];
+
+        return '<pie-chart>';
+    }
+
+    /** Arguments of the last renderStackedBars() call; the MSM draws and escapes. */
+    public array $stacked = [];
+
+    public function renderStackedBars(array $rows, array $series, string $label): string {
+        $this->stacked = ['rows' => $rows, 'series' => $series, 'label' => $label];
+
+        return $rows === [] ? '' : '<stacked-bars>';
+    }
+
     /** Arguments of the last renderSegmentedBars() call; the MSM draws and escapes. */
     public array $segmented = [];
 

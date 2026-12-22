@@ -114,11 +114,11 @@ namespace {
         'websites_active' => 110,
         'plugins' => 80,
         'themes' => 12,
-        'uploads_bytes' => 10000000000,
+        'uploads_bytes' => 9000000000,
         'database_bytes' => 3000000000,
         'software' => $bSoftware,
         'figures' => $bFigures,
-    ], 'A: name, address, admin email, counts, storage and software of B (uploads from the storage analysis; plugins and themes sorted, markup removed, websites from the usage index)');
+    ], 'A: name, address, admin email, counts, storage and software of B (uploads as WordPress counts them, not the storage analysis; plugins and themes sorted, markup removed, websites from the usage index)');
     check($a->inventoryOf($c)['data']['figures'] === null, 'A: C before its first dashboard run: no figures');
     check($a->inventoryOf($c)['data']['software']['plugins'] === [] && $a->inventoryOf($c)['data']['software']['wordpress'] === '7.2', 'A: software of C without plugins');
     check($a->inventoryOf($c)['data']['websites_total'] === null && $a->inventoryOf($c)['data']['uploads_bytes'] === null && $a->inventoryOf($c)['error'] === '', 'A: C before its first dashboard run: counts null, no error');
@@ -128,7 +128,7 @@ namespace {
     $b->inventory->snapshot['plugin_count'] = 81;
     $b->inventory->snapshot['filesystem_bytes'] = null;
     $a->fetchInventory();
-    check($a->inventoryOf($b)['data']['plugins'] === 81 && $a->inventoryOf($b)['data']['uploads_bytes'] === 9000000000, 'A: second run updates; without storage analysis the WordPress value');
+    check($a->inventoryOf($b)['data']['plugins'] === 81 && $a->inventoryOf($b)['data']['uploads_bytes'] === 9000000000 && !array_key_exists('files_bytes', $a->inventoryOf($b)['data']), 'A: second run updates; uploads independent of the storage analysis, no file value');
     check($a->logger->count('RRZE-MSM-Network: Inventory received') === 2 && $a->logger->count('RRZE-MSM-Network: Inventory received', 'info') === 2, 'A: repeated success only as info');
 
     // B unreachable: last inventory kept, one warning, then info, recovery audit.

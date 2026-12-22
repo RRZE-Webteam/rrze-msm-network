@@ -48,13 +48,38 @@ final class StatusWidget implements WidgetInterface {
     }
 
     public function render(): string {
-        $html = $this->renderState();
-
         if (!PartnerList::canSeeDetails()) {
-            return $html;
+            return $this->renderState();
         }
 
-        return $html . $this->renderPending() . $this->renderPartners();
+        // The success notice only while no partner is paired; the table then
+        // shows that the function works (wish of the user, 22.12.2026).
+        // Warnings (off, no address range) stay.
+        if ($this->policy->getStatus() === ConnectionPolicy::STATUS_READY && $this->hasPairedPartner()) {
+            return $this->renderPending() . $this->renderPartners();
+        }
+
+        return $this->renderState() . $this->renderPending() . $this->renderPartners();
+    }
+
+    /** At least one partner paired in both directions and not blocked. */
+    private function hasPairedPartner(): bool {
+        $record = [];
+
+        foreach ($this->partners->all() as $record) {
+            if (self::isPaired($record)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Paired: allowed in both directions, blocked on neither side. */
+    private static function isPaired(array $record): bool {
+        return !$record['blocked']
+            && $record['outbound'] === PartnerStore::OUTBOUND_ACCEPTED
+            && $record['inbound'] === PartnerStore::INBOUND_ACCEPTED;
     }
 
     /** Notice with link while requests wait for a decision here. */
@@ -89,7 +114,7 @@ final class StatusWidget implements WidgetInterface {
             return __('Request waiting for your decision', 'rrze-msm-network');
         }
 
-        if ($inbound === PartnerStore::INBOUND_ACCEPTED && $outbound === PartnerStore::OUTBOUND_ACCEPTED) {
+        if (self::isPaired($record)) {
             return __('Paired', 'rrze-msm-network');
         }
 

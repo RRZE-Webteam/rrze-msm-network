@@ -8,7 +8,8 @@ defined('ABSPATH') || exit;
  * Rows of the installed software of a partner for its inventory widget
  * (InventoryWidget): versions of WordPress, PHP and the database server,
  * and lists of themes, plugins and must-use plugins that open on request
- * (details element). Returns label => escaped markup.
+ * (details element). Returns label => escaped markup. summary(): the same
+ * with numbers instead of lists.
  */
 final class SoftwareDetails {
     /** @return array<string, string> */
@@ -20,6 +21,24 @@ final class SoftwareDetails {
             __('Themes', 'rrze-msm-network') => self::details($software['themes'], [self::class, 'theme']),
             __('Plugins', 'rrze-msm-network') => self::details($software['plugins'], [self::class, 'plugin']),
             __('Must-use plugins', 'rrze-msm-network') => self::details($software['mu_plugins'], [self::class, 'plugin']),
+        ];
+    }
+
+    /**
+     * As rows(), but themes, plugins and must-use plugins only as numbers,
+     * without the list (widget "Network overview", wish of the user,
+     * 22.12.2026).
+     *
+     * @return array<string, string>
+     */
+    public static function summary(array $software): array {
+        return [
+            __('WordPress', 'rrze-msm-network') => self::version($software['wordpress']),
+            __('PHP', 'rrze-msm-network') => self::version($software['php']),
+            __('Database', 'rrze-msm-network') => self::version($software['database']),
+            __('Themes', 'rrze-msm-network') => esc_html(number_format_i18n(count($software['themes']))),
+            __('Plugins', 'rrze-msm-network') => esc_html(number_format_i18n(count($software['plugins']))),
+            __('Must-use plugins', 'rrze-msm-network') => esc_html(number_format_i18n(count($software['mu_plugins']))),
         ];
     }
 
