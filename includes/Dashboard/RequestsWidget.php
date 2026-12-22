@@ -47,7 +47,7 @@ final class RequestsWidget implements WidgetInterface {
     }
 
     public function getAvailableWidths(): array {
-        return ['full', 'half'];
+        return ['full', 'half', 'third'];
     }
 
     public function getDefaultWidth(): string {

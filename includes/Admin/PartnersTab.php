@@ -7,6 +7,7 @@ use RRZE\MsmNetwork\Inventory\InventoryFetcher;
 use RRZE\MsmNetwork\Inventory\InventoryStore;
 use RRZE\MsmNetwork\Network\ConnectionPolicy;
 use RRZE\MsmNetwork\Network\Transport;
+use RRZE\MsmNetwork\Pairing\ActionResult;
 use RRZE\MsmNetwork\Pairing\FailedKnockStore;
 use RRZE\MsmNetwork\Pairing\PartnerStore;
 use RRZE\MsmNetwork\Pairing\Protocol;
@@ -32,13 +33,16 @@ final class PartnersTab {
     private ?Views $views;
     private ?FailedKnockStore $failedKnocks;
     private Parties $parties;
+    private ?NetworkViewLink $viewLink;
 
     /**
      * $inventory, $views, $failedKnocks: null shows no inventory state, view
      * restore or refused requests (tests). $transport: resolves the own host
      * name for the messages; null names this multisite by its URL only.
+     * $viewLink: link to the dashboard view after an inventory retrieval.
      */
-    public function __construct(ConnectionPolicy $policy, KeyStore $keys, PartnerStore $store, string $ownUrl, string $ownName, ?InventoryStore $inventory = null, ?Views $views = null, ?FailedKnockStore $failedKnocks = null, ?Transport $transport = null) {
+    public function __construct(ConnectionPolicy $policy, KeyStore $keys, PartnerStore $store, string $ownUrl, string $ownName, ?InventoryStore $inventory = null, ?Views $views = null, ?FailedKnockStore $failedKnocks = null, ?Transport $transport = null, ?NetworkViewLink $viewLink = null) {
+        $this->viewLink = $viewLink;
         $this->failedKnocks = $failedKnocks;
         $this->parties = new Parties($ownUrl, $transport);
         $this->inventory = $inventory;
@@ -56,7 +60,7 @@ final class PartnersTab {
 
         if ($result !== null) {
             $partner = $result->getPartnerUrl() !== '' ? $this->store->findByUrl($result->getPartnerUrl()) : null;
-            $html .= $this->notice($result->isOk() ? 'success' : 'error', PartnerMessages::result($result->getCode(), $result->getDetail(), $this->partiesForUrl($result->getPartnerUrl())), AllowAddressAction::form($result->getDetail(), (string)($partner['id'] ?? ''), $result->getPartnerUrl()));
+            $html .= $this->notice($result->isOk() ? 'success' : 'error', PartnerMessages::result($result->getCode(), $result->getDetail(), $this->partiesForUrl($result->getPartnerUrl())), AllowAddressAction::form($result->getDetail(), (string)($partner['id'] ?? ''), $result->getPartnerUrl()) . $this->viewLinkFor($result));
         }
 
         if (!$this->policy->canConnect()) {
@@ -368,6 +372,15 @@ final class PartnersTab {
     }
 
     /** $form: escaped HTML after the message (AllowAddressAction::form()). */
+    /** After an inventory retrieval: where the inventory is shown. */
+    private function viewLinkFor(ActionResult $result): string {
+        if ($this->viewLink === null || $result->getCode() !== ActionResult::INVENTORY_RECEIVED) {
+            return '';
+        }
+
+        return '<p><a href="' . esc_url($this->viewLink->url()) . '">' . esc_html__('Show the inventory in the dashboard view “Network”', 'rrze-msm-network') . '</a></p>';
+    }
+
     private function notice(string $type, string $message, string $form = ''): string {
         return '<div class="notice notice-' . esc_attr($type) . ' inline"><p>' . esc_html($message) . '</p>' . $form . '</div>';
     }

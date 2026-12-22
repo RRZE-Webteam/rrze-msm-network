@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace {
     require dirname(__DIR__) . '/Support/bootstrap.php';
+    require dirname(__DIR__) . '/Support/fixed-software-reader.php';
     require dirname(__DIR__) . '/Support/msm-doubles.php';
 
     use RRZE\MsmNetwork\Admin\NetworkSettingsTab;
@@ -32,6 +33,14 @@ namespace {
     use RRZE\MsmNetwork\Dashboard\RequestsWidget;
     use RRZE\MsmNetwork\Dashboard\StatusWidget;
     use RRZE\MsmNetwork\Admin\PartnerDates;
+    use RRZE\MsmNetwork\Admin\NetworkViewLink;
+    use RRZE\MsmNetwork\Dashboard\NetworkTotals;
+    use RRZE\MsmNetwork\Inventory\SoftwareSource;
+    use RRZE\MsmNetwork\Dashboard\NetworkStatisticsWidget;
+    use RRZE\MsmNetwork\Dashboard\NetworkSiteStatusWidget;
+    use RRZE\MsmNetwork\Dashboard\NetworkWebsitesWidget;
+    use RRZE\MultisiteManager\Extension\Inventory;
+    use RRZE\MsmNetwork\Pairing\ActionResult;
     use RRZE\MsmNetwork\Network\ConnectionPolicy;
     use RRZE\MsmNetwork\Pairing\PartnerStore;
     use RRZE\MsmNetwork\Security\KeyStore;
@@ -86,6 +95,10 @@ namespace {
 
     function current_user_can($capability) {
         return $capability === 'manage_network_options' && $GLOBALS['super_admin'];
+    }
+
+    function wp_nonce_field($action = -1, $name = '_wpnonce', $referer = true, $display = true) {
+        return '<input type="hidden" name="' . $name . '" value="nonce">';
     }
 
     function admin_url($path = '') {
@@ -153,6 +166,7 @@ namespace {
     // Interface.
     $status = new StatusWidget(new ConnectionPolicy(settings(false, '')), storePartners([]), $link);
     $requests = new RequestsWidget(storePartners([]), $keys, $link);
+    check($requests->getAvailableWidths() === ['full', 'half', 'third'], 'requests: widths full, half and third');
 
     foreach ([$status, $requests] as $widget) {
         check($widget instanceof WidgetInterface, get_class($widget) . ': implements the MSM interface');
@@ -288,6 +302,103 @@ namespace {
     $GLOBALS['super_admin'] = false;
     check(!str_contains($widget->render(), 'zeta'), 'inventory: nothing for other users');
     $GLOBALS['super_admin'] = true;
+
+    // Sums over this multisite and the partners (0.1.8-2).
+    $ownInventory = new Inventory();
+    $figure = [
+        'sites_total' => 100, 'sites_active' => 90, 'users_total' => 500, 'super_admins' => 3,
+        'plugins_total' => 80, 'plugins_network_active' => 10, 'themes_total' => 12, 'themes_network_enabled' => 4,
+        'storage_used_bytes' => 4000000000, 'storage_volume_bytes' => 100000000000, 'storage_capacity_bytes' => 50000000000,
+        'site_status' => ['active_public' => 80, 'active_private' => 10, 'archived' => 5, 'blocked' => 0, 'deleted' => 5],
+        'operational_status' => ['automatic' => 95, 'technically_reachable' => 0, 'provisioning' => 0, 'dns_missing' => 5, 'technically_unreachable' => 0, 'out_of_service' => 0],
+    ];
+    $ownInventory->figures = $figure;
+    $ownReader = new FixedSoftwareReader();
+    $ownReader->plugins = ['akismet/akismet.php' => ['name' => 'Akismet', 'version' => '5.3'], 'rrze-a/rrze-a.php' => ['name' => 'A', 'version' => '1']];
+    $ownReader->networkPlugins = ['rrze-a/rrze-a.php'];
+    $ownReader->themes = ['fau' => ['name' => 'FAU', 'version' => '3', 'parent' => '', 'network' => true]];
+    $ownSoftware = new SoftwareSource($ownInventory, $ownReader);
+    $partnerSoftware = [
+        'wordpress' => '7.2', 'php' => '8.3', 'database' => '',
+        'plugins' => [
+            ['file' => 'akismet/akismet.php', 'name' => 'Akismet', 'version' => '5.2', 'network' => true, 'sites' => 1],
+            ['file' => 'rrze-c/rrze-c.php', 'name' => 'C', 'version' => '1', 'network' => false, 'sites' => 0],
+        ],
+        'themes' => [
+            ['stylesheet' => 'fau', 'name' => 'FAU', 'version' => '3', 'parent' => '', 'network' => false, 'sites' => 4],
+            ['stylesheet' => 'fau-child', 'name' => 'Child', 'version' => '1', 'parent' => 'fau', 'network' => false, 'sites' => 1],
+        ],
+        'mu_plugins' => [],
+    ];
+    $partnerFigures = array_replace($figure, ['sites_total' => 20, 'sites_active' => 20, 'users_total' => 7, 'super_admins' => null, 'storage_volume_bytes' => null, 'site_status' => array_replace($figure['site_status'], ['active_public' => 20, 'active_private' => 0, 'archived' => 0, 'deleted' => 0]), 'operational_status' => array_replace($figure['operational_status'], ['automatic' => 20, 'dns_missing' => 0])]);
+    $withFigures = [$inventoryPartner, ['data' => array_merge($inventoryData, ['figures' => $partnerFigures, 'software' => $partnerSoftware]), 'fetched_at' => $now, 'checked_at' => $now, 'error' => '']];
+    $etaPartner = array_merge($inventoryPartner, ['name' => 'Eta <b>']);
+    $withoutFigures = [$etaPartner, ['data' => $inventoryData, 'fetched_at' => $now, 'checked_at' => $now, 'error' => '']];
+    $totals = (new NetworkTotals($ownInventory, [$withFigures, $withoutFigures], $ownSoftware))->totals();
+    check($totals['included'] === 2 && $totals['partners'] === 1 && $totals['missing'] === ['Eta <b>'], 'totals: own and one partner in the sum, partner without figures named');
+    check($totals['figures']['sites_total'] === 120 && $totals['figures']['users_total'] === 507 && $totals['figures']['super_admins'] === 3 && $totals['figures']['storage_used_bytes'] === 8000000000, 'totals: numbers added, an unknown value of one multisite is left out');
+    check($totals['figures']['plugins_total'] === 3 && $totals['figures']['plugins_network_active'] === 2 && $totals['figures']['themes_total'] === 2 && $totals['figures']['themes_network_enabled'] === 1, 'totals: plugins and themes counted once in the network, network-wide if so on one multisite');
+    $oldPartner = [$inventoryPartner, ['data' => array_merge($inventoryData, ['figures' => $partnerFigures, 'software' => null]), 'fetched_at' => $now, 'checked_at' => $now, 'error' => '']];
+    $partial = (new NetworkTotals($ownInventory, [$oldPartner], $ownSoftware))->totals()['figures'];
+    check($partial['plugins_total'] === null && $partial['themes_network_enabled'] === null && $partial['sites_total'] === 120, 'totals: without the software of one multisite no plugin and theme numbers, the rest is added');
+    check($totals['figures']['site_status']['active_public'] === 100 && $totals['figures']['operational_status']['automatic'] === 115 && $totals['figures']['operational_status']['dns_missing'] === 5, 'totals: states added');
+    check($totals['limit_bytes'] === 150000000000, 'totals: storage limit = own volume + capacity of the partner without volume');
+    $html = (new NetworkStatisticsWidget(new NetworkTotals($ownInventory, [$withFigures, $withoutFigures], $ownSoftware)))->render();
+    check(substr_count($html, 'class="rrze-msm-stat-tile"') === 5 && str_contains($html, '<ul class="rrze-msm-stat-tiles">'), 'statistics: five tiles with the documented MSM classes');
+    check(str_contains($html, '<span class="rrze-msm-stat-label">Sites</span><span class="rrze-msm-stat-value">120</span><span class="rrze-msm-stat-detail">of which 110 active</span>') && str_contains($html, 'of which 3 super admins') && str_contains($html, '<span class="rrze-msm-stat-value">8 GB</span><span class="rrze-msm-stat-detail">of 150 GB</span>'), 'statistics: sums with detail line, storage with limit');
+    check(str_contains($html, 'Sum of 2 multisites (partners: 1).') && str_contains($html, 'No figures yet from: Eta &lt;b&gt;') && !str_contains($html, '<b>'), 'statistics: footnote names the sum and the missing partner, escaped');
+    check(!str_contains($html, 'Manage partners') && !str_contains($html, '<a '), 'statistics: no link "Manage partners"');
+    $html = (new NetworkSiteStatusWidget(new NetworkTotals($ownInventory, [$withFigures], $ownSoftware), (new Api())->getStatusKeyClasses()))->render();
+    check(substr_count($html, 'class="rrze-msm-stat-tile"') === 6 && !str_contains($html, 'Blocked') && !str_contains($html, 'Technically reachable'), 'site status: only states with websites');
+    check(strpos($html, 'Active, excluded from search engines') < strpos($html, 'Active and public') && str_contains($html, '<span class="rrze-msm-stat-key rrze-msm-status-active" aria-hidden="true"></span>Active and public</span><span class="rrze-msm-stat-value">100</span>') && str_contains($html, 'rrze-msm-status-dns-missing') && str_contains($html, '>Archived</span>'), 'site status: order of the MSM, colour key from the Api, no key without class');
+    // Network websites: one segmented bar per multisite, drawn by the MSM.
+    $barsApi = new Api();
+    $bigPartner = [array_merge($inventoryPartner, ['name' => 'Big <i>']), ['data' => array_merge($inventoryData, ['figures' => array_replace($partnerFigures, ['site_status' => array_replace($figure['site_status'], ['active_public' => 300, 'active_private' => 0, 'archived' => 0, 'blocked' => 2, 'deleted' => 0])]), 'software' => $partnerSoftware]), 'fetched_at' => $now, 'checked_at' => $now, 'error' => '']];
+    $html = (new NetworkWebsitesWidget(new NetworkTotals($ownInventory, [$withFigures, $bigPartner, $withoutFigures], $ownSoftware), $barsApi, 'Own network', 'https://own.example'))->render();
+    $bars = $barsApi->segmented;
+    check(str_starts_with($html, '<segmented-bars>') && array_column($bars['rows'], 'label') === ['Big <i>', 'Own network', $inventoryPartner['name']], 'websites: one bar per multisite with figures, named after the network, most websites first');
+    check(array_column($bars['rows'], 'value_label') === ['302', '100', '20'] && $bars['rows'][0]['share'] === 1 && abs($bars['rows'][1]['share'] - 100 / 302) < 0.0001, 'websites: total and length relative to the longest bar');
+    check(array_column($bars['rows'][1]['parts'], 'value') === [80, 10, 5, 5] && $bars['rows'][1]['parts'][0]['color'] === '#43A047' && $bars['rows'][1]['parts'][2]['title'] === 'Archived: 5', 'websites: segments in the order of the MSM, without empty states, colours of the MSM');
+    check($bars['rows'][1]['aria_label'] === 'Own network: 100 websites (Active and public 80, Active, excluded from search engines 10, Archived 5, Marked for deletion 5)', 'websites: text alternative names every segment');
+    check(array_column($bars['legend'], 'label') === ['Active and public', 'Active, excluded from search engines', 'Archived', 'Blocked', 'Marked for deletion'] && $bars['label'] === 'Network websites', 'websites: legend only for states shown, in order');
+    check(str_contains($html, 'No figures yet from: Eta &lt;b&gt;') && !str_contains($html, 'Sum of'), 'websites: footnote names multisites without figures, no sum sentence');
+    check(!str_contains($html, 'Manage partners'), 'websites: no link "Manage partners"');
+    check(array_column($bars['rows'], 'url') === ['https://zeta.example/wp-admin/admin.php?page=rrze-multisite-manager-dashboard', 'https://own.example/wp-admin/admin.php?page=rrze-multisite-manager-dashboard', 'https://zeta.example/wp-admin/admin.php?page=rrze-multisite-manager-dashboard'], 'websites: names link to the MSM dashboard on the main site of each network');
+    $badUrl = [array_merge($inventoryPartner, ['url' => 'javascript:alert(1)']), $withFigures[1]];
+    $badApi = new Api();
+    (new NetworkWebsitesWidget(new NetworkTotals($ownInventory, [$badUrl], $ownSoftware), $badApi, 'Own', 'https://own.example/'))->render();
+    check(array_column($badApi->segmented['rows'], 'url') === ['https://own.example/wp-admin/admin.php?page=rrze-multisite-manager-dashboard', ''], 'websites: no link without an http(s) address, no double slash');
+    $legendApi = new Api();
+    $html = (new NetworkWebsitesWidget(new NetworkTotals($ownInventory, [$withFigures], $ownSoftware), $legendApi, 'Own', 'https://own.example'))->render();
+    check($html === '<segmented-bars>', 'websites: no footnote when every multisite has figures');
+    check(!in_array('Blocked', array_column($legendApi->segmented['legend'], 'label'), true) && count($legendApi->segmented['legend']) === 4, 'websites: no legend entry for a state without websites');
+    check(!str_contains($html, '<i>') && !str_contains($html, '<b>'), 'websites: names reach the MSM unescaped as data and are not output here');
+    $ownInventory->figures = null;
+    $html = (new NetworkStatisticsWidget(new NetworkTotals($ownInventory, [$withoutFigures], $ownSoftware)))->render();
+    check(str_contains($html, 'There are no figures yet.') && !str_contains($html, 'rrze-msm-stat-tile'), 'statistics: no figures anywhere, notice');
+    $html = (new NetworkWebsitesWidget(new NetworkTotals($ownInventory, [$withoutFigures], $ownSoftware), new Api(), 'Own', 'https://own.example'))->render();
+    check(str_contains($html, 'There are no figures yet.') && str_contains($html, 'this multisite, Eta &lt;b&gt;') && !str_contains($html, 'segmented'), 'websites: no figures anywhere, notice and missing multisites');
+    check((new NetworkTotals($ownInventory, [$withFigures], $ownSoftware))->totals()['missing'] === ['this multisite'], 'totals: own multisite without dashboard run named');
+    $onlyPartner = (new NetworkTotals($ownInventory, [$withFigures], $ownSoftware))->totals();
+    check($onlyPartner['figures']['super_admins'] === null && $onlyPartner['figures']['sites_total'] === 20, 'totals: a value no multisite reported stays null (not 0)');
+    $noLimit = [$inventoryPartner, ['data' => array_merge($inventoryData, ['figures' => array_replace($partnerFigures, ['storage_capacity_bytes' => null]), 'software' => $partnerSoftware]), 'fetched_at' => $now, 'checked_at' => $now, 'error' => '']];
+    check((new NetworkTotals($ownInventory, [$withFigures, $noLimit], $ownSoftware))->totals()['limit_bytes'] === null, 'totals: no storage limit if one multisite has neither volume nor capacity');
+    $html = (new NetworkSiteStatusWidget(new NetworkTotals($ownInventory, [$withFigures], $ownSoftware), []))->render();
+    check(str_contains($html, '<p class="rrze-msm-widget-footnote">Sum of') && !str_contains($html, 'Manage partners'), 'site status: footnote with the sum, without link');
+    $GLOBALS['super_admin'] = false;
+    check(!str_contains((new NetworkSiteStatusWidget(new NetworkTotals($ownInventory, [$withFigures], $ownSoftware), []))->render(), 'rrze-msm-stat'), 'site status: nothing for other users');
+    $hiddenApi = new Api();
+    (new NetworkWebsitesWidget(new NetworkTotals($ownInventory, [$withFigures], $ownSoftware), $hiddenApi, 'Own', 'https://own.example'))->render();
+    check($hiddenApi->segmented === [], 'websites: nothing for other users');
+    $GLOBALS['super_admin'] = true;
+
+    // Result notice after the button "Retrieve inventory": link to the view "Network".
+    $viewTab = new PartnersTab(new ConnectionPolicy(settings(true, '192.0.2.0/24')), $keys, $store, 'https://a.example', 'A', null, null, null, null, new NetworkViewLink(new Api()));
+    $GLOBALS['site_transients']['rrze_msm_network_partner_result_7'] = ['code' => ActionResult::INVENTORY_RECEIVED, 'ok' => true, 'detail' => ''];
+    $html = $viewTab->renderAdditional();
+    check(str_contains($html, 'notice-success') && str_contains($html, '<a href="https://a.example/wp-admin/admin.php?page=rrze-multisite-manager-dashboard&amp;view=msm-network">Show the inventory in the dashboard view “Network”</a>'), 'inventory retrieved: link to the dashboard view "Network"');
+    $GLOBALS['site_transients']['rrze_msm_network_partner_result_7'] = ['code' => ActionResult::SCOPES_CHANGED, 'ok' => true, 'detail' => ''];
+    check(!str_contains($viewTab->renderAdditional(), 'view=msm-network'), 'other result: no link to the view');
 
     // Sections of the tab "Network", drawn by the MSM.
     $settings = settings(true, '192.0.2.0/24');

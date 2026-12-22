@@ -28,6 +28,7 @@ namespace {
     use RRZE\MsmNetwork\Inventory\InventoryAnswer;
     use RRZE\MsmNetwork\Inventory\InventoryFetcher;
     use RRZE\MsmNetwork\Inventory\SoftwareAnswer;
+    use RRZE\MsmNetwork\Inventory\FiguresAnswer;
     use RRZE\MsmNetwork\Pairing\ActionResult;
     use RRZE\MsmNetwork\Network\IncomingRequest;
     use RRZE\MsmNetwork\Pairing\Protocol;
@@ -74,6 +75,14 @@ namespace {
     ];
     $b->inventory->pluginUsage = ['akismet/akismet.php' => 40, 'zeta/zeta.php' => 3];
     $b->inventory->themeUsage = ['fau' => 90];
+    $bFigures = [
+        'sites_total' => 120, 'sites_active' => 110, 'users_total' => 900, 'super_admins' => 4,
+        'plugins_total' => 3, 'plugins_network_active' => 1, 'themes_total' => 2, 'themes_network_enabled' => 1,
+        'storage_used_bytes' => 9000000000, 'storage_volume_bytes' => null, 'storage_capacity_bytes' => 50000000000,
+        'site_status' => ['active_public' => 100, 'active_private' => 10, 'archived' => 6, 'blocked' => 1, 'deleted' => 3],
+        'operational_status' => ['automatic' => 100, 'technically_reachable' => 15, 'provisioning' => 1, 'dns_missing' => 2, 'technically_unreachable' => 1, 'out_of_service' => 1],
+    ];
+    $b->inventory->figures = $bFigures;
     $bSoftware = [
         'wordpress' => '7.2',
         'php' => '8.3.6',
@@ -108,7 +117,9 @@ namespace {
         'uploads_bytes' => 10000000000,
         'database_bytes' => 3000000000,
         'software' => $bSoftware,
+        'figures' => $bFigures,
     ], 'A: name, address, admin email, counts, storage and software of B (uploads from the storage analysis; plugins and themes sorted, markup removed, websites from the usage index)');
+    check($a->inventoryOf($c)['data']['figures'] === null, 'A: C before its first dashboard run: no figures');
     check($a->inventoryOf($c)['data']['software']['plugins'] === [] && $a->inventoryOf($c)['data']['software']['wordpress'] === '7.2', 'A: software of C without plugins');
     check($a->inventoryOf($c)['data']['websites_total'] === null && $a->inventoryOf($c)['data']['uploads_bytes'] === null && $a->inventoryOf($c)['error'] === '', 'A: C before its first dashboard run: counts null, no error');
     check($b->logger->count('RRZE-MSM-Network: Partner request') >= 1 && in_array('inventory', array_column(array_column($b->logger->entries, 2), 'endpoint'), true), 'B: request of A logged as audit with endpoint inventory');
@@ -163,6 +174,12 @@ namespace {
     check($parsed['plugins'] === null && $parsed['themes'] === null, 'answer: negative numbers and strings become null (not measured)');
     check(!str_contains($parsed['name'], '<') && $parsed['admin_email'] === '', 'answer: markup removed from the name, invalid email dropped');
     check($parsed['software'] === null && InventoryAnswer::parse(array_merge($valid, ['software' => 'x']), 'https://b.example.org')['software'] === null, 'answer: no software (partner before 0.1.7-1) gives null');
+
+    // Figures checks.
+    $figures = FiguresAnswer::parse(['sites_total' => '5', 'users_total' => -1, 'super_admins' => 2, 'secret' => 1, 'site_status' => ['active_public' => 4, 'deleted' => -2, 'other' => 9], 'operational_status' => 'x']);
+    check($figures['sites_total'] === null && $figures['users_total'] === null && $figures['super_admins'] === 2 && !isset($figures['secret']), 'figures: strings and negative numbers null, unknown keys dropped');
+    check($figures['site_status'] === ['active_public' => 4, 'active_private' => 0, 'archived' => 0, 'blocked' => 0, 'deleted' => 0] && array_sum($figures['operational_status']) === 0 && count($figures['operational_status']) === 6, 'figures: every state key present, invalid and unknown values 0');
+    check(FiguresAnswer::parse(null) === null && InventoryAnswer::parse($valid, 'https://b.example.org')['figures'] === null, 'figures: none from older partners');
 
     // Software checks.
     $software = SoftwareAnswer::parse([

@@ -98,6 +98,13 @@ final class Inventory {
     public function getThemeUsage(): array {
         return $this->themeUsage;
     }
+
+    /** Interface 1.4.0; $figures null before the first dashboard run. */
+    public ?array $figures = null;
+
+    public function getDashboardFigures(): ?array {
+        return $this->figures;
+    }
 }
 
 /**
@@ -146,6 +153,27 @@ final class Views {
 /** Locks of one simulated database; a held key cannot be taken again. */
 final class Api {
     public array $locks = [];
+
+    public function getMenuSlug(): string {
+        return 'rrze-multisite-manager-dashboard';
+    }
+
+    public function getStatusKeyClasses(): array {
+        return ['active_public' => 'rrze-msm-status-active', 'dns_missing' => 'rrze-msm-status-dns-missing'];
+    }
+
+    public function getSiteStatusColors(): array {
+        return ['active_public' => '#43A047', 'active_private' => '#039BE5', 'archived' => '#A15C00', 'blocked' => '#9F1239', 'deleted' => '#7F1D1D'];
+    }
+
+    /** Arguments of the last renderSegmentedBars() call; the MSM draws and escapes. */
+    public array $segmented = [];
+
+    public function renderSegmentedBars(array $rows, array $legend, string $label): string {
+        $this->segmented = ['rows' => $rows, 'legend' => $legend, 'label' => $label];
+
+        return $rows === [] ? '' : '<segmented-bars>';
+    }
 
     public function getSettingsTabUrl(string $tab, string $section = ''): string {
         return 'https://a.example/wp-admin/admin.php?page=rrze-multisite-manager-settings&tab=' . $tab . ($section !== '' ? '&extension_section=' . $section : '');

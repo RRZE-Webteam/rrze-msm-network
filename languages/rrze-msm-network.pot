@@ -2,15 +2,15 @@
 # This file is distributed under the GNU General Public License v3.
 msgid ""
 msgstr ""
-"Project-Id-Version: RRZE MSM Network 0.1.8\n"
+"Project-Id-Version: RRZE MSM Network 0.1.9\n"
 "Report-Msgid-Bugs-To: https://github.com/RRZE-Webteam/rrze-msm-network/issues\n"
 "Last-Translator: RRZE-Webteam <webmaster@fau.de>\n"
 "Language-Team: RRZE-Webteam <webmaster@fau.de>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T09:21:36+00:00\n"
-"PO-Revision-Date: 2026-12-22 09:21+0000\n"
+"POT-Creation-Date: 2026-12-22T10:17:30+00:00\n"
+"PO-Revision-Date: 2026-12-22 10:17+0000\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: rrze-msm-network\n"
 
@@ -112,7 +112,7 @@ msgid "These multisites sent a request with a valid signature, but it was refuse
 msgstr ""
 
 #: includes/Admin/FailedKnocksSection.php:39
-#: includes/Admin/PartnersTab.php:160
+#: includes/Admin/PartnersTab.php:164
 msgid "Multisite"
 msgstr ""
 
@@ -129,7 +129,7 @@ msgid "Reason"
 msgstr ""
 
 #: includes/Admin/FailedKnocksSection.php:43
-#: includes/Admin/PartnersTab.php:163
+#: includes/Admin/PartnersTab.php:167
 msgid "Actions"
 msgstr ""
 
@@ -158,7 +158,7 @@ msgid "How often this multisite retrieves the inventory of the partners that all
 msgstr ""
 
 #: includes/Admin/NetworkSettingsTab.php:50
-#: includes/Main.php:166
+#: includes/Main.php:175
 msgid "Network"
 msgstr ""
 
@@ -167,7 +167,7 @@ msgid "Settings"
 msgstr ""
 
 #: includes/Admin/NetworkSettingsTab.php:57
-#: includes/Admin/PartnersTab.php:151
+#: includes/Admin/PartnersTab.php:155
 msgid "Partners"
 msgstr ""
 
@@ -504,7 +504,7 @@ msgid "The network function is switched off or no address range is allowed (tab 
 msgstr ""
 
 #: includes/Admin/PartnerMessages.php:148
-#: includes/Admin/PartnersTab.php:83
+#: includes/Admin/PartnersTab.php:87
 msgid "The address of this network does not use HTTPS. Connections between multisites need HTTPS."
 msgstr ""
 
@@ -767,211 +767,215 @@ msgstr ""
 msgid "the partner has not (yet) allowed this multisite."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:63
+#: includes/Admin/PartnersTab.php:67
 msgid "The network function is switched off or no address range is allowed. Partners can be requested and answered only after this is set in the tab “Network”."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:77
+#: includes/Admin/PartnersTab.php:81
 msgid "This multisite"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:80
+#: includes/Admin/PartnersTab.php:84
 #: includes/Dashboard/InventoryWidget.php:76
 msgid "Address"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:85
+#: includes/Admin/PartnersTab.php:89
 #: includes/Dashboard/InventoryWidget.php:75
 msgid "Name"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:86
+#: includes/Admin/PartnersTab.php:90
 msgid "Key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:90
-#: includes/Admin/PartnersTab.php:194
+#: includes/Admin/PartnersTab.php:94
+#: includes/Admin/PartnersTab.php:198
 msgid "Fingerprint:"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:91
+#: includes/Admin/PartnersTab.php:95
 msgid "Partners see this fingerprint with your request. Compare it with them by phone or e-mail if you want to be sure. The secret part of the key is never shown."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:97
+#: includes/Admin/PartnersTab.php:101
 msgid "Create key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:97
+#: includes/Admin/PartnersTab.php:101
 msgid "Create new key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:99
+#: includes/Admin/PartnersTab.php:103
 msgid "Create a new key? All partners must then be paired again."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:115
+#: includes/Admin/PartnersTab.php:119
 msgid "Change key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:117
+#: includes/Admin/PartnersTab.php:121
 msgid "Create a new key and send it to all partners? Partners that cannot be reached keep working with the previous key for 30 days."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:118
+#: includes/Admin/PartnersTab.php:122
 msgid "A key change does not help if the key was stolen: whoever has the old key can change it as well. Then block or remove the partners and pair again."
 msgstr ""
 
 #. translators: 1: number of partners, 2: date and time.
-#: includes/Admin/PartnersTab.php:127
+#: includes/Admin/PartnersTab.php:131
 msgid "Key change: %1$s partner has not confirmed the new key yet. The previous key is kept until %2$s; after that, it must pair again."
 msgid_plural "Key change: %1$s partners have not confirmed the new key yet. The previous key is kept until %2$s; after that, they must pair again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/PartnersTab.php:130
+#: includes/Admin/PartnersTab.php:134
 msgid "Send new key to all of them"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:135
+#: includes/Admin/PartnersTab.php:139
 msgid "Request a multisite"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:139
+#: includes/Admin/PartnersTab.php:143
 msgid "Address of the partner network"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:141
+#: includes/Admin/PartnersTab.php:145
 msgid "The address of the main site of the other network. A super admin there must confirm the request; with that, a counter request for this multisite arrives here."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:142
+#: includes/Admin/PartnersTab.php:146
 msgid "Permissions to ask for"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:143
+#: includes/Admin/PartnersTab.php:147
 msgid "Send request"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:154
+#: includes/Admin/PartnersTab.php:158
 msgid "No partners yet."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:158
+#: includes/Admin/PartnersTab.php:162
 msgid "Partners and the state of the pairing in both directions"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:161
+#: includes/Admin/PartnersTab.php:165
 msgid "Requests of this multisite to the partner"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:162
+#: includes/Admin/PartnersTab.php:166
 msgid "Requests of the partner to this multisite"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Admin/PartnersTab.php:200
+#: includes/Admin/PartnersTab.php:204
 msgid "Blocked here since %s"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:206
+#: includes/Admin/PartnersTab.php:210
 msgid "Has not confirmed the new key of this multisite yet."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:212
-#: includes/Admin/PartnersTab.php:232
+#: includes/Admin/PartnersTab.php:216
+#: includes/Admin/PartnersTab.php:236
 msgid "Granted:"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:212
-#: includes/Admin/PartnersTab.php:228
+#: includes/Admin/PartnersTab.php:216
+#: includes/Admin/PartnersTab.php:232
 msgid "Asked for:"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/Admin/PartnersTab.php:255
+#: includes/Admin/PartnersTab.php:259
 msgid "Inventory retrieved on %s"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:257
+#: includes/Admin/PartnersTab.php:261
 msgid "Inventory not retrieved yet"
 msgstr ""
 
 #. translators: %s: reason.
-#: includes/Admin/PartnersTab.php:263
+#: includes/Admin/PartnersTab.php:267
 msgid "Last attempt failed: %s"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:276
+#: includes/Admin/PartnersTab.php:280
 msgid "Unblock"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:276
+#: includes/Admin/PartnersTab.php:280
 msgid "Unblock this partner? The previous state and permissions apply again, and the partner is informed."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:280
+#: includes/Admin/PartnersTab.php:284
 msgid "Send new key"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:285
+#: includes/Admin/PartnersTab.php:289
 msgid "Reject"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:285
+#: includes/Admin/PartnersTab.php:289
 msgid "Reject the request of this multisite?"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:296
+#: includes/Admin/PartnersTab.php:300
 msgid "Send request again"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:301
+#: includes/Admin/PartnersTab.php:305
 msgid "Retrieve inventory"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:307
+#: includes/Admin/PartnersTab.php:311
 msgid "Check connection"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:310
+#: includes/Admin/PartnersTab.php:314
 msgid "Block"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:310
+#: includes/Admin/PartnersTab.php:314
 msgid "Block this partner? All its requests are refused at once and this multisite sends it nothing until it is unblocked. The partner is informed."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:312
+#: includes/Admin/PartnersTab.php:316
 msgid "Remove"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:312
+#: includes/Admin/PartnersTab.php:316
 msgid "Remove this partner here? The partner is not informed; to work together again, both sides must pair again."
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:325
+#: includes/Admin/PartnersTab.php:329
 msgid "Grant to the partner"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:328
+#: includes/Admin/PartnersTab.php:332
 msgid "Ask the partner for"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:331
+#: includes/Admin/PartnersTab.php:335
 msgid "Confirm"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:338
+#: includes/Admin/PartnersTab.php:342
 msgid "Change permissions"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:342
+#: includes/Admin/PartnersTab.php:346
 msgid "Granted to the partner"
 msgstr ""
 
-#: includes/Admin/PartnersTab.php:343
+#: includes/Admin/PartnersTab.php:347
 msgid "Save permissions"
+msgstr ""
+
+#: includes/Admin/PartnersTab.php:381
+msgid "Show the inventory in the dashboard view “Network”"
 msgstr ""
 
 #: includes/Admin/RestRestrictionNotice.php:24
@@ -1033,6 +1037,9 @@ msgid "Inventory of a partner multisite, as it reported it at the last retrieval
 msgstr ""
 
 #: includes/Dashboard/InventoryWidget.php:63
+#: includes/Dashboard/NetworkSiteStatusWidget.php:55
+#: includes/Dashboard/NetworkStatisticsWidget.php:49
+#: includes/Dashboard/NetworkWebsitesWidget.php:69
 #: includes/Dashboard/RequestsWidget.php:64
 msgid "Only super admins can see the partners of this multisite."
 msgstr ""
@@ -1068,12 +1075,16 @@ msgstr ""
 msgid "Manage partners"
 msgstr ""
 
+#. translators: %s: number of network-enabled themes.
 #: includes/Dashboard/InventoryWidget.php:102
+#: includes/Dashboard/NetworkStatisticsWidget.php:68
 #: includes/Dashboard/SoftwareDetails.php:20
 msgid "Themes"
 msgstr ""
 
+#. translators: %s: number of network-active plugins.
 #: includes/Dashboard/InventoryWidget.php:103
+#: includes/Dashboard/NetworkStatisticsWidget.php:66
 #: includes/Dashboard/SoftwareDetails.php:21
 msgid "Plugins"
 msgstr ""
@@ -1087,6 +1098,8 @@ msgstr ""
 #: includes/Dashboard/InventoryWidget.php:149
 #: includes/Dashboard/InventoryWidget.php:150
 #: includes/Dashboard/InventoryWidget.php:199
+#: includes/Dashboard/NetworkStatisticsWidget.php:71
+#: includes/Dashboard/StatTiles.php:73
 msgid "not measured"
 msgstr ""
 
@@ -1108,6 +1121,139 @@ msgstr ""
 #: includes/Dashboard/InventoryWidget.php:190
 msgid "Measured by the partner %s."
 msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:32
+msgid "Network website status"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:36
+msgid "States of the websites of this multisite and all partner multisites added up. Partner values are those of the last inventory retrieval."
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:61
+#: includes/Dashboard/NetworkStatisticsWidget.php:55
+#: includes/Dashboard/NetworkWebsitesWidget.php:77
+msgid "There are no figures yet. They appear after the first dashboard run of the Multisite Manager."
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:78
+msgid "There are no websites."
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:87
+msgid "Provisioning in progress"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:88
+msgid "Active, excluded from search engines"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:89
+msgid "Active and public"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:90
+msgid "Archived"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:91
+msgid "Marked for deletion"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:92
+msgid "Out of service"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:93
+msgid "Blocked"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:94
+msgid "Not set / automatic"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:95
+msgid "Technically reachable"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:96
+msgid "DNS missing"
+msgstr ""
+
+#: includes/Dashboard/NetworkSiteStatusWidget.php:97
+msgid "Technically unreachable"
+msgstr ""
+
+#: includes/Dashboard/NetworkStatisticsWidget.php:29
+msgid "Network statistics"
+msgstr ""
+
+#: includes/Dashboard/NetworkStatisticsWidget.php:33
+msgid "Key figures of this multisite and all partner multisites added up: websites, users and storage. Plugins and themes count once in the network, however many multisites have them. Partner values are those of the last inventory retrieval."
+msgstr ""
+
+#. translators: %s: number of active websites.
+#: includes/Dashboard/NetworkStatisticsWidget.php:62
+msgid "Sites"
+msgstr ""
+
+#. translators: %s: number of active websites.
+#: includes/Dashboard/NetworkStatisticsWidget.php:62
+msgid "of which %s active"
+msgstr ""
+
+#. translators: %s: number of super admins.
+#: includes/Dashboard/NetworkStatisticsWidget.php:64
+msgid "Users"
+msgstr ""
+
+#. translators: %s: number of super admins.
+#: includes/Dashboard/NetworkStatisticsWidget.php:64
+msgid "of which %s super admins"
+msgstr ""
+
+#. translators: %s: number of network-active plugins.
+#: includes/Dashboard/NetworkStatisticsWidget.php:66
+msgid "of which %s are network-active"
+msgstr ""
+
+#. translators: %s: number of network-enabled themes.
+#: includes/Dashboard/NetworkStatisticsWidget.php:68
+msgid "of which %s are network-enabled"
+msgstr ""
+
+#: includes/Dashboard/NetworkStatisticsWidget.php:70
+msgid "Storage usage"
+msgstr ""
+
+#. translators: %s: sum of the storage volumes.
+#: includes/Dashboard/NetworkStatisticsWidget.php:73
+msgid "of %s"
+msgstr ""
+
+#: includes/Dashboard/NetworkTotals.php:65
+msgid "this multisite"
+msgstr ""
+
+#: includes/Dashboard/NetworkWebsitesWidget.php:45
+msgid "Network websites"
+msgstr ""
+
+#: includes/Dashboard/NetworkWebsitesWidget.php:49
+msgid "Websites of this multisite and of every partner multisite, split by their status. Partner values are those of the last inventory retrieval."
+msgstr ""
+
+#. translators: 1: website status, 2: number of websites.
+#: includes/Dashboard/NetworkWebsitesWidget.php:131
+msgid "%1$s: %2$s"
+msgstr ""
+
+#. translators: 1: name of the network, 2: number of websites, 3: list of states with their numbers.
+#: includes/Dashboard/NetworkWebsitesWidget.php:143
+msgid "%1$s: %2$s website (%3$s)"
+msgid_plural "%1$s: %2$s websites (%3$s)"
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/Dashboard/PartnerList.php:51
 msgid "Warning:"
@@ -1215,6 +1361,18 @@ msgid "used by %s website"
 msgid_plural "used by %s websites"
 msgstr[0] ""
 msgstr[1] ""
+
+#. translators: 1: number of multisites in the sum, 2: number of partners among them.
+#: includes/Dashboard/StatTiles.php:39
+msgid "Sum of %1$s multisite (partners: %2$s)."
+msgid_plural "Sum of %1$s multisites (partners: %2$s)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: list of multisite names.
+#: includes/Dashboard/StatTiles.php:59
+msgid "No figures yet from: %s (no dashboard run there yet, or an older version of the network plugin)."
+msgstr ""
 
 #: includes/Dashboard/StatusWidget.php:39
 msgid "Shows whether this multisite can connect to other multisites, open requests waiting for a decision here, and the partner multisites known here with their last known IP address and the state of the pairing."

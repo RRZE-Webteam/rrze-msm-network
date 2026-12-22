@@ -11,7 +11,8 @@ defined('ABSPATH') || exit;
  * stored fields. Nothing of the answer is trusted: strings are cleaned,
  * numbers must be integers of at least 0 (or null: not measured there),
  * the address must be the one of the partner. The installed software is
- * checked by SoftwareAnswer (null from partners before 0.1.7-1).
+ * checked by SoftwareAnswer (null from partners before 0.1.7-1), the key
+ * figures and website states by FiguresAnswer (null before 0.1.8-2).
  */
 final class InventoryAnswer {
     /** Stored fields, null if the answer is not valid. */
@@ -37,6 +38,7 @@ final class InventoryAnswer {
             'uploads_bytes' => self::number($data['storage']['uploads_bytes'] ?? null),
             'database_bytes' => self::number($data['storage']['database_bytes'] ?? null),
             'software' => SoftwareAnswer::parse($data['software'] ?? null),
+            'figures' => FiguresAnswer::parse($data['figures'] ?? null),
         ];
     }
 

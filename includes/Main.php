@@ -115,7 +115,7 @@ class Main {
             $this->settings,
             $this->policy,
             $this->logger,
-            new Admin\PartnersTab($this->policy, $this->keys, $this->partners, $this->ownUrl, $this->ownName, $this->inventory, $this->api->getViews(), $this->failedKnocks, $this->transport)
+            new Admin\PartnersTab($this->policy, $this->keys, $this->partners, $this->ownUrl, $this->ownName, $this->inventory, $this->api->getViews(), $this->failedKnocks, $this->transport, new Admin\NetworkViewLink($this->api))
         );
 
         return $tabs;
@@ -128,6 +128,15 @@ class Main {
 
         $widgets[] = new Dashboard\StatusWidget($this->policy, $this->partners, $link);
         $widgets[] = new Dashboard\RequestsWidget($this->partners, $this->keys, $link);
+        // One instance for both: the own figures are read once.
+        $totals = new Dashboard\NetworkTotals(
+            $this->api->getInventory(),
+            $this->inventoryWidgetData(),
+            new Inventory\SoftwareSource($this->api->getInventory(), new Inventory\WordPressSoftwareReader())
+        );
+        $widgets[] = new Dashboard\NetworkStatisticsWidget($totals);
+        $widgets[] = new Dashboard\NetworkSiteStatusWidget($totals, $this->api->getStatusKeyClasses());
+        $widgets[] = new Dashboard\NetworkWebsitesWidget($totals, $this->api, $this->ownName, $this->ownUrl);
 
         foreach ($this->inventoryWidgetData() as [$partner, $entry]) {
             $widgets[] = new Dashboard\InventoryWidget($partner, $entry, $link);
@@ -164,7 +173,7 @@ class Main {
         $views[] = [
             'slug' => Config::VIEW_SLUG,
             'label' => __('Network', 'rrze-msm-network'),
-            'widgets' => array_merge([Config::WIDGET_STATUS, Config::WIDGET_REQUESTS], $this->inventoryWidgetIds()),
+            'widgets' => array_merge([Config::WIDGET_STATUS, Config::WIDGET_REQUESTS, Config::WIDGET_NETWORK_STATISTICS, Config::WIDGET_NETWORK_SITE_STATUS, Config::WIDGET_NETWORK_WEBSITES], $this->inventoryWidgetIds()),
         ];
 
         return $views;

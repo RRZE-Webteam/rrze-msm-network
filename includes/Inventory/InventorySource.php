@@ -13,7 +13,8 @@ defined('ABSPATH') || exit;
  * (Inventory::getNetworkSnapshot(), last dashboard run); nothing is measured
  * on request. Counts are null before the first dashboard run of the MSM.
  * With the installed software (SoftwareSource), read from WordPress on
- * every request.
+ * every request, and the key figures and website states of the MSM
+ * dashboard (Inventory::getDashboardFigures(), null before its first run).
  */
 final class InventorySource {
     private Inventory $inventory;
@@ -49,6 +50,8 @@ final class InventorySource {
                 'database_bytes' => self::count($snapshot, 'database_bytes'),
             ],
             'software' => $this->software->build(),
+            // Key figures and website states as the MSM widgets show them.
+            'figures' => FiguresAnswer::parse($this->inventory->getDashboardFigures()),
         ];
     }
 

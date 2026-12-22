@@ -16,10 +16,15 @@ A partner that this multisite allowed with the scope `inventory:read` can read a
 | `storage.uploads_bytes` | upload directories of all websites: storage analysis where available, otherwise the value counted by WordPress (as the widget *Network storage usage* of the MSM) |
 | `storage.database_bytes` | database |
 | `software` | installed software, see below (since 0.1.7-1) |
+| `figures` | key figures and website states, see below (since 0.1.8-2) |
 
 All values come from the network snapshot the MSM has already stored (`Inventory::getNetworkSnapshot()` of the extension interface); nothing is measured on request. Before the first dashboard run of the MSM the numbers are `null`. The data is as current as the last dashboard run there.
 
 The admin email is the only personal datum of the exchange, if the address belongs to a person and not to a team.
+
+### Key figures and website states
+
+`figures` (since 0.1.8-2): the values of `Inventory::getDashboardFigures()` of the MSM (extension interface 1.4.0), exactly as the MSM widgets *Key figures* and *Status der Websites* show them: `sites_total`, `sites_active`, `users_total`, `super_admins`, `plugins_total`, `plugins_network_active`, `themes_total`, `themes_network_enabled`, `storage_used_bytes`, `storage_volume_bytes`, `storage_capacity_bytes`, `site_status` (`active_public`, `active_private`, `archived`, `blocked`, `deleted`) and `operational_status` (`automatic`, `technically_reachable`, `provisioning`, `dns_missing`, `technically_unreachable`, `out_of_service`). `null` before the first dashboard run of the MSM. Checked by `Inventory\FiguresAnswer` (numbers integers of at least 0 or `null`, every state key present, unknown keys dropped); `null` from partners before 0.1.8-2.
 
 ### Installed software
 
@@ -48,7 +53,7 @@ Answers are limited to 256 KB (`Config::MAX_RESPONSE_BYTES`, before 64 KB), abou
 `Inventory\InventoryFetcher`, for partners with outbound state `accepted`, the scope `inventory:read` granted by them, and not blocked here:
 
 * **Background:** WP-Cron event `rrze_msm_network_inventory_refresh` on the main site only, with the interval of the setting *Inventory retrieval* (twice a day, once a day, once a week; default once a day), only schedules of WordPress itself. The event is scheduled while the network function is on and at least one range is allowed, scheduled again (first run in a minute) when the interval changes, and removed when connections are not possible, on deactivation and on deletion. A run holds the lock `msm_network_inventory`, so two runs never overlap.
-* **Button** "Retrieve inventory" in the partner row (section *Partners*), for one partner.
+* **Button** "Retrieve inventory" in the partner row (section *Partners*), for one partner. After a success the notice links to the dashboard view *Network* (`Admin\NetworkViewLink`: MSM dashboard page `Api::getMenuSlug()` with `view=msm-network`; the parameter `view` is not part of the documented extension interface of the MSM).
 * **Answer check** (`InventoryAnswer::parse()`): protocol version, the address must be the partner's, numbers must be integers of at least 0 (otherwise `null`), the name is cleaned like a partner name, an invalid email is dropped. Software (`SoftwareAnswer::parse()`): versions only of the characters of version numbers (otherwise `""`); plugin files only as `name.php` or `folder/name.php`, stylesheets with at most one folder, no `..` (otherwise the entry is dropped); names cleaned; `sites` an integer of at least 0 or `null`; duplicates dropped; at most `Config::MAX_SOFTWARE_ENTRIES` (1000) per list. Partners before 0.1.7-1 send no software: `null`.
 * **Failure** (unreachable, refused, invalid answer): the last inventory is kept with the error; the widget shows it with a warning. Other partners are not affected.
 * **Partner no longer allowed** (scope withdrawn, blocked here, removed): it is no longer asked, its stored inventory is deleted at the next run, and its widget disappears.
@@ -70,6 +75,17 @@ Network option `rrze_msm_network_inventory` (`Inventory\InventoryStore`, format 
 ## Dashboard
 
 One widget per partner with a stored inventory (`Dashboard\InventoryWidget`, ID `msm_network_inventory_<partner ID>`, default width half): name, address, admin email, websites (with active ones), versions of WordPress, PHP and database, themes, plugins and must-use plugins as number of entries whose list opens on request (`details`, `Dashboard\SoftwareDetails`: name, version, file; parent theme, network activation or enabling, websites using it), from partners before 0.1.7-1 only the numbers of themes and plugins; storage used (uploads and database), time of the retrieval and of the measurement there; with the scope `partners:read` also the row *Partner networks* (name with link, IP address; "none" for an empty list; a note if the list could not be retrieved again). The widgets are created on every request from the stored inventories (`rrze_msm_extension_widgets`) and added to the view *Network* (`rrze_msm_extension_views`); the MSM adds widgets that appear later in the definition once to a saved view. Content for super admins only.
+
+## Network sums
+
+Two widgets in the view *Network* add up the figures of this multisite and of all partners with a stored inventory (`Dashboard\NetworkTotals`; decision of the user, 22.12.2026: own plus partners):
+
+* **Network statistics** (`Dashboard\NetworkStatisticsWidget`, ID `msm_network_statistics`): the tiles of *Key figures*: websites (of which active), users (of which super admins), plugins (of which network-active), themes (of which network-enabled), storage usage (of the sum of the storage volumes; where a multisite knows no volume, its capacity; no detail line if one has neither). Plugins and themes are not added up but counted once in the network (wish of the user, 22.12.2026): distinct plugin files and stylesheets of the software lists of all multisites in the sum (own list from `SoftwareSource`, partners from their inventory); network-active or network-enabled if so on at least one multisite. If one multisite in the sum sent no software list (before 0.1.7-1), both numbers are "not measured" rather than a count of only part of the network. Multisites on one shared storage volume make the limit too large.
+* **Network website status** (`Dashboard\NetworkSiteStatusWidget`, ID `msm_network_site_status`): the tiles of *Status der Websites*, in the same order, states without websites left out, colour keys from `Api::getStatusKeyClasses()`.
+
+* **Network websites** (`Dashboard\NetworkWebsitesWidget`, ID `msm_network_websites`, wish of the user, 22.12.2026): one segmented bar (design system *SegmentedBar*, drawn by the MSM through `Api::renderSegmentedBars()`, interface 1.5.0) per multisite with figures, labelled with the network name, longest first. The name links to the MSM dashboard on the main site of that network (`Config::PARTNER_DASHBOARD_PATH` after its address; no link without an http(s) address). Segments: the WordPress states of `site_status` in the order of the MSM, colours from `Api::getSiteStatusColors()`; states without websites are left out, also in the legend. The operational states are not part of the bar: they are a second split of the same websites, so the segments would count websites twice. Each bar has a text alternative naming every segment. The footnote names multisites without figures.
+
+A value no multisite reported is "not measured". The footnote says how many multisites are in the sum and names those without figures (no dashboard run yet, partner with an older version); in *Network websites* only the latter, and no footnote if all have figures. The network widgets have no link "Manage partners" (wish of the user, 22.12.2026); *Network function* and *Partner: name* keep it. Partner values are those of the last retrieval, also after a failed one. Own values are read on display (`getDashboardFigures()`, once per request for both widgets). Tiles use the classes `rrze-msm-stat-*` that the MSM documents since interface 1.4.0 (`Dashboard\StatTiles`). Content for super admins only.
 
 ## Logging
 
