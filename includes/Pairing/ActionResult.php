@@ -61,6 +61,9 @@ final class ActionResult {
     private bool $ok;
     // Code of the transport or of the partner answer, for the message.
     private string $detail;
+    // URL of the partner the action concerned, "" if none or unknown: names
+    // both sides in the message (Admin\Parties).
+    private string $partnerUrl = '';
 
     public function __construct(string $code, bool $ok, string $detail = '') {
         $this->code = $code;
@@ -86,5 +89,16 @@ final class ActionResult {
 
     public function getDetail(): string {
         return $this->detail;
+    }
+
+    public function withPartnerUrl(string $url): self {
+        $copy = clone $this;
+        $copy->partnerUrl = $url;
+
+        return $copy;
+    }
+
+    public function getPartnerUrl(): string {
+        return $this->partnerUrl;
     }
 }

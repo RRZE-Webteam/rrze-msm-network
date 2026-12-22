@@ -26,7 +26,7 @@ final class BackCheck {
     /**
      * "" if confirmed, otherwise the reason: transport error
      * (HttpResult::getErrorDetail(), with refused addresses), error code of
-     * the answer, HTTP status, or INVALID_ANSWER.
+     * the answer (BackCheck::refusal()), HTTP status, or INVALID_ANSWER.
      */
     public function check(string $url, string $requestId, string $publicKey): string {
         $result = $this->messenger->fetch($url, Protocol::ROUTE_OUTGOING . $requestId);
@@ -37,7 +37,7 @@ final class BackCheck {
         }
 
         if ($result->getStatus() !== 200) {
-            return is_array($data) && isset($data['error']) ? Protocol::cleanCode($data['error']) : (string)$result->getStatus();
+            return is_array($data) && isset($data['error']) ? self::refusal($data) : (string)$result->getStatus();
         }
 
         $valid = is_array($data)
@@ -48,5 +48,16 @@ final class BackCheck {
             && hash_equals(base64_encode($publicKey), base64_encode(Protocol::decodePublicKey($data['public_key'] ?? null)));
 
         return $valid ? '' : self::INVALID_ANSWER;
+    }
+
+    /**
+     * Error code of the sender; for "forbidden" with the address of this
+     * multisite as seen by the sender after "@".
+     */
+    public static function refusal(array $data): string {
+        $code = Protocol::cleanCode($data['error'] ?? null);
+        $address = $code === 'forbidden' ? Protocol::cleanAddress($data['address'] ?? null) : '';
+
+        return $address !== '' ? $code . '@' . $address : $code;
     }
 }

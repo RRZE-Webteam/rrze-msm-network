@@ -80,6 +80,8 @@ namespace {
         public string $address;
         /** @var list<string> Addresses the host name resolves to; [] means [$address]. */
         public array $dns = [];
+        /** Address the requests of this network come from; "" means $address (e.g. NAT, other outgoing address). */
+        public string $source = '';
         public Logger $logger;
         public KeyStore $keys;
         public PartnerStore $store;
@@ -404,7 +406,7 @@ namespace {
             }
 
             parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
-            $result = $target->receive(new IncomingRequest($method, (string)($query['rest_route'] ?? ''), $headers, $body, $this->sender->address));
+            $result = $target->receive(new IncomingRequest($method, (string)($query['rest_route'] ?? ''), $headers, $body, $this->sender->source !== '' ? $this->sender->source : $this->sender->address));
 
             return HttpResult::response($result['status'], (string)json_encode($result['body']));
         }

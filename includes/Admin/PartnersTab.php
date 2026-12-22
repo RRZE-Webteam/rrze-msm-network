@@ -6,6 +6,7 @@ use RRZE\MsmNetwork\Config;
 use RRZE\MsmNetwork\Inventory\InventoryFetcher;
 use RRZE\MsmNetwork\Inventory\InventoryStore;
 use RRZE\MsmNetwork\Network\ConnectionPolicy;
+use RRZE\MsmNetwork\Network\Transport;
 use RRZE\MsmNetwork\Pairing\FailedKnockStore;
 use RRZE\MsmNetwork\Pairing\PartnerStore;
 use RRZE\MsmNetwork\Pairing\Protocol;
@@ -30,10 +31,16 @@ final class PartnersTab {
     private string $ownName;
     private ?Views $views;
     private ?FailedKnockStore $failedKnocks;
+    private Parties $parties;
 
-    /** $inventory, $views, $failedKnocks: null shows no inventory state, view restore or refused requests (tests). */
-    public function __construct(ConnectionPolicy $policy, KeyStore $keys, PartnerStore $store, string $ownUrl, string $ownName, ?InventoryStore $inventory = null, ?Views $views = null, ?FailedKnockStore $failedKnocks = null) {
+    /**
+     * $inventory, $views, $failedKnocks: null shows no inventory state, view
+     * restore or refused requests (tests). $transport: resolves the own host
+     * name for the messages; null names this multisite by its URL only.
+     */
+    public function __construct(ConnectionPolicy $policy, KeyStore $keys, PartnerStore $store, string $ownUrl, string $ownName, ?InventoryStore $inventory = null, ?Views $views = null, ?FailedKnockStore $failedKnocks = null, ?Transport $transport = null) {
         $this->failedKnocks = $failedKnocks;
+        $this->parties = new Parties($ownUrl, $transport);
         $this->inventory = $inventory;
         $this->views = $views;
         $this->policy = $policy;
@@ -48,7 +55,7 @@ final class PartnersTab {
         $html = '<div class="rrze-msm-network-settings rrze-msm-network-partners">';
 
         if ($result !== null) {
-            $html .= $this->notice($result->isOk() ? 'success' : 'error', PartnerMessages::result($result->getCode(), $result->getDetail()));
+            $html .= $this->notice($result->isOk() ? 'success' : 'error', PartnerMessages::result($result->getCode(), $result->getDetail(), $this->partiesForUrl($result->getPartnerUrl())));
         }
 
         if (!$this->policy->canConnect()) {
@@ -59,7 +66,7 @@ final class PartnersTab {
         $html .= $this->views !== null ? ViewsForms::restore($this->views) : '';
         $html .= $this->renderKnockForm();
         $html .= $this->renderPartners();
-        $html .= $this->failedKnocks !== null ? FailedKnocksSection::render($this->failedKnocks->all()) : '';
+        $html .= $this->failedKnocks !== null ? FailedKnocksSection::render($this->failedKnocks->all(), $this->parties) : '';
 
         return $html . '</div>';
     }
@@ -162,6 +169,18 @@ final class PartnersTab {
         return $html . '</tbody></table>';
     }
 
+    /** Both sides for the messages about $partner. */
+    private function partiesFor(array $partner): Parties {
+        return $this->parties->withPartner((string)$partner['url'], (string)$partner['address']);
+    }
+
+    /** Both sides for the result of an action; the partner by its URL. */
+    private function partiesForUrl(string $url): Parties {
+        $partner = $url !== '' ? $this->store->findByUrl($url) : null;
+
+        return $partner !== null ? $this->partiesFor($partner) : $this->parties->withPartner($url, '');
+    }
+
     private function renderPartnerRow(array $partner): string {
         $label = $partner['name'] !== '' ? $partner['name'] : $partner['url'];
         $publicKey = Protocol::decodePublicKey($partner['public_key']);
@@ -201,7 +220,7 @@ final class PartnersTab {
 
         if ($partner['outbound'] === PartnerStore::OUTBOUND_FAILED && $partner['outbound_error'] !== '') {
             $error = explode(':', (string)$partner['outbound_error'], 2);
-            $html .= '<br><span class="description">' . esc_html(PartnerMessages::result($error[0], $error[1] ?? '')) . '</span>';
+            $html .= '<br><span class="description">' . esc_html(PartnerMessages::result($error[0], $error[1] ?? '', $this->partiesFor($partner))) . '</span>';
         }
 
         $html .= $this->inventoryLine($partner);
@@ -253,7 +272,7 @@ final class PartnersTab {
             $text .= '. ' . sprintf(
                 /* translators: %s: reason. */
                 __('Last attempt failed: %s', 'rrze-msm-network'),
-                PartnerMessages::result($error[0], $error[1] ?? '')
+                PartnerMessages::result($error[0], $error[1] ?? '', $this->partiesFor($partner))
             );
         }
 

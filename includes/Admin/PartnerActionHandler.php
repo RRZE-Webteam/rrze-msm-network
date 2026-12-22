@@ -78,7 +78,7 @@ final class PartnerActionHandler {
 
         delete_site_transient($key);
 
-        return new ActionResult($stored['code'], !empty($stored['ok']), (string)($stored['detail'] ?? ''));
+        return (new ActionResult($stored['code'], !empty($stored['ok']), (string)($stored['detail'] ?? '')))->withPartnerUrl((string)($stored['partner_url'] ?? ''));
     }
 
     public function handle(): void {
@@ -151,6 +151,7 @@ final class PartnerActionHandler {
             'code' => $result->getCode(),
             'ok' => $result->isOk(),
             'detail' => $result->getDetail(),
+            'partner_url' => $result->getPartnerUrl(),
         ], Config::SETTINGS_ERROR_TTL);
 
         wp_safe_redirect($this->link->url());

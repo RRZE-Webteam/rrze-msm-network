@@ -77,6 +77,7 @@ namespace {
     use RRZE\MsmNetwork\Admin\FailedKnocksSection;
     use RRZE\MsmNetwork\Admin\PartnerActionHandler;
     use RRZE\MsmNetwork\Admin\PartnerMessages;
+    use RRZE\MsmNetwork\Admin\Parties;
     use RRZE\MsmNetwork\Config;
     use RRZE\MsmNetwork\Pairing\ActionResult;
     use RRZE\MsmNetwork\Pairing\FailedKnockStore;
@@ -166,6 +167,27 @@ namespace {
     check(str_contains(PartnerMessages::result(ActionResult::REFUSED, 'back_check_failed|connection_failed'), 'got no connection to this multisite') && str_contains(PartnerMessages::result(ActionResult::REFUSED, 'back_check_failed|404'), 'HTTP status 404'), 'message: other reasons of the partner from the view of the sender');
     check(str_contains(PartnerMessages::result(ActionResult::REFUSED, 'back_check_failed'), 'address ranges or firewall here?'), 'message: without reason of the partner as before');
     check(PartnerMessages::result(ActionResult::KNOCK_DISMISSED, '') === 'The entry was removed.', 'message: entry removed');
+
+    // T asks D; D reaches T at 192.0.2.60 (DNS), but its requests come from
+    // 198.51.100.60 (other outgoing address), outside the ranges of T: T
+    // refuses the back-check of D and names the address it saw.
+    $t = new TestNetwork('t.example.org', '192.0.2.40', $ranges);
+    $d = new TestNetwork('d.example.org', '192.0.2.60', $ranges);
+    $d->source = '198.51.100.60';
+    $result = $t->act('knock', $d->url);
+    check($result->getCode() === ActionResult::REFUSED && $result->getDetail() === 'back_check_failed|forbidden@198.51.100.60', 'T: refused by D, with the address T saw D coming from');
+    $entry = $d->failedKnocks()[PartnerStore::idForUrl($t->url)] ?? null;
+    check($entry !== null && $entry['detail'] === 'forbidden@198.51.100.60', 'D: refused request kept with the address T saw');
+    check(str_contains((string)json_encode($d->logger->entries), '"detail":"forbidden@198.51.100.60"'), 'D: address in the log');
+
+    $parties = (new Parties($t->url, new NetworkTransport($t)))->withPartner($d->url, (string)$t->partner($d)['address']);
+    $text = PartnerMessages::result($result->getCode(), $result->getDetail(), $parties);
+    check(str_contains($text, 'the partner (https://d.example.org, 192.0.2.60) could not check the request back at this multisite (https://t.example.org, 192.0.2.40):'), 'T: message names both sides with URL and IP address');
+    check(str_contains($text, 'it came from the address 198.51.100.60 of the partner') && !str_contains($text, 'network function'), 'T: message names the address to allow, not the network function');
+    $html = FailedKnocksSection::render($d->failedKnocks(), new Parties($d->url, new NetworkTransport($d)));
+    check(str_contains($html, 'This multisite (https://d.example.org, 192.0.2.60) could not check the request back at the sender (https://t.example.org, 192.0.2.40).') && str_contains($html, 'the partner (https://t.example.org, 192.0.2.40) saw the request of this multisite (https://d.example.org, 192.0.2.60) coming from the address 198.51.100.60'), 'D: entry names both sides and the address seen by T');
+    check(str_contains(PartnerMessages::result(ActionResult::REFUSED, 'forbidden'), 'does not allow the address the request of this multisite came from') && !str_contains(PartnerMessages::result(ActionResult::REFUSED, 'forbidden'), '()'), 'message without address and without parties: no empty parentheses');
+    check(Protocol::cleanAddress('198.51.100.60') === '198.51.100.60' && Protocol::cleanAddress('x') === '' && Protocol::cleanAddress(['1.2.3.4']) === '', 'address of a partner answer checked');
 
     finish('failed-knocks');
 

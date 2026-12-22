@@ -119,9 +119,10 @@ namespace {
 
     // Foreign address.
     $result = $c->act('knock', 'https://b.example.org');
-    check($result->getCode() === ActionResult::REFUSED && $result->getDetail() === 'forbidden', 'C outside the ranges of B: refused');
+    check($result->getCode() === ActionResult::REFUSED && $result->getDetail() === 'forbidden@203.0.113.30', 'C outside the ranges of B: refused, with the address B saw');
+    check($result->getPartnerUrl() === 'https://b.example.org', 'C: result names the partner');
     check($b->partner($c) === null, 'B: nothing stored for C');
-    check($c->partner($b)['outbound'] === PartnerStore::OUTBOUND_FAILED && $c->partner($b)['outbound_error'] === 'refused:forbidden', 'C: failed request stored as failed, with reason');
+    check($c->partner($b)['outbound'] === PartnerStore::OUTBOUND_FAILED && $c->partner($b)['outbound_error'] === 'refused:forbidden@203.0.113.30', 'C: failed request stored as failed, with reason');
     check($c->logger->count('RRZE-MSM-Network: Pairing request failed', 'warning') === 1 && $c->logger->count('RRZE-MSM-Network: Pairing request sent') === 0, 'C: failed request logged as warning, not as sent');
 
     // Impersonation: E claims to be A, signs with its own key.
@@ -259,7 +260,7 @@ namespace {
     $b2 = new TestNetwork('b.example.org', '192.0.2.20', $ranges);
     $b2->options = $b->options;
     $result = $g->act('knock', 'https://b.example.org');
-    check($result->getCode() === ActionResult::REFUSED && $result->getDetail() === 'forbidden', 'B switched off: knock refused');
+    check($result->getCode() === ActionResult::REFUSED && $result->getDetail() === 'forbidden@192.0.2.70', 'B switched off: knock refused');
     check($b2->act('knock', 'https://g.example.org')->getCode() === ActionResult::DISABLED, 'B switched off: B sends nothing');
 
     // Blocking: P and Q pair; Q blocks P.

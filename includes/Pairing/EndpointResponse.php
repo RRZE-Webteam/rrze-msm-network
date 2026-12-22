@@ -18,6 +18,19 @@ final class EndpointResponse {
     }
 
     /**
+     * Adds the address this multisite saw the request coming from to a
+     * refusal "forbidden": the sender learns which of its addresses to allow
+     * here (its own address only, nothing about the ranges of this side).
+     */
+    public static function withAddress(array $response, string $address): array {
+        if (filter_var($address, FILTER_VALIDATE_IP) !== false) {
+            $response['body']['address'] = $address;
+        }
+
+        return $response;
+    }
+
+    /**
      * Error answer with a warning in rrze.log (workbook 1.3: also refused
      * requests). Knocks (endpoint "pair") and requests of partners are
      * logged under different messages. $detail: more about the reason (e.g.

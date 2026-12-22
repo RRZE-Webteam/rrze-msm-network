@@ -13,7 +13,8 @@ defined('ABSPATH') || exit;
 
 /** Texts for the codes of the pairing (results, states, partner answers). */
 final class PartnerMessages {
-    public static function result(string $code, string $detail): string {
+    /** $parties: this multisite and the partner, named in the reason. */
+    public static function result(string $code, string $detail, ?Parties $parties = null): string {
         $text = self::resultText($code);
 
         if ($code === ActionResult::PARTIAL) {
@@ -23,7 +24,7 @@ final class PartnerMessages {
                 number_format_i18n((int)$detail)
             );
         }
-        $reason = $detail !== '' ? self::detail($detail) : '';
+        $reason = $detail !== '' ? self::detail($detail, $parties ?? new Parties('')) : '';
 
         return $reason === '' ? $text : sprintf(
             /* translators: 1: message, 2: reason. */
@@ -203,13 +204,17 @@ final class PartnerMessages {
      * Reason of a refused incoming request (Pairing\FailedKnockStore), from
      * the view of this multisite; $detail: why the back-check failed.
      */
-    public static function failedKnock(string $reason, string $detail): string {
+    public static function failedKnock(string $reason, string $detail, ?Parties $parties = null): string {
+        $parties = $parties ?? new Parties('');
+
         switch ($reason) {
             case 'back_check_failed':
                 return sprintf(
-                    /* translators: %s: reason. */
-                    __('This multisite could not check the request back at the address of the sender. Reason: %s', 'rrze-msm-network'),
-                    self::backCheckDetail($detail)
+                    /* translators: 1: URL and IP addresses of this multisite in parentheses, or empty, 2: the same of the sender, 3: reason. */
+                    __('This multisite%1$s could not check the request back at the sender%2$s. Reason: %3$s', 'rrze-msm-network'),
+                    $parties->own(),
+                    $parties->partner(),
+                    self::backCheckDetail($detail, $parties)
                 );
             case 'key_mismatch':
                 return __('The request came with a different key than the one known here for this address.', 'rrze-msm-network');
@@ -219,11 +224,11 @@ final class PartnerMessages {
             case 'not_ready':
                 return __('This multisite had no usable key.', 'rrze-msm-network');
             default:
-                return self::detail($reason);
+                return self::detail($reason, $parties);
         }
     }
 
-    private static function backCheckDetail(string $detail): string {
+    private static function backCheckDetail(string $detail, Parties $parties): string {
         switch ($detail) {
             case '':
                 return __('unknown.', 'rrze-msm-network');
@@ -232,7 +237,7 @@ final class PartnerMessages {
             case BackCheck::INVALID_ANSWER:
                 return __('the answer of the sender did not match the request (other address, key or target).', 'rrze-msm-network');
             default:
-                return self::detail($detail);
+                return self::detail($detail, $parties);
         }
     }
 
@@ -255,7 +260,7 @@ final class PartnerMessages {
     }
 
     /** Reason from a transport error or an error code of the partner. */
-    private static function detail(string $detail): string {
+    private static function detail(string $detail, Parties $parties): string {
         $code = (string)preg_replace('/^[a-z_]+:/', '', $detail);
         $addresses = [];
         $remote = '';
@@ -267,8 +272,10 @@ final class PartnerMessages {
 
         if ($code === 'back_check_failed' && $remote !== '') {
             return sprintf(
-                /* translators: %s: reason. */
-                __('the partner could not check the request back at this multisite: %s', 'rrze-msm-network'),
+                /* translators: 1: URL and IP address of the partner in parentheses, or empty, 2: the same of this multisite, 3: reason. */
+                __('the partner%1$s could not check the request back at this multisite%2$s: %3$s', 'rrze-msm-network'),
+                $parties->partner(),
+                $parties->own(),
                 BackCheckMessages::forRequester($remote)
             );
         }
@@ -293,9 +300,16 @@ final class PartnerMessages {
             case HttpResult::ERROR_DNS:
                 return __('the host name could not be resolved.', 'rrze-msm-network');
             case HttpResult::ERROR_ADDRESS_NOT_ALLOWED:
-                return $addresses === [] ? __('the partner is not in the allowed address ranges of this multisite.', 'rrze-msm-network') : sprintf(
-                    /* translators: %s: comma-separated IP addresses the host name of the partner resolved to. */
-                    _n('the partner is not in the allowed address ranges of this multisite (address outside: %s; every address of the partner must be allowed).', 'the partner is not in the allowed address ranges of this multisite (addresses outside: %s; every address of the partner must be allowed).', count($addresses), 'rrze-msm-network'),
+                return $addresses === [] ? sprintf(
+                    /* translators: 1: URL and IP address of the partner in parentheses, or empty, 2: the same of this multisite. */
+                    __('the partner%1$s is not in the allowed address ranges of this multisite%2$s.', 'rrze-msm-network'),
+                    $parties->partner(),
+                    $parties->own()
+                ) : sprintf(
+                    /* translators: 1: URL and IP address of the partner in parentheses, or empty, 2: the same of this multisite, 3: comma-separated IP addresses the host name of the partner resolved to. */
+                    _n('the partner%1$s is not in the allowed address ranges of this multisite%2$s (address outside: %3$s; every address of the partner must be allowed).', 'the partner%1$s is not in the allowed address ranges of this multisite%2$s (addresses outside: %3$s; every address of the partner must be allowed).', count($addresses), 'rrze-msm-network'),
+                    $parties->partner(),
+                    $parties->own(),
                     implode(', ', $addresses)
                 );
             case HttpResult::ERROR_NO_CURL:
@@ -304,9 +318,28 @@ final class PartnerMessages {
             case HttpResult::ERROR_CONNECTION:
                 return __('no connection (server down, firewall or certificate error).', 'rrze-msm-network');
             case 'forbidden':
-                return __('this multisite is not in the allowed address ranges of the partner, or the network function is off there.', 'rrze-msm-network');
+                // With the address the partner saw the request coming from
+                // (partners from 0.1.4-1). The network function is on there,
+                // otherwise the route would not exist (HTTP 404).
+                return $addresses === [] ? sprintf(
+                    /* translators: 1: URL and IP address of the partner in parentheses, or empty, 2: the same of this multisite. */
+                    __('the partner%1$s does not allow the address the request of this multisite%2$s came from (allowed address ranges or trusted proxies there).', 'rrze-msm-network'),
+                    $parties->partner(),
+                    $parties->own()
+                ) : sprintf(
+                    /* translators: 1: URL and IP address of the partner in parentheses, or empty, 2: the same of this multisite, 3: IP address. */
+                    __('the partner%1$s saw the request of this multisite%2$s coming from the address %3$s, which is not in its allowed address ranges. Add %3$s there (or check the trusted proxies there).', 'rrze-msm-network'),
+                    $parties->partner(),
+                    $parties->own(),
+                    $addresses[0]
+                );
             case 'back_check_failed':
-                return __('the partner could not check the request back at this multisite (address ranges or firewall here?).', 'rrze-msm-network');
+                return sprintf(
+                    /* translators: 1: URL and IP address of the partner in parentheses, or empty, 2: the same of this multisite. */
+                    __('the partner%1$s could not check the request back at this multisite%2$s (address ranges or firewall here?).', 'rrze-msm-network'),
+                    $parties->partner(),
+                    $parties->own()
+                );
             case 'expired':
                 return __('the clocks of the two servers differ by more than five minutes.', 'rrze-msm-network');
             case 'rate_limited':

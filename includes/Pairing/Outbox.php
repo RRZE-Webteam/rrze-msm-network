@@ -132,7 +132,7 @@ final class Outbox {
             $this->logger->warning('RRZE-MSM-Network: Pairing request failed', $context);
         }
 
-        return $outcome;
+        return $outcome->withPartnerUrl($record['url']);
     }
 
     /**
@@ -157,11 +157,16 @@ final class Outbox {
 
     /**
      * Error code of a refused knock; for a failed back-check with the
-     * reason of the partner after "|" (PartnerMessages).
+     * reason of the partner after "|", for "forbidden" with the address the
+     * partner saw after "@" (PartnerMessages).
      */
     private static function refusal(array $data): string {
         $code = Protocol::cleanCode($data['error'] ?? null);
         $detail = $code === 'back_check_failed' ? Protocol::cleanBackCheckDetail($data['detail'] ?? null) : '';
+
+        if ($code === 'forbidden') {
+            return BackCheck::refusal($data);
+        }
 
         return $detail !== '' ? $code . '|' . $detail : $code;
     }

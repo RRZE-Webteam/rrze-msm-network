@@ -62,6 +62,11 @@ final class Protocol {
         return is_string($value) && preg_match('/^[a-z_]{1,40}$/', $value) === 1 ? $value : 'unknown';
     }
 
+    /** A single IP address of a partner answer, "" if invalid. */
+    public static function cleanAddress(mixed $value): string {
+        return is_string($value) && strlen($value) <= 45 && filter_var($value, FILTER_VALIDATE_IP) !== false ? $value : '';
+    }
+
     /**
      * Reason of a failed back-check sent by the partner (BackCheck::check()),
      * reduced to a harmless token: an error code or HTTP status, optionally

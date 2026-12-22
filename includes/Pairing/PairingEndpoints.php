@@ -78,15 +78,20 @@ final class PairingEndpoints {
         }
 
         if (!$this->authenticator->isAddressAllowed($address)) {
-            return $this->refuse(403, 'forbidden', $address, '');
+            return EndpointResponse::withAddress($this->refuse(403, 'forbidden', $address, ''), $address);
         }
 
         return null;
     }
 
-    /** Access to GET pair/outgoing/<id>: sender address only (not logged). */
+    /**
+     * Access to GET pair/outgoing/<id>: sender address only (not logged).
+     * The refusal names the address seen here (back-check of a partner).
+     */
     public function checkAddress(IncomingRequest $request): ?array {
-        return $this->authenticator->isAddressAllowed($request->getClientAddress()) ? null : EndpointResponse::error(403, 'forbidden');
+        $address = $request->getClientAddress();
+
+        return $this->authenticator->isAddressAllowed($address) ? null : EndpointResponse::withAddress(EndpointResponse::error(403, 'forbidden'), $address);
     }
 
     /**

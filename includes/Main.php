@@ -22,6 +22,7 @@ class Main {
     protected Pairing\PartnerStore $partners;
     protected Inventory\InventoryStore $inventory;
     protected Pairing\FailedKnockStore $failedKnocks;
+    protected Network\Transport $transport;
     protected string $ownUrl = '';
     protected string $ownName = '';
 
@@ -45,9 +46,10 @@ class Main {
         $this->failedKnocks = new Pairing\FailedKnockStore();
         $this->ownUrl = Network\NetworkUrl::own();
         $this->ownName = $this->getOwnName();
+        $this->transport = new Network\WordPressTransport($this->plugin->getVersion());
         $messenger = new Pairing\Messenger(
             $this->keys,
-            new Network\HttpClient($this->policy, new Network\WordPressTransport($this->plugin->getVersion())),
+            new Network\HttpClient($this->policy, $this->transport),
             $this->ownUrl
         );
         $fetcher = new Inventory\InventoryFetcher($this->policy, $this->partners, $this->inventory, $messenger, $lock, $this->logger, $this->ownUrl);
@@ -107,7 +109,7 @@ class Main {
             $this->settings,
             $this->policy,
             $this->logger,
-            new Admin\PartnersTab($this->policy, $this->keys, $this->partners, $this->ownUrl, $this->ownName, $this->inventory, $this->api->getViews(), $this->failedKnocks)
+            new Admin\PartnersTab($this->policy, $this->keys, $this->partners, $this->ownUrl, $this->ownName, $this->inventory, $this->api->getViews(), $this->failedKnocks, $this->transport)
         );
 
         return $tabs;

@@ -10,7 +10,8 @@ defined('ABSPATH') || exit;
 /**
  * Reason of a failed back-check that the partner sent with its refusal
  * (Pairing\BackCheck::check()), from the view of this multisite: the
- * partner tried to reach this multisite.
+ * partner tried to reach this multisite. Both sides are named by the
+ * caller (PartnerMessages).
  */
 final class BackCheckMessages {
     public static function forRequester(string $detail): string {
@@ -36,6 +37,15 @@ final class BackCheckMessages {
                     /* translators: %s: comma-separated IP addresses of this multisite. */
                     _n('the partner does not allow this address of this multisite: %s. Every address of this multisite must be in the allowed ranges of the partner.', 'the partner does not allow these addresses of this multisite: %s. Every address of this multisite must be in the allowed ranges of the partner.', count($addresses), 'rrze-msm-network'),
                     implode(', ', $addresses)
+                );
+            case 'forbidden':
+                // This multisite refused the back-check of the partner
+                // (Pairing\PairingEndpoints::checkAddress()); the partner
+                // sends the address it was seen from (from 0.1.4-1).
+                return $addresses === [] ? __('this multisite refused the check, because the address the check of the partner came from is not in the allowed address ranges of this multisite (or the trusted proxies here are wrong).', 'rrze-msm-network') : sprintf(
+                    /* translators: %1$s: IP address. */
+                    __('this multisite refused the check: it came from the address %1$s of the partner, which is not in the allowed address ranges of this multisite. Add %1$s in the tab “Network” (or check the trusted proxies there).', 'rrze-msm-network'),
+                    $addresses[0]
                 );
             case HttpResult::ERROR_DNS:
                 return __('the partner could not resolve the host name of this multisite.', 'rrze-msm-network');

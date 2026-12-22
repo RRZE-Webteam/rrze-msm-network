@@ -13,8 +13,12 @@ defined('ABSPATH') || exit;
  * Nothing is shown without entries.
  */
 final class FailedKnocksSection {
-    /** @param array<string, array> $entries FailedKnockStore::all() */
-    public static function render(array $entries): string {
+    /**
+     * @param array<string, array> $entries FailedKnockStore::all()
+     * @param Parties|null $parties this multisite; the sender is added per entry
+     */
+    public static function render(array $entries, ?Parties $parties = null): string {
+        $parties = $parties ?? new Parties('');
         $id = '';
         $entry = [];
         $html = '';
@@ -43,7 +47,7 @@ final class FailedKnocksSection {
             $html .= '<tr><th scope="row">' . ($entry['name'] !== '' ? '<strong>' . esc_html($entry['name']) . '</strong><br>' : '') . '<code>' . esc_html($entry['url']) . '</code></th>';
             $html .= '<td><code>' . esc_html($entry['address']) . '</code></td>';
             $html .= '<td>' . esc_html((string)wp_date(get_option('date_format') . ' ' . get_option('time_format'), $entry['at'])) . '</td>';
-            $html .= '<td>' . esc_html(PartnerMessages::failedKnock($entry['reason'], $entry['detail'])) . '</td>';
+            $html .= '<td>' . esc_html(PartnerMessages::failedKnock($entry['reason'], $entry['detail'], $parties->withPartner($entry['url'], $entry['address']))) . '</td>';
             $html .= '<td><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
             $html .= PartnerActionHandler::formFields(PartnerActionHandler::OP_DISMISS_KNOCK, (string)$id);
             $html .= '<button type="submit" class="button">' . esc_html__('Remove entry', 'rrze-msm-network');
