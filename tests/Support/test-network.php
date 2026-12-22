@@ -119,6 +119,7 @@ namespace {
             $policy = new ConnectionPolicy($settings);
             $this->logger = new Logger();
             $this->keys = new KeyStore(hash('sha256', $host) . hash('sha256', 'auth'));
+            $this->keys->useLock($lock);
             $this->store = new PartnerStore($lock);
             $messenger = new Messenger($this->keys, new HttpClient($policy, new NetworkTransport($this)), $this->url);
             $this->actions = new PairingActions($policy, $this->keys, $this->store, $messenger, $this->logger, $this->url, 'Network ' . $host);

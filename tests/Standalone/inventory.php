@@ -146,7 +146,7 @@ namespace {
 
     // Scope withdrawn: B refuses, A no longer asks and deletes the inventory.
     check($a->authorizeFrom($c, Protocol::ROUTE_INVENTORY, Config::INVENTORY_SCOPE) === 'ok', 'C: allowed by A with inventory:read');
-    $b->actWith('changeScopes', [$b->partner($a)['id'], 1, ['site:export']]);
+    $b->actWith('changeScopes', [$b->partner($a)['id'], 1, ['views:read']]);
     check(!InventoryFetcher::isEligible($a->partner($b)), 'A: learnt that B withdrew inventory:read');
     check($b->authorizeFrom($a, Protocol::ROUTE_INVENTORY, Config::INVENTORY_SCOPE) === 'missing_scope', 'B: refuses a request of A without the scope');
     $answer = inventoryRequest($a, $b);

@@ -56,7 +56,7 @@ final class PartnersTab {
 
     public function renderAdditional(): string {
         $result = PartnerActionHandler::takeResult();
-        $html = '<div class="rrze-msm-network-settings rrze-msm-network-partners">';
+        $html = '<div class="' . esc_attr(Config::WRAPPER_CLASS) . ' rrze-msm-network-settings rrze-msm-network-partners">';
 
         if ($result !== null) {
             $partner = $result->getPartnerUrl() !== '' ? $this->store->findByUrl($result->getPartnerUrl()) : null;
@@ -118,7 +118,7 @@ final class PartnersTab {
                 '',
                 __('Change key', 'rrze-msm-network'),
                 '',
-                __('Create a new key and send it to all partners? Partners that cannot be reached keep working with the previous key for 30 days.', 'rrze-msm-network')
+                $this->rotationQuestion()
             ) . '<p class="description">' . esc_html__('A key change does not help if the key was stolen: whoever has the old key can change it as well. Then block or remove the partners and pair again.', 'rrze-msm-network') . '</p>';
         }
 
@@ -367,11 +367,21 @@ final class PartnersTab {
         return $html . '</button></form>';
     }
 
+    /** Confirmation of a key change, with the grace period of Config. */
+    private function rotationQuestion(): string {
+        $days = Config::KEY_ROTATION_GRACE_DAYS;
+
+        return sprintf(
+            /* translators: %d: number of days the previous key is kept. */
+            _n('Create a new key and send it to all partners? Partners that cannot be reached keep working with the previous key for %d day.', 'Create a new key and send it to all partners? Partners that cannot be reached keep working with the previous key for %d days.', $days, 'rrze-msm-network'),
+            $days
+        );
+    }
+
     private function formatTime(int $timestamp): string {
         return PartnerDates::time($timestamp);
     }
 
-    /** $form: escaped HTML after the message (AllowAddressAction::form()). */
     /** After an inventory retrieval: where the inventory is shown. */
     private function viewLinkFor(ActionResult $result): string {
         if ($this->viewLink === null || $result->getCode() !== ActionResult::INVENTORY_RECEIVED) {
@@ -381,6 +391,7 @@ final class PartnersTab {
         return '<p><a href="' . esc_url($this->viewLink->url()) . '">' . esc_html__('Show the inventory in the dashboard view “Network”', 'rrze-msm-network') . '</a></p>';
     }
 
+    /** $form: escaped HTML after the message (AllowAddressAction::form()). */
     private function notice(string $type, string $message, string $form = ''): string {
         return '<div class="notice notice-' . esc_attr($type) . ' inline"><p>' . esc_html($message) . '</p>' . $form . '</div>';
     }

@@ -16,9 +16,6 @@ defined('ABSPATH') || exit;
  * every client can set it.
  */
 final class ClientAddress {
-    // More hops than this are not plausible between two servers.
-    private const MAX_HOPS = 20;
-
     public static function fromServer(Settings $settings): string {
         // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated as IP addresses in determine().
         $remote = isset($_SERVER['REMOTE_ADDR']) ? (string)wp_unslash($_SERVER['REMOTE_ADDR']) : '';
@@ -50,7 +47,7 @@ final class ClientAddress {
 
         $hops = array_map('trim', explode(',', $forwardedFor));
 
-        if (count($hops) > self::MAX_HOPS) {
+        if (count($hops) > Config::MAX_FORWARDED_HOPS) {
             return '';
         }
 

@@ -4,7 +4,7 @@
 
 Network operations between multisite installations for the [RRZE Multisite Manager](https://github.com/RRZE-Webteam/rrze-multisite-manager) (MSM). Subplugin of the MSM: it extends the MSM only through its documented extension interface.
 
-Goal: link several WordPress multisite installations so that they can exchange their inventory and, later, clone or move websites between them. **Status: early development.** The current version provides the network settings only; there are no connections between multisites yet.
+Goal: link several WordPress multisite installations so that they can exchange their inventory and, later, clone websites between them. **Status: in development.** The current version pairs multisites (own key pair, signed requests, permissions per direction), exchanges inventory, partner lists and dashboard views, and shows the network in widgets of the MSM dashboard. Cloning websites is planned and not available yet.
 
 ## Contributors
 
@@ -71,7 +71,7 @@ Network activation only (`Network: true`). All settings are network-wide (networ
 
 ## External services
 
-The plugin connects only to other multisite installations that a super admin requested as partners, over HTTPS, and only to addresses in the allowed ranges. No third-party services.
+The plugin connects only to other multisite installations that a super admin requested as partners, over HTTPS, and only to addresses in the allowed ranges, with the User-Agent `FAU-RRZE-MSM-Network/<version>` of the RRZE crawler rules. No third-party services.
 
 Transmitted in this version: the address (network URL) and name of the own network, its public key, random request IDs, the permissions asked for and granted, the decision about a request, and signed test requests. Partners allowed to read the inventory also get its summary: name, address and **admin email** of the network, numbers of websites, plugins and themes, storage used and the time of the measurement, the key figures and website states of the MSM dashboard (numbers of websites per state, user accounts, super admins, plugins, themes, storage), and the installed software: versions of WordPress, PHP and the database server, plugins, themes and must-use plugins with version, network activation and number of websites using them ([doc/inventory.md](doc/inventory.md)). The admin email is personal data if it belongs to a person. Partners allowed to read the partner list get name, address and last known IP address of the other partner multisites; the listed multisites are not asked. Partners allowed to take over the dashboard views get the saved views of the MSM (names, widget lists, widths; no personal data). No content of websites. Partners store the address the request came from in their partner list.
 
@@ -86,7 +86,7 @@ Transmitted in this version: the address (network URL) and name of the own netwo
 * WP-Cron event `rrze_msm_network_inventory_refresh` on the main site (retrieval in the chosen interval), removed on deactivation.
 * Site transients `rrze_msm_network_rejected_settings_<user ID>` and `rrze_msm_network_partner_result_<user ID>`: rejected input and the result of the last action, for at most five minutes; `rrze_msm_network_knocks_<hash>`: number of requests per sender address, for one hour.
 
-On deletion of the plugin, `uninstall.php` removes the network options on every network. This deletes the own key and ends all pairings; partners are not informed. Deactivation keeps everything.
+On deletion of the plugin, `uninstall.php` removes the network options and the cron event of the inventory retrieval on every network. This deletes the own key and ends all pairings; partners are not informed. Deactivation keeps everything.
 
 ### Deviation from the RRZE standard: own key not in `rrze-settings`
 

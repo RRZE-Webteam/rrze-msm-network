@@ -8,8 +8,10 @@ defined('ABSPATH') || exit;
 
 /**
  * Transport over the WordPress HTTP API (cURL). The checked address is
- * pinned with CURLOPT_RESOLVE in http_api_curl; if that hook did not run
- * (other transport), the answer is discarded.
+ * pinned with CURLOPT_RESOLVE in http_api_curl, before cURL connects. A
+ * request is only made if WordPress will use cURL; if the pin cannot be set
+ * in the hook, the handle is made to fail before it sends anything; if the
+ * hook did not run at all, the answer is discarded.
  */
 final class WordPressTransport implements Transport {
     private string $userAgent;
@@ -17,8 +19,29 @@ final class WordPressTransport implements Transport {
     private string $pinEntry = '';
     private bool $pinApplied = false;
 
-    public function __construct(string $pluginVersion) {
-        $this->userAgent = 'RRZE-MSM-Network/' . $pluginVersion;
+    /**
+     * @param string $infoUrl Information page of the plugin (Plugin URI).
+     */
+    public function __construct(string $pluginVersion, string $infoUrl) {
+        $this->userAgent = self::userAgent($pluginVersion, $infoUrl);
+    }
+
+    /**
+     * User-Agent of the RRZE crawler rules:
+     * FAU-<ORG>-<BOT>/<VERSION> (+<INFO-URL>;mailto:<CONTACT>).
+     */
+    public static function userAgent(string $pluginVersion, string $infoUrl): string {
+        return Config::USER_AGENT_NAME . '/' . $pluginVersion . ' (+' . $infoUrl . ';mailto:' . Config::USER_AGENT_CONTACT . ')';
+    }
+
+    /** True if the WordPress HTTP API sends HTTPS requests with cURL. */
+    public static function usesCurl(): bool {
+        if (!function_exists('curl_init') || !function_exists('curl_exec')) {
+            return false;
+        }
+
+        // Same test as the Requests library when it picks its transport.
+        return !class_exists(\WpOrg\Requests\Transport\Curl::class) || \WpOrg\Requests\Transport\Curl::test(['ssl' => true]);
     }
 
     public function resolve(string $host): array {
@@ -44,7 +67,8 @@ final class WordPressTransport implements Transport {
         $response = null;
         $pinned = false;
 
-        if (!function_exists('curl_init')) {
+        // The pin needs cURL; without it the request is not made at all.
+        if (!self::usesCurl()) {
             return HttpResult::failed(HttpResult::ERROR_NO_CURL);
         }
 
@@ -86,11 +110,21 @@ final class WordPressTransport implements Transport {
      * @param \CurlHandle $handle
      */
     public function pinAddress($handle, $args, $url): void {
-        if ($this->pinEntry === '' || $url !== $this->pinUrl) {
+        unset($args);
+
+        if ($this->pinEntry === '') {
             return;
         }
 
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- No WordPress API for CURLOPT_RESOLVE; the handle comes from the WordPress HTTP API.
-        $this->pinApplied = curl_setopt($handle, CURLOPT_RESOLVE, [$this->pinEntry]);
+        // phpcs:disable WordPress.WP.AlternativeFunctions.curl_curl_setopt -- No WordPress API for CURLOPT_RESOLVE; the handle comes from the WordPress HTTP API.
+        $this->pinApplied = $url === $this->pinUrl && curl_setopt($handle, CURLOPT_RESOLVE, [$this->pinEntry]);
+
+        // Not pinned (other URL while our request is open, or the option was
+        // refused): an empty URL makes cURL fail before it connects, so the
+        // signed request never leaves unpinned.
+        if (!$this->pinApplied) {
+            curl_setopt($handle, CURLOPT_URL, '');
+        }
+        // phpcs:enable WordPress.WP.AlternativeFunctions.curl_curl_setopt
     }
 }

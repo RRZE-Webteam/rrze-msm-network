@@ -25,15 +25,29 @@ $rrze_msm_network_options = [
     'rrze_msm_network_failed_knocks',
 ];
 
-// Same name as Config::INVENTORY_CRON_HOOK (normally removed on deactivation).
-wp_clear_scheduled_hook('rrze_msm_network_inventory_refresh');
+// Same name as Config::INVENTORY_CRON_HOOK (normally removed on
+// deactivation). The event is scheduled on the main site of each network,
+// so it is removed there for every network (plugin review 22.12.2026).
+$rrze_msm_network_cron_hook = 'rrze_msm_network_inventory_refresh';
 
-foreach ($rrze_msm_network_options as $rrze_msm_network_option) {
-    if (is_multisite() && function_exists('get_networks')) {
-        foreach (get_networks(['fields' => 'ids', 'number' => 0]) as $rrze_msm_network_id) {
-            delete_network_option((int)$rrze_msm_network_id, $rrze_msm_network_option);
+if (is_multisite() && function_exists('get_networks')) {
+    foreach (get_networks(['number' => 0]) as $rrze_msm_network) {
+        switch_to_blog((int)$rrze_msm_network->site_id);
+
+        try {
+            wp_clear_scheduled_hook($rrze_msm_network_cron_hook);
+        } finally {
+            restore_current_blog();
         }
-    } else {
+
+        foreach ($rrze_msm_network_options as $rrze_msm_network_option) {
+            delete_network_option((int)$rrze_msm_network->id, $rrze_msm_network_option);
+        }
+    }
+} else {
+    wp_clear_scheduled_hook($rrze_msm_network_cron_hook);
+
+    foreach ($rrze_msm_network_options as $rrze_msm_network_option) {
         delete_site_option($rrze_msm_network_option);
     }
 }

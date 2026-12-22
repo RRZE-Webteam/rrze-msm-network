@@ -3,6 +3,7 @@
 namespace RRZE\MsmNetwork\Security;
 
 use RRZE\MsmNetwork\Config;
+use RRZE\MsmNetwork\Support\NetworkLock;
 
 defined('ABSPATH') || exit;
 
@@ -35,10 +36,13 @@ final class KeyStore {
 
     // 2: previous key pair after a key change (0.1.0-9).
     private const FORMAT_VERSION = 2;
+    // Name of the network-wide lock around generate().
+    private const LOCK_KEY = 'msm_network_keypair';
 
     private string $authKey;
     private ?string $status = null;
     private string $publicKey = '';
+    private ?NetworkLock $lock = null;
 
     public function __construct(string $authKey) {
         $this->authKey = $authKey;
@@ -46,6 +50,14 @@ final class KeyStore {
 
     public static function fromWordPress(): self {
         return new self(defined('AUTH_KEY') ? (string)AUTH_KEY : '');
+    }
+
+    /**
+     * Network-wide lock for generate(): two first knocks at the same time
+     * must not create two key pairs (plugin review 22.12.2026).
+     */
+    public function useLock(NetworkLock $lock): void {
+        $this->lock = $lock;
     }
 
     public function getStatus(): string {
@@ -74,19 +86,37 @@ final class KeyStore {
      * breaks every pairing) or AUTH_KEY/sodium are missing.
      */
     public function generate(): bool {
-        $keyPair = '';
-        $secretKey = '';
-        $nonce = '';
-        $status = $this->getStatus();
+        $token = '';
+        $status = '';
+        $created = false;
 
-        if ($status !== self::STATUS_MISSING && $status !== self::STATUS_UNREADABLE) {
-            return false;
+        if ($this->lock !== null) {
+            $token = $this->lock->acquire(self::LOCK_KEY);
+
+            if ($token === '') {
+                return false;
+            }
+
+            // Read again under the lock: another request may have created
+            // the key pair meanwhile.
+            $this->status = null;
         }
 
-        update_site_option(self::OPTION_NAME, array_merge(['version' => self::FORMAT_VERSION], $this->newKeyPair()));
-        $this->status = null;
+        try {
+            $status = $this->getStatus();
 
-        return $this->isReady();
+            if ($status === self::STATUS_MISSING || $status === self::STATUS_UNREADABLE) {
+                update_site_option(self::OPTION_NAME, array_merge(['version' => self::FORMAT_VERSION], $this->newKeyPair()));
+                $this->status = null;
+                $created = $this->isReady();
+            }
+        } finally {
+            if ($this->lock !== null) {
+                $this->lock->release(self::LOCK_KEY, $token);
+            }
+        }
+
+        return $created;
     }
 
     /**

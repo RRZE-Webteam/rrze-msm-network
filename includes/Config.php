@@ -24,6 +24,11 @@ class Config {
     // plugin prefix; it is also the name of the form field array.
     public const SETTINGS_TAB_SLUG = 'msm-network';
 
+    // Wrapper class (plugin slug) around every output of the plugin: the
+    // settings tabs and each dashboard widget (Dashboard\WidgetFrame). The
+    // admin CSS is scoped below it (SPEC, plugin review 22.12.2026).
+    public const WRAPPER_CLASS = 'rrze-msm-network';
+
     // Allowed address ranges for connections between multisites.
     // - MAX_ALLOWED_RANGES: entries in the list; more are rejected, so the
     //   check on every partner request stays cheap and the list readable.
@@ -169,7 +174,14 @@ class Config {
     // key is kept after a change, so partners that have not received the new
     // key yet are still served (signed with the previous key). After that,
     // such partners must pair again.
-    public const KEY_ROTATION_GRACE = 30 * 86400;
+    // KEY_ROTATION_GRACE_DAYS is also shown in the confirmation of a key
+    // change.
+    public const KEY_ROTATION_GRACE_DAYS = 30;
+    public const KEY_ROTATION_GRACE = self::KEY_ROTATION_GRACE_DAYS * 86400;
+
+    // Hops in X-Forwarded-For (Network\ClientAddress): more are not
+    // plausible between two servers; the header is then refused.
+    public const MAX_FORWARDED_HOPS = 20;
 
     // Pairing (knocking, workbook 1.3):
     // - PAIRING_REQUEST_TTL: seconds an unanswered incoming request is kept.
@@ -189,20 +201,21 @@ class Config {
     public const MAX_FAILED_KNOCKS = 20;
     public const FAILED_KNOCK_TTL = 604800;
 
-    // Permissions a partner can be granted, per direction (workbook 1.3).
+    // Permissions a partner can be granted, per direction (doc/pairing.md).
     // Only scopes known here are requested, granted or stored; unknown ones
-    // of a newer partner are dropped. site:import is left out until the
-    // direction (pull/push, workbook 1.1) is decided.
+    // of a newer partner are dropped, also from stored pairings. A scope is
+    // listed only once its endpoint exists (plugin review 22.12.2026):
+    // site:export comes with the export endpoints of the clone (workbook
+    // 1.1.4); site:import is not needed (pull, decision 22.12.2026).
     // - inventory:read: read the inventory (stage 2).
     // - partners:read: read the list of the other partner multisites (wish
     //   of the user, 21.12.2026).
     // - views:read: read the dashboard views of the Multisite Manager, so
     //   the partner can take them over (wish of the user, 21.12.2026).
-    // - site:export: export a website to the partner (clone, pull).
     // DEFAULT_REQUESTED_SCOPES: preselected when requesting a partner; all
     // scopes (wish of the user, 21.12.2026). The receiver still decides
     // what to grant.
-    public const SCOPES = ['inventory:read', 'partners:read', 'views:read', 'site:export'];
+    public const SCOPES = ['inventory:read', 'partners:read', 'views:read'];
     public const DEFAULT_REQUESTED_SCOPES = self::SCOPES;
 
     // Limits of the messages between multisites: bytes of a request body and
@@ -221,6 +234,15 @@ class Config {
     // A knock waits for the back-check of the partner, so it needs a second
     // PHP worker on the own server within this time.
     public const HTTP_TIMEOUT = 15;
+
+    // User-Agent of outgoing partner requests, by the RRZE crawler rules
+    // (SPEC RRZE-Crawler-Rules.md 1.0): FAU-<ORG>-<BOT>/<VERSION>
+    // (+<INFO-URL>;mailto:<CONTACT>). Version and information page (Plugin
+    // URI) come from the plugin header; the contact is the author address of
+    // package.json (plugin review 22.12.2026). Only self-disclosure, never
+    // used for authorization.
+    public const USER_AGENT_NAME = 'FAU-RRZE-MSM-Network';
+    public const USER_AGENT_CONTACT = 'webmaster@fau.de';
 
     // Network-wide lock (MSM Api::acquireLock(), not waiting): attempts and
     // pause in milliseconds before a change of the partners or nonces is

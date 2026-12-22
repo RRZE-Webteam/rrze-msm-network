@@ -58,8 +58,6 @@ final class PartnerMessages {
                 return __('Read the list of partner multisites', 'rrze-msm-network');
             case 'views:read':
                 return __('Take over the dashboard views of the Multisite Manager', 'rrze-msm-network');
-            case 'site:export':
-                return __('Export websites to the partner (clone)', 'rrze-msm-network');
             default:
                 return $scope;
         }

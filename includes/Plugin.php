@@ -45,4 +45,9 @@ class Plugin {
     public function getVersion(): string {
         return (string)($this->data['Version'] ?? '');
     }
+
+    /** Information page of the plugin (header "Plugin URI"). */
+    public function getPluginUri(): string {
+        return (string)($this->data['PluginURI'] ?? '');
+    }
 }

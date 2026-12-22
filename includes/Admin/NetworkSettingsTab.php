@@ -77,8 +77,8 @@ final class NetworkSettingsTab implements SettingsTabInterface, SettingsTabSecti
         $interval = $rejected !== null ? Settings::normalizeInterval($rejected['inventory_interval'] ?? null) : $this->settings->getInventoryInterval();
         $html = '';
 
-        $html .= '<div class="rrze-msm-network-settings">';
-        $html .= '<p>' . esc_html__('Connections to other multisites are still under development. These settings apply to all future connections in both directions.', 'rrze-msm-network') . '</p>';
+        $html .= '<div class="' . esc_attr(Config::WRAPPER_CLASS) . ' rrze-msm-network-settings">';
+        $html .= '<p>' . esc_html__('These settings apply to all connections to other multisites, in both directions.', 'rrze-msm-network') . '</p>';
         $html .= $rejected !== null ? $this->renderRejected($rejected) : $this->renderStatus();
         // Only while the endpoints are registered (switched on, with ranges).
         $html .= $this->policy->canConnect() ? RestRestrictionNotice::render() : '';

@@ -1,4 +1,7 @@
-/* Dashboard widgets: wide tables scroll inside the widget. */
-.rrze-msm-network-scroll {
-    overflow-x: auto;
+/* Dashboard widgets (inside Dashboard\WidgetFrame): wide tables scroll
+ * inside the widget. */
+.rrze-msm-network {
+    .rrze-msm-network-scroll {
+        overflow-x: auto;
+    }
 }

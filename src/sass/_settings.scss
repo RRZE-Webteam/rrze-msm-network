@@ -1,9 +1,11 @@
 /*
  * Custom properties of the plugin only (workbook rule 5): spacing in rem,
  * named after the size in px at the default root font size (16px), and the
- * colours of the switch. Classes belong in the partials, not here.
+ * colours of the switch. Classes belong in the partials, not here. Defined on
+ * the wrapper of the plugin (Config::WRAPPER_CLASS), so settings tabs and
+ * dashboard widgets share them.
  */
-.rrze-msm-network-settings {
+.rrze-msm-network {
     --rrze-msm-network-space-4: 0.25rem; /* 4px */
     --rrze-msm-network-space-8: 0.5rem; /* 8px */
     --rrze-msm-network-space-12: 0.75rem; /* 12px */

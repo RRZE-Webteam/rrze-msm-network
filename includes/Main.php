@@ -41,12 +41,13 @@ class Main {
         $this->settings = new Settings();
         $this->policy = new Network\ConnectionPolicy($this->settings);
         $this->keys = Security\KeyStore::fromWordPress();
+        $this->keys->useLock($lock);
         $this->partners = new Pairing\PartnerStore($lock);
         $this->inventory = new Inventory\InventoryStore();
         $this->failedKnocks = new Pairing\FailedKnockStore();
         $this->ownUrl = Network\NetworkUrl::own();
         $this->ownName = $this->getOwnName();
-        $this->transport = new Network\WordPressTransport($this->plugin->getVersion());
+        $this->transport = new Network\WordPressTransport($this->plugin->getVersion(), $this->plugin->getPluginUri());
         $messenger = new Pairing\Messenger(
             $this->keys,
             new Network\HttpClient($this->policy, $this->transport),
@@ -125,9 +126,10 @@ class Main {
         $link = new Admin\PartnersLink($this->api);
         $partner = [];
         $entry = [];
+        $own = [];
 
-        $widgets[] = new Dashboard\StatusWidget($this->policy, $this->partners, $link);
-        $widgets[] = new Dashboard\RequestsWidget($this->partners, $this->keys, $link);
+        $own[] = new Dashboard\StatusWidget($this->policy, $this->partners, $link);
+        $own[] = new Dashboard\RequestsWidget($this->partners, $this->keys, $link);
         // One instance each for all widgets: the own figures and inventory
         // are read once per instance.
         $partners = $this->inventoryWidgetData();
@@ -138,21 +140,22 @@ class Main {
             $partners,
             $this->ownUrl
         );
-        $widgets[] = new Dashboard\NetworkStatisticsWidget($totals);
-        $widgets[] = new Dashboard\NetworkSiteStatusWidget($totals, $this->api->getStatusKeyClasses());
-        $widgets[] = new Dashboard\NetworkWebsitesWidget($totals, $this->api, $this->ownName, $this->ownUrl);
-        $widgets[] = new Dashboard\NetworkStorageWidget($this->api->getInventory(), $partners, $this->api, $this->ownName, $this->ownUrl);
-        $widgets[] = new Dashboard\NetworkOverviewWidget($network);
-        $widgets[] = new Dashboard\SoftwareOverviewWidget($network, $this->api, Dashboard\SoftwareOverviewWidget::PLUGINS);
-        $widgets[] = new Dashboard\SoftwareOverviewWidget($network, $this->api, Dashboard\SoftwareOverviewWidget::THEMES);
-        $widgets[] = new Dashboard\NetworkThemeUsageWidget($network, $this->api);
-        $widgets[] = new Dashboard\NetworkStatusDistributionWidget($totals, $this->api);
+        $own[] = new Dashboard\NetworkStatisticsWidget($totals);
+        $own[] = new Dashboard\NetworkSiteStatusWidget($totals, $this->api->getStatusKeyClasses());
+        $own[] = new Dashboard\NetworkWebsitesWidget($totals, $this->api, $this->ownName, $this->ownUrl);
+        $own[] = new Dashboard\NetworkStorageWidget($this->api->getInventory(), $partners, $this->api, $this->ownName, $this->ownUrl);
+        $own[] = new Dashboard\NetworkOverviewWidget($network);
+        $own[] = new Dashboard\SoftwareOverviewWidget($network, $this->api, Dashboard\SoftwareOverviewWidget::PLUGINS);
+        $own[] = new Dashboard\SoftwareOverviewWidget($network, $this->api, Dashboard\SoftwareOverviewWidget::THEMES);
+        $own[] = new Dashboard\NetworkThemeUsageWidget($network, $this->api);
+        $own[] = new Dashboard\NetworkStatusDistributionWidget($totals, $this->api);
 
         foreach ($partners as [$partner, $entry]) {
-            $widgets[] = new Dashboard\InventoryWidget($partner, $entry, $link);
+            $own[] = new Dashboard\InventoryWidget($partner, $entry, $link);
         }
 
-        return $widgets;
+        // Only the own widgets get the wrapper of the plugin.
+        return array_merge($widgets, Dashboard\WidgetFrame::wrapAll($own));
     }
 
     /**

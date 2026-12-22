@@ -1,5 +1,5 @@
 /* Tab "Partners": key, request form and partner table. */
-.rrze-msm-network-partners {
+.rrze-msm-network.rrze-msm-network-partners {
     .rrze-msm-network-fingerprint {
         word-break: break-all;
     }
@@ -23,7 +23,7 @@
 }
 
 /* Permissions (scopes) in the request, confirm and change forms. */
-.rrze-msm-network-partners {
+.rrze-msm-network.rrze-msm-network-partners {
     .rrze-msm-network-scopes {
         margin: var(--rrze-msm-network-space-8) 0;
 
@@ -44,11 +44,11 @@
 }
 
 /* Blocked partner: text in addition to the colour (not colour alone). */
-.rrze-msm-network-partners .rrze-msm-network-blocked {
+.rrze-msm-network.rrze-msm-network-partners .rrze-msm-network-blocked {
     color: var(--rrze-msm-network-alert);
 }
 
 /* Button "Add … to the allowed address ranges" below a reason. */
-.rrze-msm-network-partners .rrze-msm-network-allow-address {
+.rrze-msm-network.rrze-msm-network-partners .rrze-msm-network-allow-address {
     margin: var(--rrze-msm-network-space-8) 0;
 }

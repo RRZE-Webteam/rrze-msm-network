@@ -84,7 +84,7 @@ Permissions of a partner, per direction (`Config::SCOPES`, `Pairing\Scopes`):
 | `inventory:read` | read the inventory of this multisite | `GET /inventory` ([inventory.md](inventory.md)) |
 | `partners:read` | read the list of the other partner multisites of this multisite, with their IP addresses | `GET /partners` ([inventory.md](inventory.md#partner-list)). Tells the partner about third networks |
 | `views:read` | read the dashboard views of the Multisite Manager here, to take them over | `GET /views` ([views.md](views.md)) |
-| `site:export` | have websites of this multisite exported to it (clone, pull) | stage 4 (not yet) |
+| `site:export` | have websites of this multisite exported to it (clone, pull) | not offered yet: comes with the export endpoints of the clone; granted by an older version, it is dropped |
 
 `site:import` follows once the direction of a clone (pull or push) is decided.
 
@@ -189,8 +189,12 @@ Every outgoing request goes through `Network\HttpClient`:
 
 1. The network function must be on.
 2. The host is resolved (A and AAAA). Every resolved address must be in the allowed ranges.
-3. The connection is pinned to the checked address with `CURLOPT_RESOLVE` (`Network\WordPressTransport`, action `http_api_curl`). If the pin was not applied (no cURL transport), the answer is discarded.
+3. The connection is pinned to the checked address with `CURLOPT_RESOLVE` (`Network\WordPressTransport`, action `http_api_curl`, before cURL connects):
+   - If WordPress would not use cURL (no cURL, or cURL without SSL, same test as the Requests library), the request is not made (`no_curl`).
+   - If the pin cannot be set in the hook (other URL, option refused), the URL of the handle is emptied, so cURL fails before connecting.
+   - If the hook did not run at all, the answer is discarded (`pin_failed`).
 4. Redirects are not followed. TLS is verified. Timeout is `Config::HTTP_TIMEOUT`. Answers are limited to `Config::MAX_RESPONSE_BYTES`.
+5. User-Agent by the RRZE crawler rules: `FAU-RRZE-MSM-Network/<version> (+<Plugin URI>;mailto:webmaster@fau.de)` (`Config::USER_AGENT_NAME`, `Config::USER_AGENT_CONTACT`). It is a self-disclosure only; incoming requests are never authorized by it.
 
 `wp_safe_remote_request()` is not used, because it refuses private addresses, which multisites inside an institution usually have. The allowed ranges take its place.
 

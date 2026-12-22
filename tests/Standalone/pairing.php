@@ -99,7 +99,7 @@ namespace {
     check($aB['outbound_scopes'] === Config::DEFAULT_REQUESTED_SCOPES, 'A: scopes granted by B learnt from the counter request');
     check($bA['outbound_scopes'] === Config::DEFAULT_REQUESTED_SCOPES && $aB['inbound_scopes'] === Config::DEFAULT_REQUESTED_SCOPES, 'B: scopes granted by A learnt from the status');
     check($b->authorizeFrom($a, '/test', '') === 'ok' && $b->authorizeFrom($a, '/test', 'inventory:read') === 'ok', 'B: A allowed with granted scope');
-    check($b->actWith('changeScopes', [$bA['id'], 1, ['inventory:read']])->isOk() && $b->authorizeFrom($a, '/test', 'site:export') === 'missing_scope', 'B: A refused without the scope');
+    check($b->actWith('changeScopes', [$bA['id'], 1, ['inventory:read']])->isOk() && $b->authorizeFrom($a, '/test', 'views:read') === 'missing_scope', 'B: A refused without the scope');
     check($b->authorizeFrom($d, '/test', '') === 'unknown_sender', 'B: unknown multisite refused');
     check($b->logger->count('RRZE-MSM-Network: Partner request refused', 'warning') >= 2 && $b->logger->count('RRZE-MSM-Network: Partner request refused') === 0, 'B: refused partner requests logged as warning');
 
@@ -168,10 +168,12 @@ namespace {
 
     // Changing the scopes: effective at once, the partner learns it.
     $bA = $b->partner($a);
-    $result = $b->actWith('changeScopes', [$bA['id'], 1, ['site:export', 'inventory:read', 'admin:everything']]);
+    $result = $b->actWith('changeScopes', [$bA['id'], 1, ['views:read', 'inventory:read', 'admin:everything', 'site:export']]);
     check($result->getCode() === ActionResult::SCOPES_CHANGED, 'B: scopes of A changed (' . $result->getCode() . ':' . $result->getDetail() . ')');
-    check($b->partner($a)['inbound_scopes'] === ['inventory:read', 'site:export'] && $a->partner($b)['outbound_scopes'] === ['inventory:read', 'site:export'], 'more scopes than asked for may be granted; unknown ones dropped; A informed');
-    check($b->authorizeFrom($a, '/test', 'site:export') === 'ok', 'B: A allowed with the new scope');
+    check($b->partner($a)['inbound_scopes'] === ['inventory:read', 'views:read'] && $a->partner($b)['outbound_scopes'] === ['inventory:read', 'views:read'], 'more scopes than asked for may be granted; unknown ones (also site:export, no endpoint yet) dropped; A informed');
+    check($b->authorizeFrom($a, '/test', 'views:read') === 'ok' && $b->authorizeFrom($a, '/test', 'site:export') === 'missing_scope', 'B: A allowed with the new scope, never with site:export');
+    $b->options[PartnerStore::OPTION_NAME]['partners'][$bA['id']]['inbound_scopes'][] = 'site:export';
+    check(!in_array('site:export', $b->partner($a)['inbound_scopes'], true), 'B: site:export stored by an older version is dropped on reading');
     $a->options[PartnerStore::OPTION_NAME]['partners'][$aB['id']]['outbound_decided_at'] = 12345;
     check($b->actWith('changeScopes', [$bA['id'], 1, []])->getCode() === ActionResult::SCOPES_CHANGED && $a->partner($b)['outbound_scopes'] === [], 'B: all scopes of A withdrawn, A informed');
     check($a->partner($b)['outbound_decided_at'] === 12345, 'A: time of the decision of B kept on a change of scopes');
@@ -192,11 +194,11 @@ namespace {
     // without scopes.
     $h = new TestNetwork('h.example.org', '192.0.2.80', $ranges);
     $k = new TestNetwork('k.example.org', '192.0.2.90', $ranges);
-    check($h->actWith('knock', ['https://k.example.org', 1, ['site:export', 'inventory:read']])->getCode() === ActionResult::REQUEST_SENT, 'H: asked K for two scopes');
+    check($h->actWith('knock', ['https://k.example.org', 1, ['views:read', 'inventory:read']])->getCode() === ActionResult::REQUEST_SENT, 'H: asked K for two scopes');
     $kH = $k->partner($h);
-    check($kH['inbound_scopes_requested'] === ['inventory:read', 'site:export'], 'K: scopes asked for by H stored');
-    check($k->actWith('confirm', [$kH['id'], 1, ['site:export'], []])->getCode() === ActionResult::CONFIRMED, 'K: confirmed with one scope, counter request without scopes');
-    check($k->partner($h)['inbound_scopes'] === ['site:export'] && $h->partner($k)['outbound_scopes'] === ['site:export'], 'H: only the granted scope');
+    check($kH['inbound_scopes_requested'] === ['inventory:read', 'views:read'], 'K: scopes asked for by H stored');
+    check($k->actWith('confirm', [$kH['id'], 1, ['views:read'], []])->getCode() === ActionResult::CONFIRMED, 'K: confirmed with one scope, counter request without scopes');
+    check($k->partner($h)['inbound_scopes'] === ['views:read'] && $h->partner($k)['outbound_scopes'] === ['views:read'], 'H: only the granted scope');
     check($h->partner($k)['inbound_scopes_requested'] === [], 'H: counter request of K asks for nothing');
     $hK = $h->partner($k);
     check($h->actWith('confirm', [$hK['id'], 1, ['inventory:read'], null])->getCode() === ActionResult::CONFIRMED, 'H: confirmed the counter request');
@@ -214,20 +216,20 @@ namespace {
     $stored = $k->getOption(PartnerStore::OPTION_NAME);
     $hId = PartnerStore::idForUrl($h->url);
     unset($stored['partners'][$hId]['inbound_scopes_requested']);
-    $stored['partners'][$hId]['outbound_scopes'] = ['site:export', 'root'];
+    $stored['partners'][$hId]['outbound_scopes'] = ['views:read', 'root'];
     $k->setOption(PartnerStore::OPTION_NAME, $stored);
-    check($k->partner($h)['inbound_scopes_requested'] === [] && $k->partner($h)['outbound_scopes'] === ['site:export'], 'K: record without scope fields (format 1) read with empty lists, unknown scope dropped');
+    check($k->partner($h)['inbound_scopes_requested'] === [] && $k->partner($h)['outbound_scopes'] === ['views:read'], 'K: record without scope fields (format 1) read with empty lists, unknown scope dropped');
     $stored['partners'][$hId]['inbound'] = PartnerStore::INBOUND_PENDING;
-    $stored['partners'][$hId]['inbound_scopes'] = ['site:export'];
+    $stored['partners'][$hId]['inbound_scopes'] = ['views:read'];
     $k->setOption(PartnerStore::OPTION_NAME, $stored);
     check($k->partner($h)['inbound_scopes'] === [], 'K: no granted scopes while the request waits');
 
-    check(Scopes::filter(['x', 'site:export', 'inventory:read', 'site:export']) === ['inventory:read', 'site:export'] && Scopes::filter('site:export') === [], 'Scopes::filter keeps known scopes only, in fixed order');
-    check(Scopes::filter(['site:export', 'views:read', 'partners:read', 'inventory:read']) === ['inventory:read', 'partners:read', 'views:read', 'site:export'], 'Scopes::filter knows partners:read and views:read, in fixed order');
+    check(Scopes::filter(['x', 'views:read', 'inventory:read', 'views:read', 'site:export']) === ['inventory:read', 'views:read'] && Scopes::filter('views:read') === [], 'Scopes::filter keeps known scopes only, in fixed order');
+    check(Scopes::filter(['site:export', 'views:read', 'partners:read', 'inventory:read']) === ['inventory:read', 'partners:read', 'views:read'], 'Scopes::filter knows partners:read and views:read, in fixed order');
     check(Config::DEFAULT_REQUESTED_SCOPES === Config::SCOPES, 'all scopes preselected when asking a partner');
-    check(ScopeFields::read(['scopes' => ['site:export', ['x']]], 'scopes') === null, 'form: group without marker is "not sent"');
-    check(ScopeFields::read(['scopes_sent' => '1'], 'scopes') === [] && ScopeFields::read(['scopes_sent' => '1', 'scopes' => 'site:export'], 'scopes') === [], 'form: nothing ticked is an empty list');
-    check(ScopeFields::read(['grant_sent' => '1', 'grant' => ['site:export', ['x'], 'admin']], 'grant') === ['site:export'], 'form: only known scopes taken');
+    check(ScopeFields::read(['scopes' => ['views:read', ['x']]], 'scopes') === null, 'form: group without marker is "not sent"');
+    check(ScopeFields::read(['scopes_sent' => '1'], 'scopes') === [] && ScopeFields::read(['scopes_sent' => '1', 'scopes' => 'views:read'], 'scopes') === [], 'form: nothing ticked is an empty list');
+    check(ScopeFields::read(['grant_sent' => '1', 'grant' => ['views:read', ['x'], 'admin']], 'grant') === ['views:read'], 'form: only known scopes taken');
 
     // Changed key: A loses its key, makes a new one and asks B again. The
     // services of $a cache the old key, so a fresh A (as in the next
@@ -286,7 +288,7 @@ namespace {
     check($result->getCode() === ActionResult::REFUSED && $result->getDetail() === 'blocked' && count($p->received) === $received, 'P: knocking again refused, without back-check');
     check($p->partner($q)['outbound'] === PartnerStore::OUTBOUND_BLOCKED, 'P: still shown as blocked by Q after the refused knock');
     check($q->act('ping', $qP['id'])->getCode() === ActionResult::BLOCKED && $q->act('knock', 'https://p.example.org')->getCode() === ActionResult::BLOCKED, 'Q: sends nothing to a blocked partner');
-    check($q->actWith('changeScopes', [$qP['id'], 1, ['site:export']])->getCode() === ActionResult::BLOCKED && $q->act('remove', $qP['id'])->getCode() === ActionResult::BLOCKED, 'Q: scopes and removal refused while blocked');
+    check($q->actWith('changeScopes', [$qP['id'], 1, ['views:read']])->getCode() === ActionResult::BLOCKED && $q->act('remove', $qP['id'])->getCode() === ActionResult::BLOCKED, 'Q: scopes and removal refused while blocked');
     check($q->control('block', [$qP['id'], 1])->getCode() === ActionResult::BLOCKED, 'Q: blocking twice refused');
     check($q->logger->count('RRZE-MSM-Network: Partner blocked') === 1 && $q->logger->count('RRZE-MSM-Network: Partner request refused', 'warning') >= 2, 'Q: block on the info channel, refusals as warning');
 
@@ -326,7 +328,7 @@ namespace {
     $r->control('unblock', [$rP['id'], 1]);
     check($p->partner($r)['outbound'] === PartnerStore::OUTBOUND_ACCEPTED, 'R: unblocked P, P informed');
     check($p->act('ping', $p->partner($r)['id'])->getCode() === ActionResult::PING_OK, 'P: ping to R signed with the previous key');
-    check($p->actWith('changeScopes', [$p->partner($r)['id'], 1, ['inventory:read', 'site:export']])->getCode() === ActionResult::SCOPES_CHANGED && $r->partner($p)['outbound_scopes'] === ['inventory:read', 'site:export'], 'P: status message to R signed with the previous key');
+    check($p->actWith('changeScopes', [$p->partner($r)['id'], 1, ['inventory:read', 'views:read']])->getCode() === ActionResult::SCOPES_CHANGED && $r->partner($p)['outbound_scopes'] === ['inventory:read', 'views:read'], 'P: status message to R signed with the previous key');
     $snapshot = $p->options;
     check($p->control('sendKey', ['', 1])->getCode() === ActionResult::KEY_SENT, 'P: new key sent to R');
     check($r->partner($p)['public_key'] === base64_encode($p->keys->getPublicKey()) && !$p->keys->hasPrevious() && $p->logger->count('RRZE-MSM-Network: Previous signing key deleted') === 1, 'R: new key stored; P: previous key deleted');

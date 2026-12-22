@@ -32,6 +32,7 @@ namespace {
     use RRZE\MsmNetwork\Dashboard\InventoryWidget;
     use RRZE\MsmNetwork\Dashboard\RequestsWidget;
     use RRZE\MsmNetwork\Dashboard\StatusWidget;
+    use RRZE\MsmNetwork\Dashboard\WidgetFrame;
     use RRZE\MsmNetwork\Admin\PartnerDates;
     use RRZE\MsmNetwork\Admin\NetworkViewLink;
     use RRZE\MsmNetwork\Dashboard\NetworkTotals;
@@ -529,6 +530,50 @@ namespace {
     $tab = new NetworkSettingsTab($settings, new ConnectionPolicy($settings), new Logger());
     $tab->setSection(Config::SECTION_PARTNERS);
     check($tab->getSections() === [] && str_contains($tab->renderFields(), 'name="msm-network[enabled]"'), 'without partners: no sections, settings only');
+    check(str_contains($tab->renderFields(), '<div class="rrze-msm-network rrze-msm-network-settings">'), 'settings: inside the wrapper of the plugin');
+    check(str_contains((new PartnersTab(new ConnectionPolicy($settings), $keys, $store, 'https://a.example', 'A'))->renderAdditional(), '<div class="rrze-msm-network rrze-msm-network-settings rrze-msm-network-partners">'), 'partners: inside the wrapper of the plugin');
+
+    // Wrapper around the own widgets (plugin review 22.12.2026).
+    // A widget of another plugin, for wrapAll().
+    final class FixedTestWidget implements \RRZE\MultisiteManager\Extension\WidgetInterface {
+        private string $id;
+
+        public function __construct(string $id) {
+            $this->id = $id;
+        }
+
+        public function getId(): string {
+            return $this->id;
+        }
+
+        public function getTitle(): string {
+            return 'Other';
+        }
+
+        public function getDescription(): string {
+            return '';
+        }
+
+        public function getAvailableWidths(): array {
+            return ['50'];
+        }
+
+        public function getDefaultWidth(): string {
+            return '50';
+        }
+
+        public function render(): string {
+            return '<p>Other</p>';
+        }
+    }
+
+    $foreign = new FixedTestWidget('other-plugin');
+    $framed = WidgetFrame::wrapAll([$status, $foreign]);
+    check($framed[0] instanceof WidgetFrame && $framed[0]->getWidget() === $status && $framed[1] instanceof WidgetFrame, 'wrapAll: every given widget framed');
+    check($framed[0]->getId() === $status->getId() && $framed[0]->getTitle() === $status->getTitle() && $framed[0]->getDescription() === $status->getDescription() && $framed[0]->getAvailableWidths() === $status->getAvailableWidths() && $framed[0]->getDefaultWidth() === $status->getDefaultWidth(), 'frame passes ID, title, description and widths on');
+    check($framed[0]->render() === '<div class="rrze-msm-network">' . $status->render() . '</div>', 'frame: widget markup inside the wrapper');
+    check(WidgetFrame::wrapAll($framed)[0] === $framed[0], 'frame not wrapped twice');
+    check(WidgetFrame::wrapAll(['x']) === ['x'], 'non-widgets passed on unchanged (the MSM refuses them)');
 
     finish('dashboard');
 }

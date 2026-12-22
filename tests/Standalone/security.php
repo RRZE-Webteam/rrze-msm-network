@@ -97,6 +97,25 @@ namespace {
     check($other->generate() === true && $other->isReady() && $other->getPublicKey() !== $publicKey, 'unreadable key can be replaced by a new one');
     $GLOBALS['site_options'][KeyStore::OPTION_NAME] = $stored;
 
+    // generate() under the network lock: a second request that saw "missing"
+    // before the first one stored its key pair does not replace it.
+    $saved = $GLOBALS['site_options'][KeyStore::OPTION_NAME];
+    unset($GLOBALS['site_options'][KeyStore::OPTION_NAME]);
+    $lockApi = new Api();
+    $first = new KeyStore($authKey);
+    $second = new KeyStore($authKey);
+    $first->useLock(new NetworkLock($lockApi));
+    $second->useLock(new NetworkLock($lockApi));
+    check($first->getStatus() === KeyStore::STATUS_MISSING && $second->getStatus() === KeyStore::STATUS_MISSING, 'two requests see no key');
+    check($second->generate() === true, 'second request creates the key pair');
+    $created = $GLOBALS['site_options'][KeyStore::OPTION_NAME];
+    check($first->generate() === false && $GLOBALS['site_options'][KeyStore::OPTION_NAME] === $created && $first->getPublicKey() === $second->getPublicKey(), 'first request reads again under the lock, keeps the key pair of the second');
+    check($lockApi->locks === [], 'lock released after generate()');
+    unset($GLOBALS['site_options'][KeyStore::OPTION_NAME]);
+    $lockApi->locks['msm_network_keypair'] = 'held';
+    check($first->generate() === false && !isset($GLOBALS['site_options'][KeyStore::OPTION_NAME]), 'lock held elsewhere: no key generated, nothing stored');
+    $GLOBALS['site_options'][KeyStore::OPTION_NAME] = $saved;
+
     // RequestSignature.
     $nonces = new NonceStore(new NetworkLock(new Api()));
     $now = time();
