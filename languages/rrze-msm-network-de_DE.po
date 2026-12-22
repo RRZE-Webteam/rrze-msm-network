@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: RRZE MSM Network 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/RRZE-Webteam/rrze-msm-network/"
 "issues\n"
-"POT-Creation-Date: 2026-12-22T12:20:39+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:44:17+00:00\n"
 "PO-Revision-Date: 2026-12-18T07:28:39+00:00\n"
 "Last-Translator: RRZE-Webteam <webmaster@fau.de>\n"
 "Language-Team: RRZE-Webteam <webmaster@fau.de>\n"
@@ -233,7 +233,6 @@ msgstr ""
 "Einstellungen gelten für alle künftigen Verbindungen in beide Richtungen."
 
 #: includes/Admin/NetworkSettingsTab.php:87
-#: includes/Dashboard/StatusWidget.php:35
 msgid "Network function"
 msgstr "Netzwerkfunktion"
 
@@ -580,7 +579,7 @@ msgstr ""
 "ist nicht möglich."
 
 #: includes/Admin/PartnerMessages.php:98
-#: includes/Dashboard/StatusWidget.php:114
+#: includes/Dashboard/StatusWidget.php:115
 msgid "Request waiting for your decision"
 msgstr "Anfrage wartet auf deine Entscheidung"
 
@@ -597,7 +596,7 @@ msgid "No request"
 msgstr "Keine Anfrage"
 
 #: includes/Admin/PartnerMessages.php:111
-#: includes/Dashboard/StatusWidget.php:122
+#: includes/Dashboard/StatusWidget.php:123
 msgid "Requested, waiting for the partner"
 msgstr "Angefragt, wartet auf den Partner"
 
@@ -614,7 +613,7 @@ msgid "Request failed"
 msgstr "Anfrage fehlgeschlagen"
 
 #: includes/Admin/PartnerMessages.php:119
-#: includes/Dashboard/StatusWidget.php:110
+#: includes/Dashboard/StatusWidget.php:111
 msgid "Blocked by the partner"
 msgstr "Vom Partner gesperrt"
 
@@ -1996,7 +1995,11 @@ msgstr ""
 "Noch keine Zahlen von: %s (dort noch kein Dashboard-Lauf oder eine ältere "
 "Version des Netzwerk-Plugins)."
 
-#: includes/Dashboard/StatusWidget.php:39
+#: includes/Dashboard/StatusWidget.php:36
+msgid "Network multisites"
+msgstr "Netzwerk Multisites"
+
+#: includes/Dashboard/StatusWidget.php:40
 msgid ""
 "Shows whether this multisite can connect to other multisites, open requests "
 "waiting for a decision here, and the partner multisites known here with "
@@ -2008,7 +2011,7 @@ msgstr ""
 "Kopplung."
 
 #. translators: %s: number of requests.
-#: includes/Dashboard/StatusWidget.php:95
+#: includes/Dashboard/StatusWidget.php:96
 msgid ""
 "%s request of another multisite waits for a decision here. It is not paired "
 "until a super admin confirms it."
@@ -2022,40 +2025,40 @@ msgstr[1] ""
 "%s Anfragen anderer Multisites warten hier auf eine Entscheidung. Gekoppelt "
 "sind sie erst, wenn ein Super-Admin sie bestätigt."
 
-#: includes/Dashboard/StatusWidget.php:97
+#: includes/Dashboard/StatusWidget.php:98
 msgid "Decide on the request"
 msgid_plural "Decide on the requests"
 msgstr[0] "Über die Anfrage entscheiden"
 msgstr[1] "Über die Anfragen entscheiden"
 
-#: includes/Dashboard/StatusWidget.php:106
+#: includes/Dashboard/StatusWidget.php:107
 msgid "Blocked here"
 msgstr "Hier gesperrt"
 
-#: includes/Dashboard/StatusWidget.php:118
+#: includes/Dashboard/StatusWidget.php:119
 msgid "Paired"
 msgstr "Gekoppelt"
 
-#: includes/Dashboard/StatusWidget.php:126
+#: includes/Dashboard/StatusWidget.php:127
 msgid "Allowed here only"
 msgstr "Nur hier erlaubt"
 
-#: includes/Dashboard/StatusWidget.php:129
+#: includes/Dashboard/StatusWidget.php:130
 msgid "Allowed by the partner only"
 msgstr "Nur vom Partner erlaubt"
 
-#: includes/Dashboard/StatusWidget.php:129
+#: includes/Dashboard/StatusWidget.php:130
 msgid "Not paired"
 msgstr "Nicht gekoppelt"
 
 #. translators: %s: number of allowed address ranges.
-#: includes/Dashboard/StatusWidget.php:137
+#: includes/Dashboard/StatusWidget.php:138
 msgid "Network function: on (%s allowed address range)."
 msgid_plural "Network function: on (%s allowed address ranges)."
 msgstr[0] "Netzwerkfunktion: an (%s erlaubter Adressbereich)."
 msgstr[1] "Netzwerkfunktion: an (%s erlaubte Adressbereiche)."
 
-#: includes/Dashboard/StatusWidget.php:141
+#: includes/Dashboard/StatusWidget.php:142
 msgid ""
 "Network function: on, but no address range is allowed. No connections are "
 "possible."
@@ -2063,31 +2066,31 @@ msgstr ""
 "Netzwerkfunktion: an, aber kein Adressbereich ist erlaubt. Es sind keine "
 "Verbindungen möglich."
 
-#: includes/Dashboard/StatusWidget.php:143
+#: includes/Dashboard/StatusWidget.php:144
 msgid "Network function: off."
 msgstr "Netzwerkfunktion: aus."
 
-#: includes/Dashboard/StatusWidget.php:154
+#: includes/Dashboard/StatusWidget.php:155
 msgid "No partner multisites are known yet."
 msgstr "Es sind noch keine Partner-Multisites bekannt."
 
-#: includes/Dashboard/StatusWidget.php:155
+#: includes/Dashboard/StatusWidget.php:156
 msgid "Request a partner"
 msgstr "Partner anfragen"
 
-#: includes/Dashboard/StatusWidget.php:160
+#: includes/Dashboard/StatusWidget.php:161
 msgid "Partner multisite"
 msgstr "Partner-Multisite"
 
-#: includes/Dashboard/StatusWidget.php:161
+#: includes/Dashboard/StatusWidget.php:162
 msgid "IP address"
 msgstr "IP-Adresse"
 
-#: includes/Dashboard/StatusWidget.php:162
+#: includes/Dashboard/StatusWidget.php:163
 msgid "State"
 msgstr "Stand"
 
-#: includes/Dashboard/StatusWidget.php:168
+#: includes/Dashboard/StatusWidget.php:169
 msgid "unknown"
 msgstr "unbekannt"
 

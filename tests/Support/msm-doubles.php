@@ -165,6 +165,11 @@ final class Api {
         return 'rrze-multisite-manager-dashboard';
     }
 
+    /** Interface 1.12.0; the host differs from the real one so tests see the MSM built it. */
+    public function getDashboardViewUrl(string $view, string $widgetId = ''): string {
+        return 'https://a.example/wp-admin/admin.php?page=rrze-multisite-manager-dashboard&view=' . $view . ($widgetId !== '' ? '#rrze-msm-widget-' . $widgetId : '');
+    }
+
     public function getStatusKeyClasses(): array {
         return ['active_public' => 'rrze-msm-status-active', 'dns_missing' => 'rrze-msm-status-dns-missing'];
     }

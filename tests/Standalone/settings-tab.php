@@ -9,7 +9,9 @@
  *   after the redirect, then the stored values again;
  * - without manage_network_options nothing is saved;
  * - notes and rejected input are escaped;
- * - the status notice follows the three states of the connection policy.
+ * - the status notice follows the three states of the connection policy;
+ * - admin assets load only when the MSM reports the own settings tab (CSS
+ *   and JS) or the dashboard (CSS), via rrze_msm_extension_enqueue_assets.
  * Run: php tests/Standalone/settings-tab.php
  */
 declare(strict_types=1);
@@ -18,7 +20,9 @@ namespace {
     require dirname(__DIR__) . '/Support/bootstrap.php';
     require dirname(__DIR__) . '/Support/msm-doubles.php';
 
+    use RRZE\MsmNetwork\Admin\Assets;
     use RRZE\MsmNetwork\Admin\NetworkSettingsTab;
+    use RRZE\MsmNetwork\Plugin;
     use RRZE\MsmNetwork\Config;
     use RRZE\MsmNetwork\Network\ConnectionPolicy;
     use RRZE\MsmNetwork\Settings;
@@ -73,6 +77,18 @@ namespace {
 
     function get_current_user_id() {
         return 7;
+    }
+
+    function add_action($hook, $callback, $priority = 10, $args = 1) {
+        $GLOBALS['actions'][$hook] = [$callback, $priority, $args];
+    }
+
+    function wp_enqueue_style($handle, ...$args) {
+        $GLOBALS['enqueued'][] = 'style:' . $handle;
+    }
+
+    function wp_enqueue_script($handle, ...$args) {
+        $GLOBALS['enqueued'][] = 'script:' . $handle;
     }
 
     function newTab(Logger $logger): NetworkSettingsTab {
@@ -174,6 +190,24 @@ namespace {
     $before = $GLOBALS['site_options'][Settings::OPTION_NAME];
     check(newTab($logger)->save(['enabled' => '1', 'allowed_ranges' => '10.0.0.0/8']) === false, 'rejected without capability');
     check($GLOBALS['site_options'][Settings::OPTION_NAME] === $before, 'nothing stored without capability');
+
+    // Admin assets: only where the MSM says the own tab or the dashboard is shown (interface 1.12.0).
+    $plugin = (new ReflectionClass(Plugin::class))->newInstanceWithoutConstructor();
+    (new ReflectionProperty(Plugin::class, 'directory'))->setValue($plugin, dirname(__DIR__, 2) . '/');
+    (new ReflectionProperty(Plugin::class, 'url'))->setValue($plugin, 'https://a.example/plugin/');
+    $assets = new Assets($plugin);
+    $assets->register();
+    check(($GLOBALS['actions']['rrze_msm_extension_enqueue_assets'] ?? null) === [[$assets, 'enqueue'], 10, 2], 'assets: hooked to the asset action of the MSM, not to admin_enqueue_scripts');
+    $GLOBALS['enqueued'] = [];
+    $assets->enqueue('settings', ['page' => 'x', 'tab' => Config::SETTINGS_TAB_SLUG, 'view' => '']);
+    check($GLOBALS['enqueued'] === ['style:rrze-msm-network-admin', 'script:rrze-msm-network-admin'], 'assets: CSS and JS on the own settings tab');
+    $GLOBALS['enqueued'] = [];
+    $assets->enqueue('dashboard', ['page' => 'x', 'tab' => '', 'view' => 'default']);
+    check($GLOBALS['enqueued'] === ['style:rrze-msm-network-admin'], 'assets: only CSS on the dashboard');
+    $GLOBALS['enqueued'] = [];
+    $assets->enqueue('settings', ['page' => 'x', 'tab' => 'general', 'view' => '']);
+    $assets->enqueue('other', ['page' => 'x', 'tab' => Config::SETTINGS_TAB_SLUG, 'view' => '']);
+    check($GLOBALS['enqueued'] === [], 'assets: nothing on other tabs and other MSM pages');
 
     finish('settings-tab');
 }

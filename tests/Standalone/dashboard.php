@@ -192,7 +192,7 @@ namespace {
     check(preg_match('/^[a-z][a-z0-9_-]{2,63}$/', Config::VIEW_SLUG) === 1 && !in_array(Config::VIEW_SLUG, ['default', 'plugins', 'themes', 'websites', 'monitoring', 'system_environment', 'all_widgets'], true), 'view slug valid and not reserved by the MSM');
 
     // State of the network function.
-    check(str_contains($status->render(), 'Network function: off.') && str_contains($status->render(), 'is-info'), 'status: off');
+    check(str_contains($status->render(), 'Network function: off.') && str_contains($status->render(), 'is-info') && $status->getTitle() === 'Network multisites', 'status: off; widget title "Network multisites"');
     $status = new StatusWidget(new ConnectionPolicy(settings(true, '')), storePartners([]), $link);
     check(str_contains($status->render(), 'no address range') && str_contains($status->render(), 'is-warning'), 'status: on without ranges');
     check(str_contains($status->render(), '<span class="screen-reader-text">Warning: </span>'), 'status: warning prefix for screen readers, as documented by the MSM');
@@ -459,6 +459,7 @@ namespace {
     check(str_contains($html, 'notice-success') && str_contains($html, '<a href="https://a.example/wp-admin/admin.php?page=rrze-multisite-manager-dashboard&amp;view=msm-network">Show the inventory in the dashboard view “Network”</a>'), 'inventory retrieved: link to the dashboard view "Network"');
     $GLOBALS['site_transients']['rrze_msm_network_partner_result_7'] = ['code' => ActionResult::SCOPES_CHANGED, 'ok' => true, 'detail' => ''];
     check(!str_contains($viewTab->renderAdditional(), 'view=msm-network'), 'other result: no link to the view');
+    check((new RRZE\MsmNetwork\Admin\NetworkViewLink(new Api()))->url('msm_network_inventory_7') === 'https://a.example/wp-admin/admin.php?page=rrze-multisite-manager-dashboard&view=msm-network#rrze-msm-widget-msm_network_inventory_7', 'view link: built by the MSM (Api::getDashboardViewUrl()), optionally with jump to a widget');
 
     // Network overview, plugin and theme overview, theme usage, status distribution.
     $GLOBALS['site_options']['admin_email'] = 'own@a.example';

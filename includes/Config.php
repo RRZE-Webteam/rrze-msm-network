@@ -17,17 +17,12 @@ class Config {
     // Version of the MSM extension interface this plugin is written for
     // (doc/extension-api.md of the MSM). Compatible: same major version and
     // at least this version.
-    public const REQUIRED_EXTENSION_API_VERSION = '1.11.0';
+    public const REQUIRED_EXTENSION_API_VERSION = '1.12.0';
 
     // Slug of the settings tab on the MSM settings page. Must match the
     // pattern of the MSM (Config::EXTENSION_ID_PATTERN) and carries the
     // plugin prefix; it is also the name of the form field array.
     public const SETTINGS_TAB_SLUG = 'msm-network';
-
-    // Pages of the MSM start with this prefix (documented in the extension
-    // interface: reserved for the MSM). Used to load the admin assets only on
-    // the settings tab of this plugin.
-    public const MSM_PAGE_PREFIX = 'rrze-multisite-manager';
 
     // Allowed address ranges for connections between multisites.
     // - MAX_ALLOWED_RANGES: entries in the list; more are rejected, so the
@@ -86,11 +81,11 @@ class Config {
     public const WIDGET_NETWORK_THEME_USAGE = 'msm_network_theme_usage';
     public const WIDGET_NETWORK_STATUS_DISTRIBUTION = 'msm_network_status_distribution';
 
-    // MSM dashboard: page slug (the admin CSS for the wide tables is loaded
-    // there) and its address relative to the main site URL of a
-    // network, link of the network names in the widget "Network websites"
-    // (wish of the user, 22.12.2026). Same for every network, because the
-    // MSM fixes the slug.
+    // MSM dashboard of a partner network: page slug and its address relative
+    // to the main site URL of that network, link of the network names in the
+    // widgets "Network websites" and "Network storage" (wish of the user,
+    // 22.12.2026). The own MSM is asked through the interface; for another
+    // network only this fixed slug of the MSM is known.
     public const MSM_DASHBOARD_PAGE = 'rrze-multisite-manager-dashboard';
     public const PARTNER_DASHBOARD_PATH = 'wp-admin/admin.php?page=' . self::MSM_DASHBOARD_PAGE;
     // Inventory widget per partner: prefix + partner ID (16 hex digits,

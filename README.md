@@ -31,7 +31,7 @@ Developer documentation: [doc/](doc/README.md).
 * HTTPS for the network address (the identity of a multisite is its HTTPS address)
 * A unique `AUTH_KEY` in `wp-config.php` (the own key is stored encrypted with a key derived from it)
 * The REST API must answer requests without login for the namespace `rrze-msm-network/v1` on the main site. With **RRZE Settings** and a restricted REST API, add `rrze-msm-network/v1` to the REST exceptions (or the server addresses of the partners to the allowed networks); otherwise every pairing fails with HTTP 403. This applies to both sides of a pairing. The tab "Network" warns while the exception is missing and links to the setting; this plugin does not change RRZE Settings itself.
-* [RRZE Multisite Manager](https://github.com/RRZE-Webteam/rrze-multisite-manager), activated network-wide, with extension interface 1.11 or newer 1.x (from MSM 1.4.27-2)
+* [RRZE Multisite Manager](https://github.com/RRZE-Webteam/rrze-multisite-manager), activated network-wide, with extension interface 1.12 or newer 1.x (from MSM 1.4.28-2)
 
 ## Installation
 
@@ -51,7 +51,7 @@ Install the plugin in `wp-content/plugins/rrze-msm-network` and activate it netw
 
 The plugin adds the dashboard view *Network* to the MSM dashboard. Super admins can change it in *Settings → Views*.
 
-* **Network function**: whether the network function is on, off, or on without an allowed address range (the notice "on" only while no partner is paired, for super admins; the warnings always); for super admins also the known partner multisites with name and last known IP address.
+* **Network multisites**: whether the network function is on, off, or on without an allowed address range (the notice "on" only while no partner is paired, for super admins; the warnings always); for super admins also the known partner multisites with name and last known IP address.
 * **Network statistics** and **Network website status** (super admins only): the tiles of the MSM widgets *Key figures* and *Status der Websites*, added up over this multisite and all partners with a retrieved inventory; the footnote names multisites without figures ([doc/inventory.md](doc/inventory.md)).
 * **Network storage** (super admins only): one stacked bar per multisite with the storage used, split into uploads and database, as WordPress counts them.
 * **Network websites** (super admins only): one stacked bar per multisite, named after its network (linked to the MSM dashboard of that network), split into the website states (active and public, active without search engines, archived, blocked, marked for deletion).

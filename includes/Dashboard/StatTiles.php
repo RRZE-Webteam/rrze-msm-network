@@ -63,7 +63,7 @@ final class StatTiles {
 
     /**
      * No link "Manage partners" in the network widgets (wish of the user,
-     * 22.12.2026); it stays in "Network function" and "Partner: name".
+     * 22.12.2026); it stays in "Network multisites" and "Partner: name".
      */
     private static function note(string $text): string {
         return $text === '' ? '' : '<p class="rrze-msm-widget-footnote">' . esc_html($text) . '</p>';

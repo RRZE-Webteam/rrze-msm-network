@@ -9,11 +9,9 @@ defined('ABSPATH') || exit;
 
 /**
  * Address of the dashboard view "Network" of the MSM, where the inventory
- * widgets of the partners are. The dashboard is the MSM main menu page
- * (Api::getMenuSlug()); the view is chosen with the query parameter
- * "view". That parameter is not part of the documented extension interface
- * (MSM ViewManager::getCurrentView(), checked 22.12.2026); an unknown view
- * shows the default view of the MSM.
+ * widgets of the partners are; from the MSM (Api::getDashboardViewUrl(),
+ * interface 1.12.0, since 0.1.11-2). Until then the plugin built it with
+ * the undocumented query parameter "view".
  */
 final class NetworkViewLink {
     private Api $api;
@@ -22,8 +20,8 @@ final class NetworkViewLink {
         $this->api = $api;
     }
 
-    /** Not escaped. */
-    public function url(): string {
-        return add_query_arg(['page' => $this->api->getMenuSlug(), 'view' => Config::VIEW_SLUG], admin_url('admin.php'));
+    /** Not escaped; with $widgetId a jump to that widget of the view. */
+    public function url(string $widgetId = ''): string {
+        return $this->api->getDashboardViewUrl(Config::VIEW_SLUG, $widgetId);
     }
 }

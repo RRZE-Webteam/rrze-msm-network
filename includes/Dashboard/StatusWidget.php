@@ -11,7 +11,8 @@ use RRZE\MultisiteManager\Extension\WidgetInterface;
 defined('ABSPATH') || exit;
 
 /**
- * Dashboard widget "Network function": whether it is on, a notice with a
+ * Dashboard widget "Network multisites" (until 0.1.11 "Network function";
+ * renamed at the wish of the user, 22.12.2026): whether it is on, a notice with a
  * link while requests of other multisites wait for a decision here, and the
  * known partner multisites with name, last known IP address and the state
  * of the pairing. Reads stored state only.
@@ -32,7 +33,7 @@ final class StatusWidget implements WidgetInterface {
     }
 
     public function getTitle(): string {
-        return __('Network function', 'rrze-msm-network');
+        return __('Network multisites', 'rrze-msm-network');
     }
 
     public function getDescription(): string {
