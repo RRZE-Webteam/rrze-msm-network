@@ -44,7 +44,9 @@ final class PartnerStore {
     // 2: scopes (0.1.0-6); older records get empty scope lists.
     // 3: blocking and key change (0.1.0-9); older records are not blocked.
     // 4: last known IP address (0.1.0-10); older records: none.
-    private const FORMAT_VERSION = 4;
+    // 5: who sent the own request and when the partner decided (0.1.6-1);
+    //    older records: 0 (shown without admin and decision time).
+    private const FORMAT_VERSION = 5;
     private const LOCK_KEY = 'msm_network_partners';
 
     private const DEFAULTS = [
@@ -65,6 +67,8 @@ final class PartnerStore {
         'outbound' => self::OUTBOUND_NONE,
         'outbound_request' => '',
         'outbound_requested_at' => 0,
+        'outbound_requested_by' => 0,
+        'outbound_decided_at' => 0,
         'outbound_error' => '',
         'outbound_checked_at' => 0,
         'outbound_scopes_requested' => [],

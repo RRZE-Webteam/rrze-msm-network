@@ -11,9 +11,9 @@ defined('ABSPATH') || exit;
 /**
  * Dashboard widget per partner with a stored inventory (created dynamically,
  * Main::addWidgets()): name, address and admin email of the partner network,
- * numbers of websites, themes and plugins, storage used. Reads the stored
- * inventory only (InventoryStore); a failed retrieval shows the last data
- * with a warning.
+ * numbers of websites, installed software (SoftwareDetails), storage used.
+ * Reads the stored inventory only (InventoryStore); a failed retrieval
+ * shows the last data with a warning.
  */
 final class InventoryWidget implements WidgetInterface {
     private array $partner;
@@ -76,8 +76,7 @@ final class InventoryWidget implements WidgetInterface {
         $html .= $this->row(__('Address', 'rrze-msm-network'), '<a href="' . esc_url((string)$data['url']) . '">' . esc_html((string)$data['url']) . '</a>');
         $html .= $this->row(__('Admin email', 'rrze-msm-network'), $data['admin_email'] !== '' ? '<a href="' . esc_url('mailto:' . $data['admin_email']) . '">' . esc_html($data['admin_email']) . '</a>' : esc_html__('not stated', 'rrze-msm-network'));
         $html .= $this->row(__('Websites', 'rrze-msm-network'), $this->websites($data));
-        $html .= $this->row(__('Themes', 'rrze-msm-network'), self::number($data['themes']));
-        $html .= $this->row(__('Plugins', 'rrze-msm-network'), self::number($data['plugins']));
+        $html .= $this->software($data);
         $html .= $this->row(__('Storage used', 'rrze-msm-network'), $this->storage($data));
 
         // Only if the partner allows this multisite to read its partner list.
@@ -88,6 +87,27 @@ final class InventoryWidget implements WidgetInterface {
         $html .= '</tbody></table>';
 
         return $html . '<p class="rrze-msm-widget-footnote">' . esc_html($this->footnote($data)) . ' <a href="' . esc_url($this->link->url()) . '">' . esc_html__('Manage partners', 'rrze-msm-network') . '</a></p>';
+    }
+
+    /**
+     * Versions and lists of the installed software; from partners before
+     * 0.1.7-1 only the numbers of themes and plugins.
+     */
+    private function software(array $data): string {
+        $html = '';
+        $label = '';
+        $value = '';
+
+        if (!is_array($data['software'] ?? null)) {
+            return $this->row(__('Themes', 'rrze-msm-network'), self::number($data['themes']))
+                . $this->row(__('Plugins', 'rrze-msm-network'), self::number($data['plugins']));
+        }
+
+        foreach (SoftwareDetails::rows($data['software']) as $label => $value) {
+            $html .= $this->row($label, $value);
+        }
+
+        return $html;
     }
 
     private function name(): string {

@@ -191,9 +191,14 @@ class Config {
     public const DEFAULT_REQUESTED_SCOPES = self::SCOPES;
 
     // Limits of the messages between multisites: bytes of a request body and
-    // of a response, characters of a partner name and URL.
+    // of a response, characters of a partner name and URL. Responses up to
+    // 256 KB since the inventory carries the installed software (0.1.7-1;
+    // before 64 KB): about 150 bytes per plugin or theme.
+    // MAX_SOFTWARE_ENTRIES: entries per list of the software of a partner
+    // (plugins, themes, must-use plugins) that are stored; more are dropped.
     public const MAX_REQUEST_BODY_BYTES = 16384;
-    public const MAX_RESPONSE_BYTES = 65536;
+    public const MAX_RESPONSE_BYTES = 262144;
+    public const MAX_SOFTWARE_ENTRIES = 1000;
     public const MAX_PARTNER_NAME_LENGTH = 200;
     public const MAX_PARTNER_URL_LENGTH = 255;
 

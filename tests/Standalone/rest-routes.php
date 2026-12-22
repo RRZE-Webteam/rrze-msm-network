@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace {
     require dirname(__DIR__) . '/Support/bootstrap.php';
     require dirname(__DIR__) . '/Support/msm-doubles.php';
+    require dirname(__DIR__) . '/Support/fixed-software-reader.php';
 
     use RRZE\MsmNetwork\Network\AddressRangeList;
     use RRZE\MsmNetwork\Network\ConnectionPolicy;
@@ -19,6 +20,7 @@ namespace {
     use RRZE\MsmNetwork\Network\Transport;
     use RRZE\MsmNetwork\Inventory\InventoryEndpoint;
     use RRZE\MsmNetwork\Inventory\InventorySource;
+    use RRZE\MsmNetwork\Inventory\SoftwareSource;
     use RRZE\MsmNetwork\PartnerList\PartnerListEndpoint;
     use RRZE\MsmNetwork\PartnerList\PartnerListSource;
     use RRZE\MsmNetwork\Views\ViewsEndpoint;
@@ -103,7 +105,7 @@ namespace {
                 'A'
             ),
             new KeyEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new PartnerStore($lock), new Logger(), 'https://a.example.org'),
-            new InventoryEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new InventorySource(new Inventory(), 'https://a.example.org', 'A'), new Logger()),
+            new InventoryEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new InventorySource(new Inventory(), new SoftwareSource(new Inventory(), new FixedSoftwareReader()), 'https://a.example.org', 'A'), new Logger()),
             new PartnerListEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new PartnerListSource(new PartnerStore($lock)), new Logger(), 'https://a.example.org'),
             new ViewsEndpoint(new PartnerAuthenticator($policy, new PartnerStore($lock), new NonceStore($lock), new Logger(), 'https://a.example.org'), new Views(), new Logger(), 'https://a.example.org'),
             $settings,

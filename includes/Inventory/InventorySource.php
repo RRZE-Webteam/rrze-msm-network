@@ -12,14 +12,18 @@ defined('ABSPATH') || exit;
  * and the storage used. Only values the MSM has already stored
  * (Inventory::getNetworkSnapshot(), last dashboard run); nothing is measured
  * on request. Counts are null before the first dashboard run of the MSM.
+ * With the installed software (SoftwareSource), read from WordPress on
+ * every request.
  */
 final class InventorySource {
     private Inventory $inventory;
     private string $ownUrl;
+    private SoftwareSource $software;
     private string $ownName;
 
-    public function __construct(Inventory $inventory, string $ownUrl, string $ownName) {
+    public function __construct(Inventory $inventory, SoftwareSource $software, string $ownUrl, string $ownName) {
         $this->inventory = $inventory;
+        $this->software = $software;
         $this->ownUrl = $ownUrl;
         $this->ownName = $ownName;
     }
@@ -44,6 +48,7 @@ final class InventorySource {
                 'uploads_bytes' => self::count($snapshot, 'filesystem_bytes') ?? self::count($snapshot, 'space_used_bytes'),
                 'database_bytes' => self::count($snapshot, 'database_bytes'),
             ],
+            'software' => $this->software->build(),
         ];
     }
 

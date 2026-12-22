@@ -12,8 +12,7 @@ use RRZE\MultisiteManager\Extension\Logger;
 
 defined('ABSPATH') || exit;
 
-// base64 encodes keys for JSON and options; nothing is obfuscated (the
-// functions are flagged because they can be misused so).
+// base64 encodes keys for JSON and options; nothing is obfuscated.
 // phpcs:disable WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 
 /**
@@ -250,6 +249,8 @@ final class PairingEndpoints {
 
         // "none" only lifts a block of the partner; otherwise nothing changes.
         if ($status !== Protocol::STATUS_NONE || $record['outbound'] === PartnerStore::OUTBOUND_BLOCKED) {
+            // Decision time only on a change, not on later scope changes.
+            $record['outbound_decided_at'] = in_array($status, [Protocol::STATUS_ACCEPTED, Protocol::STATUS_REJECTED], true) && $record['outbound'] !== self::OUTBOUND_BY_STATUS[$status] ? time() : $record['outbound_decided_at'];
             $record['outbound'] = self::OUTBOUND_BY_STATUS[$status];
             $record['outbound_scopes'] = $status === Protocol::STATUS_ACCEPTED ? Scopes::filter($data['scopes'] ?? null) : [];
             $record['outbound_error'] = '';
@@ -302,6 +303,7 @@ final class PairingEndpoints {
 
         if ($isReply) {
             $record['outbound'] = PartnerStore::OUTBOUND_ACCEPTED;
+            $record['outbound_decided_at'] = time();
             $record['outbound_scopes'] = Scopes::filter($data['granted_scopes'] ?? null);
             $record['outbound_error'] = '';
         }

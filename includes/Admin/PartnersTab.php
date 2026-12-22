@@ -211,13 +211,7 @@ final class PartnersTab {
         $html .= '<td>' . esc_html(PartnerMessages::outbound($partner['outbound']));
         $html .= $this->scopeLine($partner['outbound'] === PartnerStore::OUTBOUND_ACCEPTED ? __('Granted:', 'rrze-msm-network') : __('Asked for:', 'rrze-msm-network'), $partner['outbound'] === PartnerStore::OUTBOUND_ACCEPTED ? $partner['outbound_scopes'] : $partner['outbound_scopes_requested']);
 
-        if ($partner['outbound_requested_at'] > 0) {
-            $html .= '<br><span class="description">' . esc_html(sprintf(
-                /* translators: %s: date and time. */
-                __('Requested on %s', 'rrze-msm-network'),
-                $this->formatTime((int)$partner['outbound_requested_at'])
-            )) . '</span>';
-        }
+        $html .= PartnerDates::outbound($partner);
 
         if ($partner['outbound'] === PartnerStore::OUTBOUND_FAILED && $partner['outbound_error'] !== '') {
             $error = explode(':', (string)$partner['outbound_error'], 2);
@@ -238,14 +232,7 @@ final class PartnersTab {
             $html .= $this->scopeLine(__('Granted:', 'rrze-msm-network'), $partner['inbound_scopes']);
         }
 
-        if ($partner['inbound'] === PartnerStore::INBOUND_PENDING) {
-            $html .= '<br><span class="description">' . esc_html(sprintf(
-                /* translators: 1: date and time, 2: IP address. */
-                __('Received on %1$s from %2$s', 'rrze-msm-network'),
-                $this->formatTime((int)$partner['inbound_requested_at']),
-                $partner['inbound_address']
-            )) . '</span>';
-        }
+        $html .= PartnerDates::inbound($partner);
 
         $html .= '</td>';
         $html .= '<td class="rrze-msm-network-actions">' . $this->renderPartnerActions($partner, $label) . '</td>';
@@ -377,7 +364,7 @@ final class PartnersTab {
     }
 
     private function formatTime(int $timestamp): string {
-        return (string)wp_date(get_option('date_format') . ' ' . get_option('time_format'), $timestamp);
+        return PartnerDates::time($timestamp);
     }
 
     /** $form: escaped HTML after the message (AllowAddressAction::form()). */

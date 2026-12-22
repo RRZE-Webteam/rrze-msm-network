@@ -130,12 +130,16 @@ Per partner (`Pairing\PartnerStore`, network option `rrze_msm_network_partners`)
 | `outbound` | `none`, `requested`, `accepted`, `rejected`, `failed` | may this multisite call the partner (decided there) |
 | `inbound_scopes_requested`, `inbound_scopes` | scope lists | asked for by the partner; granted here (empty unless `inbound` is `accepted`) |
 | `outbound_scopes_requested`, `outbound_scopes` | scope lists | asked for at the partner; granted by the partner as last reported (empty unless `outbound` is `accepted`) |
+| `inbound_requested_at`, `inbound_address`, `inbound_decided_at`, `inbound_decided_by` | | request of the partner received when, from where; allowed or rejected here when, by which super admin (user ID) |
+| `outbound_requested_at`, `outbound_requested_by`, `outbound_decided_at` | | own request sent when, by which super admin (user ID; since format 5, 0.1.6-1); when the partner's decision arrived (counter request or status; not changed by later scope changes) |
 
 | `blocked`, `blocked_at`, `blocked_by` | | blocked here, since, by |
 | `key_pending` | | partner has not confirmed the new own key |
 | `previous_public_key`, `previous_key_until` | | partner's key before its last key change, only for repeating it |
 
 The `outbound` state can also be `blocked` (the partner blocked this multisite).
+
+The partner table shows these times in both columns, with the login of the super admin for decisions and requests of this side (`Admin\PartnerDates`; a deleted user by its ID). Who decided at the partner is not sent (decision of the user, 22.12.2026: no personal data of admins to other multisites). Records before format 5 show no requesting admin and no decision time of the partner until the next request.
 
 Records of format 1 (before 0.1.0-6) get empty scope lists: existing pairings keep working for `ping`, without scopes, until scopes are granted.
 

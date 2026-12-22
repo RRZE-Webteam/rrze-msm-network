@@ -77,7 +77,12 @@ class Main {
             new Pairing\KeyEndpoint($authenticator, $this->partners, $this->logger, $this->ownUrl),
             new Inventory\InventoryEndpoint(
                 $authenticator,
-                new Inventory\InventorySource($this->api->getInventory(), $this->ownUrl, $this->ownName),
+                new Inventory\InventorySource(
+                    $this->api->getInventory(),
+                    new Inventory\SoftwareSource($this->api->getInventory(), new Inventory\WordPressSoftwareReader()),
+                    $this->ownUrl,
+                    $this->ownName
+                ),
                 $this->logger
             ),
             new PartnerList\PartnerListEndpoint($authenticator, new PartnerList\PartnerListSource($this->partners), $this->logger, $this->ownUrl),

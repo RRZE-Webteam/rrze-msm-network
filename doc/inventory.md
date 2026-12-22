@@ -15,10 +15,28 @@ A partner that this multisite allowed with the scope `inventory:read` can read a
 | `plugins`, `themes` | installed plugins and themes |
 | `storage.uploads_bytes` | upload directories of all websites: storage analysis where available, otherwise the value counted by WordPress (as the widget *Network storage usage* of the MSM) |
 | `storage.database_bytes` | database |
+| `software` | installed software, see below (since 0.1.7-1) |
 
 All values come from the network snapshot the MSM has already stored (`Inventory::getNetworkSnapshot()` of the extension interface); nothing is measured on request. Before the first dashboard run of the MSM the numbers are `null`. The data is as current as the last dashboard run there.
 
 The admin email is the only personal datum of the exchange, if the address belongs to a person and not to a team.
+
+### Installed software
+
+`software` (`Inventory\SoftwareSource`, read from WordPress on every request through `Inventory\WordPressSoftwareReader`; decision of the user, 22.12.2026: under the scope `inventory:read`, no scope of its own):
+
+| Field | Source |
+| --- | --- |
+| `wordpress`, `php`, `database` | `get_bloginfo('version')`, `PHP_VERSION`, `$wpdb->db_server_info()` (without the prefix `5.5.5-` that mysqli puts before MariaDB) |
+| `plugins` | `get_plugins()`: `file`, `name`, `version`, `network` (in `active_sitewide_plugins`), `sites` |
+| `themes` | `wp_get_themes()` (themes without errors): `stylesheet`, `name`, `version`, `parent` (template of a child theme, otherwise `""`), `network` (enabled for the network), `sites` |
+| `mu_plugins` | `get_mu_plugins()`: `file`, `name`, `version` |
+
+`sites` is the number of websites using the plugin or theme from the usage index of the MSM (`Inventory::getPluginUsage()`, `getThemeUsage()`); `null` while the index is empty (before its first complete run). Lists sorted by file or stylesheet.
+
+Versions tell an attacker which known weaknesses may apply. They go only to partners allowed here with `inventory:read`; who does not want that withdraws the scope.
+
+Answers are limited to 256 KB (`Config::MAX_RESPONSE_BYTES`, before 64 KB), about 150 bytes per entry.
 
 ## Access
 
@@ -31,7 +49,7 @@ The admin email is the only personal datum of the exchange, if the address belon
 
 * **Background:** WP-Cron event `rrze_msm_network_inventory_refresh` on the main site only, with the interval of the setting *Inventory retrieval* (twice a day, once a day, once a week; default once a day), only schedules of WordPress itself. The event is scheduled while the network function is on and at least one range is allowed, scheduled again (first run in a minute) when the interval changes, and removed when connections are not possible, on deactivation and on deletion. A run holds the lock `msm_network_inventory`, so two runs never overlap.
 * **Button** "Retrieve inventory" in the partner row (section *Partners*), for one partner.
-* **Answer check** (`InventoryAnswer::parse()`): protocol version, the address must be the partner's, numbers must be integers of at least 0 (otherwise `null`), the name is cleaned like a partner name, an invalid email is dropped.
+* **Answer check** (`InventoryAnswer::parse()`): protocol version, the address must be the partner's, numbers must be integers of at least 0 (otherwise `null`), the name is cleaned like a partner name, an invalid email is dropped. Software (`SoftwareAnswer::parse()`): versions only of the characters of version numbers (otherwise `""`); plugin files only as `name.php` or `folder/name.php`, stylesheets with at most one folder, no `..` (otherwise the entry is dropped); names cleaned; `sites` an integer of at least 0 or `null`; duplicates dropped; at most `Config::MAX_SOFTWARE_ENTRIES` (1000) per list. Partners before 0.1.7-1 send no software: `null`.
 * **Failure** (unreachable, refused, invalid answer): the last inventory is kept with the error; the widget shows it with a warning. Other partners are not affected.
 * **Partner no longer allowed** (scope withdrawn, blocked here, removed): it is no longer asked, its stored inventory is deleted at the next run, and its widget disappears.
 
@@ -51,7 +69,7 @@ Network option `rrze_msm_network_inventory` (`Inventory\InventoryStore`, format 
 
 ## Dashboard
 
-One widget per partner with a stored inventory (`Dashboard\InventoryWidget`, ID `msm_network_inventory_<partner ID>`, default width half): name, address, admin email, websites (with active ones), themes, plugins, storage used (uploads and database), time of the retrieval and of the measurement there; with the scope `partners:read` also the row *Partner networks* (name with link, IP address; "none" for an empty list; a note if the list could not be retrieved again). The widgets are created on every request from the stored inventories (`rrze_msm_extension_widgets`) and added to the view *Network* (`rrze_msm_extension_views`); the MSM adds widgets that appear later in the definition once to a saved view. Content for super admins only.
+One widget per partner with a stored inventory (`Dashboard\InventoryWidget`, ID `msm_network_inventory_<partner ID>`, default width half): name, address, admin email, websites (with active ones), versions of WordPress, PHP and database, themes, plugins and must-use plugins as number of entries whose list opens on request (`details`, `Dashboard\SoftwareDetails`: name, version, file; parent theme, network activation or enabling, websites using it), from partners before 0.1.7-1 only the numbers of themes and plugins; storage used (uploads and database), time of the retrieval and of the measurement there; with the scope `partners:read` also the row *Partner networks* (name with link, IP address; "none" for an empty list; a note if the list could not be retrieved again). The widgets are created on every request from the stored inventories (`rrze_msm_extension_widgets`) and added to the view *Network* (`rrze_msm_extension_views`); the MSM adds widgets that appear later in the definition once to a saved view. Content for super admins only.
 
 ## Logging
 

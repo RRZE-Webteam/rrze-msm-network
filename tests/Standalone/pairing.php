@@ -87,6 +87,8 @@ namespace {
     $bA = $b->partner($a);
     check($aB['inbound'] === PartnerStore::INBOUND_ACCEPTED && $aB['outbound'] === PartnerStore::OUTBOUND_ACCEPTED, 'A: paired in both directions');
     check($bA['inbound'] === PartnerStore::INBOUND_ACCEPTED && $bA['outbound'] === PartnerStore::OUTBOUND_ACCEPTED, 'B: paired in both directions');
+    check($aB['outbound_requested_by'] === 1 && $aB['outbound_decided_at'] > 0 && $aB['inbound_decided_by'] === 1 && $aB['inbound_decided_at'] > 0, 'A: who sent the request, when B allowed it (counter request), who allowed B here and when');
+    check($bA['outbound_requested_by'] === 1 && $bA['outbound_decided_at'] > 0 && $bA['inbound_decided_by'] === 1 && $bA['inbound_decided_at'] > 0, 'B: who confirmed and sent the counter request, when A allowed it (status)');
     check($a->act('ping', $aB['id'])->getCode() === ActionResult::PING_OK && $b->act('ping', $bA['id'])->getCode() === ActionResult::PING_OK, 'signed pings work in both directions');
     check($a->act('knock', 'https://b.example.org')->getCode() === ActionResult::ALREADY_PAIRED, 'A: knocking at a paired partner refused');
     check($a->act('knock', 'https://a.example.org')->getCode() === ActionResult::OWN_URL, 'A: knocking at itself refused');
@@ -170,7 +172,9 @@ namespace {
     check($result->getCode() === ActionResult::SCOPES_CHANGED, 'B: scopes of A changed (' . $result->getCode() . ':' . $result->getDetail() . ')');
     check($b->partner($a)['inbound_scopes'] === ['inventory:read', 'site:export'] && $a->partner($b)['outbound_scopes'] === ['inventory:read', 'site:export'], 'more scopes than asked for may be granted; unknown ones dropped; A informed');
     check($b->authorizeFrom($a, '/test', 'site:export') === 'ok', 'B: A allowed with the new scope');
+    $a->options[PartnerStore::OPTION_NAME]['partners'][$aB['id']]['outbound_decided_at'] = 12345;
     check($b->actWith('changeScopes', [$bA['id'], 1, []])->getCode() === ActionResult::SCOPES_CHANGED && $a->partner($b)['outbound_scopes'] === [], 'B: all scopes of A withdrawn, A informed');
+    check($a->partner($b)['outbound_decided_at'] === 12345, 'A: time of the decision of B kept on a change of scopes');
     check($b->authorizeFrom($a, '/test', 'inventory:read') === 'missing_scope' && $b->authorizeFrom($a, '/test', '') === 'ok', 'B: A without scopes, still paired');
     check($a->act('ping', $a->partner($b)['id'])->getCode() === ActionResult::PING_OK && $a->partner($b)['outbound_scopes'] === [], 'A: ping reports the scopes of B');
     check($b->logger->count('RRZE-MSM-Network: Partner scopes changed') === 3, 'B: changes of scopes logged');

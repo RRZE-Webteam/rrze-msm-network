@@ -83,9 +83,20 @@ final class Logger {
 /** Stored inventory of the MSM; $snapshot null before the first dashboard run. */
 final class Inventory {
     public ?array $snapshot = null;
+    /** @var array<string, int> websites per plugin file / stylesheet; empty before the first usage run */
+    public array $pluginUsage = [];
+    public array $themeUsage = [];
 
     public function getNetworkSnapshot(): ?array {
         return $this->snapshot;
+    }
+
+    public function getPluginUsage(): array {
+        return $this->pluginUsage;
+    }
+
+    public function getThemeUsage(): array {
+        return $this->themeUsage;
     }
 }
 

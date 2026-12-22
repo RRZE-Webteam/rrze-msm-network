@@ -31,6 +31,7 @@ namespace {
     use RRZE\MsmNetwork\Dashboard\InventoryWidget;
     use RRZE\MsmNetwork\Dashboard\RequestsWidget;
     use RRZE\MsmNetwork\Dashboard\StatusWidget;
+    use RRZE\MsmNetwork\Admin\PartnerDates;
     use RRZE\MsmNetwork\Network\ConnectionPolicy;
     use RRZE\MsmNetwork\Pairing\PartnerStore;
     use RRZE\MsmNetwork\Security\KeyStore;
@@ -109,6 +110,10 @@ namespace {
 
     function get_current_user_id() {
         return 7;
+    }
+
+    function get_userdata($id) {
+        return $id === 3 ? (object)['user_login' => 'admin<3>'] : false;
     }
 
     function selected($selected, $current = true, $display = true) {
@@ -205,6 +210,21 @@ namespace {
     check(str_contains($html, '<table class="widefat striped rrze-msm-table') && str_contains($html, '<p class="rrze-msm-widget-footnote"><a href='), 'status: only classes the MSM documents (table, footnote)');
     check(str_contains($html, 'tab=msm-network&amp;extension_section=partners'), 'status: link to the section partners (address from the MSM)');
 
+    // Times and admins in the partner table, both directions.
+    $dated = $store->get(PartnerStore::idForUrl('https://zeta.example'));
+    $dated = array_replace($dated, [
+        'outbound' => PartnerStore::OUTBOUND_ACCEPTED, 'outbound_requested_at' => 86400, 'outbound_requested_by' => 3, 'outbound_decided_at' => 90000,
+        'inbound' => PartnerStore::INBOUND_ACCEPTED, 'inbound_requested_at' => 100000, 'inbound_address' => '192.0.2.20', 'inbound_decided_at' => 110000, 'inbound_decided_by' => 9,
+    ]);
+    $out = PartnerDates::outbound($dated);
+    $in = PartnerDates::inbound($dated);
+    check(str_contains($out, 'Requested on ' . date('d.m.Y H:i', 86400) . ' by admin&lt;3&gt;') && str_contains($out, 'Allowed by the partner on ' . date('d.m.Y H:i', 90000)), 'dates: own request with admin (escaped) and decision of the partner');
+    check(str_contains($in, 'Received on ' . date('d.m.Y H:i', 100000) . ' from 192.0.2.20') && str_contains($in, 'Allowed on ' . date('d.m.Y H:i', 110000) . ' by deleted user (ID 9)'), 'dates: request of the partner and decision here, deleted admin by ID');
+    $dated = array_replace($dated, ['outbound' => PartnerStore::OUTBOUND_REJECTED, 'outbound_requested_by' => 0, 'inbound' => PartnerStore::INBOUND_REJECTED, 'inbound_decided_by' => 3]);
+    check(str_contains(PartnerDates::outbound($dated), 'Requested on ' . date('d.m.Y H:i', 86400) . '</span>') && str_contains(PartnerDates::outbound($dated), 'Rejected by the partner on') && str_contains(PartnerDates::inbound($dated), 'Rejected on ' . date('d.m.Y H:i', 110000) . ' by admin&lt;3&gt;'), 'dates: rejections, older record without admin');
+    $dated = array_replace($dated, ['outbound' => PartnerStore::OUTBOUND_REQUESTED, 'inbound' => PartnerStore::INBOUND_PENDING]);
+    check(!str_contains(PartnerDates::outbound($dated), 'by the partner on') && !str_contains(PartnerDates::inbound($dated), 'Allowed') && !str_contains(PartnerDates::inbound($dated), 'Rejected'), 'dates: no decision shown while open');
+
     // Requests and notices.
     $requests = new RequestsWidget($store, $keys, $link);
     $html = $requests->render();
@@ -249,6 +269,22 @@ namespace {
     check(!str_contains($html, 'could not be retrieved again'), 'inventory: no list warning without error');
     $html = (new InventoryWidget($inventoryPartner, array_merge($listEntry, ['partners' => [], 'partners_error' => 'refused:missing_scope']), $link))->render();
     check(str_contains($html, 'Partner networks</th><td>none') && str_contains($html, 'could not be retrieved again'), 'inventory: empty list "none", failure of the list noted');
+
+    // Installed software of the partner (0.1.7-1); without it the numbers as before.
+    $softwareData = array_merge($inventoryData, ['software' => [
+        'wordpress' => '7.2', 'php' => '8.3.6', 'database' => '',
+        'plugins' => [
+            ['file' => 'akismet/akismet.php', 'name' => 'Akismet <b>', 'version' => '5.3', 'network' => true, 'sites' => 40],
+            ['file' => 'hello.php', 'name' => '', 'version' => '', 'network' => false, 'sites' => null],
+        ],
+        'themes' => [['stylesheet' => 'fau-child', 'name' => 'FAU Child', 'version' => '1.1', 'parent' => 'fau', 'network' => false, 'sites' => 1]],
+        'mu_plugins' => [],
+    ]]);
+    $html = (new InventoryWidget($inventoryPartner, ['data' => $softwareData, 'fetched_at' => $now, 'checked_at' => $now, 'error' => ''], $link))->render();
+    check(str_contains($html, 'WordPress</th><td>7.2</td>') && str_contains($html, 'PHP</th><td>8.3.6</td>') && str_contains($html, 'Database</th><td>not stated</td>'), 'software: versions, missing one "not stated"');
+    check(str_contains($html, '<summary>2 entries</summary>') && str_contains($html, '<summary>1 entry</summary>') && str_contains($html, 'Must-use plugins</th><td>none'), 'software: lists closed with number of entries, empty list "none"');
+    check(str_contains($html, '<li>Akismet &lt;b&gt; 5.3 – active on the whole network, used by 40 websites <code>akismet/akismet.php</code></li>') && str_contains($html, '<li>hello.php <code>hello.php</code></li>'), 'software: plugin with version, activation and websites, escaped; file as name if none, no number before the usage run');
+    check(str_contains($html, '<li>FAU Child 1.1 – child theme of fau, used by 1 website <code>fau-child</code></li>') && !str_contains($html, '<td>80</td>'), 'software: theme with parent; numbers of the snapshot replaced by the lists');
     $GLOBALS['super_admin'] = false;
     check(!str_contains($widget->render(), 'zeta'), 'inventory: nothing for other users');
     $GLOBALS['super_admin'] = true;

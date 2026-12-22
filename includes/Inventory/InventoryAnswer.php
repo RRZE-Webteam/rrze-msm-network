@@ -10,7 +10,8 @@ defined('ABSPATH') || exit;
  * Checks the answer of a partner to GET /inventory and reduces it to the
  * stored fields. Nothing of the answer is trusted: strings are cleaned,
  * numbers must be integers of at least 0 (or null: not measured there),
- * the address must be the one of the partner.
+ * the address must be the one of the partner. The installed software is
+ * checked by SoftwareAnswer (null from partners before 0.1.7-1).
  */
 final class InventoryAnswer {
     /** Stored fields, null if the answer is not valid. */
@@ -35,6 +36,7 @@ final class InventoryAnswer {
             'themes' => self::number($data['themes'] ?? null),
             'uploads_bytes' => self::number($data['storage']['uploads_bytes'] ?? null),
             'database_bytes' => self::number($data['storage']['database_bytes'] ?? null),
+            'software' => SoftwareAnswer::parse($data['software'] ?? null),
         ];
     }
 

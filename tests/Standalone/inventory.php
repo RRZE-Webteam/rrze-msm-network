@@ -12,7 +12,11 @@
  * - without the scope, blocked or removed: no request, stored inventory
  *   deleted; B refuses a request without the scope;
  * - answers are checked: foreign address, wrong types, markup in the name,
- *   invalid email.
+ *   invalid email;
+ * - installed software (SoftwareSource/SoftwareAnswer): versions, plugins
+ *   with network activation and number of websites, themes with parent and
+ *   network enabling, must-use plugins; null from older partners; checks
+ *   of versions, paths, duplicates and the limit of entries.
  * Run: php tests/Standalone/inventory.php
  */
 declare(strict_types=1);
@@ -23,6 +27,7 @@ namespace {
     use RRZE\MsmNetwork\Config;
     use RRZE\MsmNetwork\Inventory\InventoryAnswer;
     use RRZE\MsmNetwork\Inventory\InventoryFetcher;
+    use RRZE\MsmNetwork\Inventory\SoftwareAnswer;
     use RRZE\MsmNetwork\Pairing\ActionResult;
     use RRZE\MsmNetwork\Network\IncomingRequest;
     use RRZE\MsmNetwork\Pairing\Protocol;
@@ -56,6 +61,35 @@ namespace {
         'filesystem_bytes' => 10000000000,
     ];
 
+    $b->software->plugins = [
+        'zeta/zeta.php' => ['name' => 'Zeta', 'version' => '2.0.1'],
+        'akismet/akismet.php' => ['name' => 'Akismet', 'version' => '5.3'],
+        'hello.php' => ['name' => 'Hello <b>Dolly</b>', 'version' => '1.7.2'],
+    ];
+    $b->software->networkPlugins = ['akismet/akismet.php'];
+    $b->software->muPlugins = ['rrze-mu.php' => ['name' => 'RRZE MU', 'version' => '1.0']];
+    $b->software->themes = [
+        'fau-child' => ['name' => 'FAU Child', 'version' => '1.1', 'parent' => 'fau', 'network' => false],
+        'fau' => ['name' => 'FAU', 'version' => '3.2.1', 'parent' => '', 'network' => true],
+    ];
+    $b->inventory->pluginUsage = ['akismet/akismet.php' => 40, 'zeta/zeta.php' => 3];
+    $b->inventory->themeUsage = ['fau' => 90];
+    $bSoftware = [
+        'wordpress' => '7.2',
+        'php' => '8.3.6',
+        'database' => '10.11.6-MariaDB',
+        'plugins' => [
+            ['file' => 'akismet/akismet.php', 'name' => 'Akismet', 'version' => '5.3', 'network' => true, 'sites' => 40],
+            ['file' => 'hello.php', 'name' => 'Hello Dolly', 'version' => '1.7.2', 'network' => false, 'sites' => 0],
+            ['file' => 'zeta/zeta.php', 'name' => 'Zeta', 'version' => '2.0.1', 'network' => false, 'sites' => 3],
+        ],
+        'themes' => [
+            ['stylesheet' => 'fau', 'name' => 'FAU', 'version' => '3.2.1', 'parent' => '', 'network' => true, 'sites' => 90],
+            ['stylesheet' => 'fau-child', 'name' => 'FAU Child', 'version' => '1.1', 'parent' => 'fau', 'network' => false, 'sites' => 0],
+        ],
+        'mu_plugins' => [['file' => 'rrze-mu.php', 'name' => 'RRZE MU', 'version' => '1.0']],
+    ];
+
     check(InventoryFetcher::isEligible($a->partner($b)), 'A may read the inventory of B (default scope)');
 
     // Cron run: all partners.
@@ -73,7 +107,9 @@ namespace {
         'themes' => 12,
         'uploads_bytes' => 10000000000,
         'database_bytes' => 3000000000,
-    ], 'A: name, address, admin email, counts and storage of B (uploads from the storage analysis)');
+        'software' => $bSoftware,
+    ], 'A: name, address, admin email, counts, storage and software of B (uploads from the storage analysis; plugins and themes sorted, markup removed, websites from the usage index)');
+    check($a->inventoryOf($c)['data']['software']['plugins'] === [] && $a->inventoryOf($c)['data']['software']['wordpress'] === '7.2', 'A: software of C without plugins');
     check($a->inventoryOf($c)['data']['websites_total'] === null && $a->inventoryOf($c)['data']['uploads_bytes'] === null && $a->inventoryOf($c)['error'] === '', 'A: C before its first dashboard run: counts null, no error');
     check($b->logger->count('RRZE-MSM-Network: Partner request') >= 1 && in_array('inventory', array_column(array_column($b->logger->entries, 2), 'endpoint'), true), 'B: request of A logged as audit with endpoint inventory');
     check($a->logger->count('RRZE-MSM-Network: Inventory received') === 2, 'A: first answers of B and C logged as audit');
@@ -126,6 +162,35 @@ namespace {
     $parsed = InventoryAnswer::parse(array_merge($valid, ['plugins' => -3, 'themes' => '12', 'name' => '<script>x</script>B', 'admin_email' => 'not an email']), 'https://b.example.org');
     check($parsed['plugins'] === null && $parsed['themes'] === null, 'answer: negative numbers and strings become null (not measured)');
     check(!str_contains($parsed['name'], '<') && $parsed['admin_email'] === '', 'answer: markup removed from the name, invalid email dropped');
+    check($parsed['software'] === null && InventoryAnswer::parse(array_merge($valid, ['software' => 'x']), 'https://b.example.org')['software'] === null, 'answer: no software (partner before 0.1.7-1) gives null');
+
+    // Software checks.
+    $software = SoftwareAnswer::parse([
+        'wordpress' => '7.2<script>', 'php' => 8.3, 'database' => '10.11.6-MariaDB-0+deb12u1',
+        'plugins' => [
+            ['file' => '../../wp-config.php', 'name' => 'X', 'version' => '1'],
+            ['file' => '../evil.php', 'name' => 'X', 'version' => '1'],
+            ['file' => 'a/b/c.php', 'name' => 'X', 'version' => '1'],
+            ['file' => 'readme.txt', 'name' => 'X', 'version' => '1'],
+            ['file' => 'ok/ok.php', 'name' => 'Ok', 'version' => '1.0 beta', 'network' => 'yes', 'sites' => -1],
+            ['file' => 'ok/ok.php', 'name' => 'Duplicate', 'version' => '2'],
+            'not an entry',
+        ],
+        'themes' => [['stylesheet' => 'child', 'name' => 'Child', 'version' => '1', 'parent' => '../evil', 'network' => true, 'sites' => 4]],
+        'mu_plugins' => 'none',
+    ]);
+    check($software['wordpress'] === '' && $software['php'] === '' && $software['database'] === '10.11.6-MariaDB-0+deb12u1', 'software: invalid versions become "", database version kept');
+    check($software['plugins'] === [['file' => 'ok/ok.php', 'name' => 'Ok', 'version' => '', 'network' => false, 'sites' => null]], 'software: paths outside, nested too deep, not PHP and duplicates dropped; invalid version, flag and number cleaned');
+    check($software['themes'] === [['stylesheet' => 'child', 'name' => 'Child', 'version' => '1', 'parent' => '', 'network' => true, 'sites' => 4]] && $software['mu_plugins'] === [], 'software: invalid parent dropped, list of wrong type empty');
+    $many = [];
+    for ($i = 0; $i < Config::MAX_SOFTWARE_ENTRIES + 5; $i++) {
+        $many[] = ['file' => 'p' . $i . '/p.php', 'name' => 'P', 'version' => '1'];
+    }
+    check(count(SoftwareAnswer::parse(['plugins' => $many])['plugins']) === Config::MAX_SOFTWARE_ENTRIES, 'software: at most MAX_SOFTWARE_ENTRIES per list');
+    $c->inventory->pluginUsage = [];
+    $c->software->plugins = ['x/x.php' => ['name' => 'X', 'version' => '1']];
+    $answer = inventoryRequest($a, $c);
+    check($answer['status'] === 200 && array_key_exists('sites', $answer['body']['software']['plugins'][0]) && $answer['body']['software']['plugins'][0]['sites'] === null, 'C: number of websites null before the first usage run of the MSM');
 
     finish('inventory');
 }

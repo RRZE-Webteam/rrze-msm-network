@@ -62,6 +62,8 @@ final class Outbox {
         $record['outbound'] = PartnerStore::OUTBOUND_REQUESTED;
         $record['outbound_request'] = $requestId;
         $record['outbound_requested_at'] = time();
+        $record['outbound_requested_by'] = $userId;
+        $record['outbound_decided_at'] = 0;
         $record['outbound_error'] = '';
         $record['outbound_scopes_requested'] = Scopes::filter($requested);
         $record['reply_to'] = $replyTo;
@@ -99,6 +101,8 @@ final class Outbox {
                     $current['public_key'] = base64_encode(Protocol::decodePublicKey($data['public_key'] ?? null));
                     $current['name'] = Protocol::cleanName($data['name'] ?? '');
                     $current['outbound'] = $outcome->getCode() === ActionResult::PAIRED ? PartnerStore::OUTBOUND_ACCEPTED : PartnerStore::OUTBOUND_REQUESTED;
+                    // The partner had already allowed this multisite.
+                    $current['outbound_decided_at'] = $outcome->getCode() === ActionResult::PAIRED ? time() : 0;
                     $current['outbound_scopes'] = $outcome->getCode() === ActionResult::PAIRED ? Scopes::filter($data['scopes'] ?? null) : [];
                 } elseif ($outcome->getCode() === ActionResult::REFUSED && $outcome->getDetail() === 'blocked') {
                     // The partner blocked this multisite; its unblock message

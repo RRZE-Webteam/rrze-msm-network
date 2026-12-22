@@ -27,6 +27,7 @@ namespace {
     }
     require __DIR__ . '/msm-doubles.php';
     require __DIR__ . '/wp-rest-doubles.php';
+    require __DIR__ . '/fixed-software-reader.php';
 
     use RRZE\MsmNetwork\Config;
     use RRZE\MsmNetwork\Network\AddressRangeList;
@@ -58,6 +59,7 @@ namespace {
     use RRZE\MsmNetwork\Inventory\InventoryFetcher;
     use RRZE\MsmNetwork\Inventory\InventorySource;
     use RRZE\MsmNetwork\Inventory\InventoryStore;
+    use RRZE\MsmNetwork\Inventory\SoftwareSource;
     use RRZE\MsmNetwork\PartnerList\PartnerListEndpoint;
     use RRZE\MsmNetwork\PartnerList\PartnerListSource;
     use RRZE\MsmNetwork\Views\ViewsEndpoint;
@@ -89,6 +91,7 @@ namespace {
         public RestRoutes $routes;
         public PartnerControl $control;
         public Inventory $inventory;
+        public FixedSoftwareReader $software;
         public InventoryStore $inventoryStore;
         public InventoryFetcher $fetcher;
         public Views $views;
@@ -133,6 +136,7 @@ namespace {
                 'Network ' . $host
             );
             $this->inventory = new Inventory();
+            $this->software = new FixedSoftwareReader();
             $this->views = new Views();
             $this->takeover = new ViewsTakeover($policy, $this->store, $messenger, $this->views, $this->logger);
             $this->inventoryStore = new InventoryStore();
@@ -140,7 +144,7 @@ namespace {
             $this->routes = new RestRoutes(
                 $endpoints,
                 new KeyEndpoint($authenticator, $this->store, $this->logger, $this->url),
-                new InventoryEndpoint($authenticator, new InventorySource($this->inventory, $this->url, 'Network ' . $host), $this->logger),
+                new InventoryEndpoint($authenticator, new InventorySource($this->inventory, new SoftwareSource($this->inventory, $this->software), $this->url, 'Network ' . $host), $this->logger),
                 new PartnerListEndpoint($authenticator, new PartnerListSource($this->store), $this->logger, $this->url),
                 new ViewsEndpoint($authenticator, $this->views, $this->logger, $this->url),
                 $settings,

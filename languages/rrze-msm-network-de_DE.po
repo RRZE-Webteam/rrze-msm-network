@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: RRZE MSM Network 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/RRZE-Webteam/rrze-msm-network/"
 "issues\n"
-"POT-Creation-Date: 2026-12-22T08:18:58+00:00\n"
+"POT-Creation-Date: 2026-12-22T09:08:20+00:00\n"
 "PO-Revision-Date: 2026-12-18T07:28:39+00:00\n"
 "Last-Translator: RRZE-Webteam <webmaster@fau.de>\n"
 "Language-Team: RRZE-Webteam <webmaster@fau.de>\n"
@@ -212,7 +212,7 @@ msgstr ""
 "es erlauben. Mit „Inventar abrufen“ kannst du einen Partner jederzeit sofort "
 "abrufen."
 
-#: includes/Admin/NetworkSettingsTab.php:50 includes/Main.php:161
+#: includes/Admin/NetworkSettingsTab.php:50 includes/Main.php:166
 msgid "Network"
 msgstr "Netzwerk"
 
@@ -427,6 +427,56 @@ msgstr "Das ist keine gültige IP-Adresse."
 msgid "You are not allowed to manage partners."
 msgstr "Du darfst keine Partner verwalten."
 
+#. translators: 1: date and time, 2: login of a super admin.
+#: includes/Admin/PartnerDates.php:27
+msgid "Requested on %1$s by %2$s"
+msgstr "Angefragt am %1$s von %2$s"
+
+#. translators: %s: date and time.
+#: includes/Admin/PartnerDates.php:32
+msgid "Requested on %s"
+msgstr "Angefragt am %s"
+
+#. translators: %s: date and time.
+#: includes/Admin/PartnerDates.php:40
+msgid "Allowed by the partner on %s"
+msgstr "Vom Partner erlaubt am %s"
+
+#. translators: %s: date and time.
+#: includes/Admin/PartnerDates.php:46
+msgid "Rejected by the partner on %s"
+msgstr "Vom Partner abgelehnt am %s"
+
+#. translators: 1: date and time, 2: IP address.
+#: includes/Admin/PartnerDates.php:64
+msgid "Received on %1$s from %2$s"
+msgstr "Eingegangen am %1$s von %2$s"
+
+#. translators: 1: date and time, 2: login of a super admin.
+#: includes/Admin/PartnerDates.php:73
+msgid "Allowed on %1$s by %2$s"
+msgstr "Erlaubt am %1$s von %2$s"
+
+#. translators: %s: date and time.
+#: includes/Admin/PartnerDates.php:78
+msgid "Allowed on %s"
+msgstr "Erlaubt am %s"
+
+#. translators: 1: date and time, 2: login of a super admin.
+#: includes/Admin/PartnerDates.php:84
+msgid "Rejected on %1$s by %2$s"
+msgstr "Abgelehnt am %1$s von %2$s"
+
+#. translators: %s: date and time.
+#: includes/Admin/PartnerDates.php:89
+msgid "Rejected on %s"
+msgstr "Abgelehnt am %s"
+
+#. translators: %d: user ID.
+#: includes/Admin/PartnerDates.php:103
+msgid "deleted user (ID %d)"
+msgstr "gelöschter Benutzer (ID %d)"
+
 #. translators: %s: number of partners.
 #: includes/Admin/PartnerMessages.php:23
 msgid ""
@@ -488,7 +538,8 @@ msgid "Export websites to the partner (clone)"
 msgstr "Websites an den Partner exportieren (Klonen)"
 
 #: includes/Admin/PartnerMessages.php:77
-#: includes/Dashboard/InventoryWidget.php:140
+#: includes/Dashboard/InventoryWidget.php:160
+#: includes/Dashboard/SoftwareDetails.php:36
 msgid "none"
 msgstr "keine"
 
@@ -1166,43 +1217,33 @@ msgstr "Hier gesperrt seit %s"
 msgid "Has not confirmed the new key of this multisite yet."
 msgstr "Hat den neuen Schlüssel dieser Multisite noch nicht bestätigt."
 
-#: includes/Admin/PartnersTab.php:212 includes/Admin/PartnersTab.php:238
+#: includes/Admin/PartnersTab.php:212 includes/Admin/PartnersTab.php:232
 msgid "Granted:"
 msgstr "Erteilt:"
 
-#: includes/Admin/PartnersTab.php:212 includes/Admin/PartnersTab.php:234
+#: includes/Admin/PartnersTab.php:212 includes/Admin/PartnersTab.php:228
 msgid "Asked for:"
 msgstr "Angefragt:"
 
 #. translators: %s: date and time.
-#: includes/Admin/PartnersTab.php:217
-msgid "Requested on %s"
-msgstr "Angefragt am %s"
-
-#. translators: 1: date and time, 2: IP address.
-#: includes/Admin/PartnersTab.php:244
-msgid "Received on %1$s from %2$s"
-msgstr "Eingegangen am %1$s von %2$s"
-
-#. translators: %s: date and time.
-#: includes/Admin/PartnersTab.php:268
+#: includes/Admin/PartnersTab.php:255
 msgid "Inventory retrieved on %s"
 msgstr "Inventar abgerufen am %s"
 
-#: includes/Admin/PartnersTab.php:270
+#: includes/Admin/PartnersTab.php:257
 msgid "Inventory not retrieved yet"
 msgstr "Inventar noch nicht abgerufen"
 
 #. translators: %s: reason.
-#: includes/Admin/PartnersTab.php:276
+#: includes/Admin/PartnersTab.php:263
 msgid "Last attempt failed: %s"
 msgstr "Letzter Versuch fehlgeschlagen: %s"
 
-#: includes/Admin/PartnersTab.php:289
+#: includes/Admin/PartnersTab.php:276
 msgid "Unblock"
 msgstr "Sperre aufheben"
 
-#: includes/Admin/PartnersTab.php:289
+#: includes/Admin/PartnersTab.php:276
 msgid ""
 "Unblock this partner? The previous state and permissions apply again, and "
 "the partner is informed."
@@ -1210,35 +1251,35 @@ msgstr ""
 "Sperre dieses Partners aufheben? Der vorherige Zustand und die "
 "Berechtigungen gelten wieder, der Partner wird informiert."
 
-#: includes/Admin/PartnersTab.php:293
+#: includes/Admin/PartnersTab.php:280
 msgid "Send new key"
 msgstr "Neuen Schlüssel senden"
 
-#: includes/Admin/PartnersTab.php:298
+#: includes/Admin/PartnersTab.php:285
 msgid "Reject"
 msgstr "Ablehnen"
 
-#: includes/Admin/PartnersTab.php:298
+#: includes/Admin/PartnersTab.php:285
 msgid "Reject the request of this multisite?"
 msgstr "Anfrage dieser Multisite ablehnen?"
 
-#: includes/Admin/PartnersTab.php:309
+#: includes/Admin/PartnersTab.php:296
 msgid "Send request again"
 msgstr "Anfrage erneut senden"
 
-#: includes/Admin/PartnersTab.php:314
+#: includes/Admin/PartnersTab.php:301
 msgid "Retrieve inventory"
 msgstr "Inventar abrufen"
 
-#: includes/Admin/PartnersTab.php:320
+#: includes/Admin/PartnersTab.php:307
 msgid "Check connection"
 msgstr "Verbindung prüfen"
 
-#: includes/Admin/PartnersTab.php:323
+#: includes/Admin/PartnersTab.php:310
 msgid "Block"
 msgstr "Sperren"
 
-#: includes/Admin/PartnersTab.php:323
+#: includes/Admin/PartnersTab.php:310
 msgid ""
 "Block this partner? All its requests are refused at once and this multisite "
 "sends it nothing until it is unblocked. The partner is informed."
@@ -1247,11 +1288,11 @@ msgstr ""
 "diese Multisite sendet ihm nichts, bis die Sperre aufgehoben ist. Der "
 "Partner wird informiert."
 
-#: includes/Admin/PartnersTab.php:325
+#: includes/Admin/PartnersTab.php:312
 msgid "Remove"
 msgstr "Entfernen"
 
-#: includes/Admin/PartnersTab.php:325
+#: includes/Admin/PartnersTab.php:312
 msgid ""
 "Remove this partner here? The partner is not informed; to work together "
 "again, both sides must pair again."
@@ -1259,27 +1300,27 @@ msgstr ""
 "Diesen Partner hier entfernen? Der Partner wird nicht informiert; für eine "
 "erneute Zusammenarbeit müssen sich beide Seiten neu koppeln."
 
-#: includes/Admin/PartnersTab.php:338
+#: includes/Admin/PartnersTab.php:325
 msgid "Grant to the partner"
 msgstr "Dem Partner erteilen"
 
-#: includes/Admin/PartnersTab.php:341
+#: includes/Admin/PartnersTab.php:328
 msgid "Ask the partner for"
 msgstr "Beim Partner anfragen"
 
-#: includes/Admin/PartnersTab.php:344
+#: includes/Admin/PartnersTab.php:331
 msgid "Confirm"
 msgstr "Bestätigen"
 
-#: includes/Admin/PartnersTab.php:351
+#: includes/Admin/PartnersTab.php:338
 msgid "Change permissions"
 msgstr "Berechtigungen ändern"
 
-#: includes/Admin/PartnersTab.php:355
+#: includes/Admin/PartnersTab.php:342
 msgid "Granted to the partner"
 msgstr "Dem Partner erteilt"
 
-#: includes/Admin/PartnersTab.php:356
+#: includes/Admin/PartnersTab.php:343
 msgid "Save permissions"
 msgstr "Berechtigungen speichern"
 
@@ -1396,6 +1437,7 @@ msgid "Admin email"
 msgstr "Admin-E-Mail"
 
 #: includes/Dashboard/InventoryWidget.php:77
+#: includes/Dashboard/SoftwareDetails.php:27
 msgid "not stated"
 msgstr "nicht angegeben"
 
@@ -1403,57 +1445,59 @@ msgstr "nicht angegeben"
 msgid "Websites"
 msgstr "Websites"
 
-#: includes/Dashboard/InventoryWidget.php:79
-msgid "Themes"
-msgstr "Themes"
-
 #: includes/Dashboard/InventoryWidget.php:80
-msgid "Plugins"
-msgstr "Plugins"
-
-#: includes/Dashboard/InventoryWidget.php:81
 msgid "Storage used"
 msgstr "Belegter Speicherplatz"
 
-#: includes/Dashboard/InventoryWidget.php:85
+#: includes/Dashboard/InventoryWidget.php:84
 msgid "Partner networks"
 msgstr "Partner-Netzwerke"
 
-#: includes/Dashboard/InventoryWidget.php:90
+#: includes/Dashboard/InventoryWidget.php:89
 #: includes/Dashboard/PartnerList.php:65
 msgid "Manage partners"
 msgstr "Partner verwalten"
 
+#: includes/Dashboard/InventoryWidget.php:102
+#: includes/Dashboard/SoftwareDetails.php:20
+msgid "Themes"
+msgstr "Themes"
+
+#: includes/Dashboard/InventoryWidget.php:103
+#: includes/Dashboard/SoftwareDetails.php:21
+msgid "Plugins"
+msgstr "Plugins"
+
 #. translators: 1: number of websites, 2: number of active websites.
-#: includes/Dashboard/InventoryWidget.php:111
+#: includes/Dashboard/InventoryWidget.php:131
 msgid "%1$s (%2$s active)"
 msgstr "%1$s (%2$s aktiv)"
 
-#: includes/Dashboard/InventoryWidget.php:122
-#: includes/Dashboard/InventoryWidget.php:129
-#: includes/Dashboard/InventoryWidget.php:130
-#: includes/Dashboard/InventoryWidget.php:179
+#: includes/Dashboard/InventoryWidget.php:142
+#: includes/Dashboard/InventoryWidget.php:149
+#: includes/Dashboard/InventoryWidget.php:150
+#: includes/Dashboard/InventoryWidget.php:199
 msgid "not measured"
 msgstr "nicht gemessen"
 
 #. translators: 1: total size, 2: size of the uploads, 3: size of the database.
-#: includes/Dashboard/InventoryWidget.php:127
+#: includes/Dashboard/InventoryWidget.php:147
 msgid "%1$s (uploads %2$s, database %3$s)"
 msgstr "%1$s (Uploads %2$s, Datenbank %3$s)"
 
-#: includes/Dashboard/InventoryWidget.php:154
+#: includes/Dashboard/InventoryWidget.php:174
 msgid "The list could not be retrieved again; shown is the last one received."
 msgstr ""
 "Die Liste konnte nicht erneut abgerufen werden; angezeigt wird die zuletzt "
 "empfangene."
 
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:163
+#: includes/Dashboard/InventoryWidget.php:183
 msgid "Retrieved %s."
 msgstr "Abgerufen am %s."
 
 #. translators: %s: date and time.
-#: includes/Dashboard/InventoryWidget.php:170
+#: includes/Dashboard/InventoryWidget.php:190
 msgid "Measured by the partner %s."
 msgstr "Vom Partner gemessen am %s."
 
@@ -1535,12 +1579,59 @@ msgstr ""
 "%s hat den neuen Schlüssel dieser Multisite nicht bestätigt, und der "
 "bisherige Schlüssel ist abgelaufen. Kopple neu."
 
+#: includes/Dashboard/SoftwareDetails.php:17
+msgid "WordPress"
+msgstr "WordPress"
+
+#: includes/Dashboard/SoftwareDetails.php:18
+msgid "PHP"
+msgstr "PHP"
+
+#: includes/Dashboard/SoftwareDetails.php:19
+msgid "Database"
+msgstr "Datenbank"
+
+#: includes/Dashboard/SoftwareDetails.php:22
+msgid "Must-use plugins"
+msgstr "Must-use-Plugins"
+
+#. translators: %s: number of entries.
+#: includes/Dashboard/SoftwareDetails.php:41
+msgid "%s entry"
+msgid_plural "%s entries"
+msgstr[0] "%s Eintrag"
+msgstr[1] "%s Einträge"
+
+#: includes/Dashboard/SoftwareDetails.php:57
+msgid "active on the whole network"
+msgstr "im ganzen Netzwerk aktiv"
+
+#. translators: %s: directory of the parent theme.
+#: includes/Dashboard/SoftwareDetails.php:73
+msgid "child theme of %s"
+msgstr "Child-Theme von %s"
+
+#: includes/Dashboard/SoftwareDetails.php:77
+msgid "enabled for the network"
+msgstr "für das Netzwerk freigegeben"
+
+#. translators: %s: number of websites.
+#: includes/Dashboard/SoftwareDetails.php:90
+msgid "used by %s website"
+msgid_plural "used by %s websites"
+msgstr[0] "von %s Website genutzt"
+msgstr[1] "von %s Websites genutzt"
+
 #: includes/Dashboard/StatusWidget.php:39
 msgid ""
 "Shows whether this multisite can connect to other multisites, open requests "
 "waiting for a decision here, and the partner multisites known here with "
 "their last known IP address and the state of the pairing."
-msgstr "Zeigt, ob sich diese Multisite mit anderen Multisites verbinden kann, offene Anfragen, über die hier entschieden werden muss, und die hier bekannten Partner-Multisites mit ihrer zuletzt bekannten IP-Adresse und dem Stand der Kopplung."
+msgstr ""
+"Zeigt, ob sich diese Multisite mit anderen Multisites verbinden kann, offene "
+"Anfragen, über die hier entschieden werden muss, und die hier bekannten "
+"Partner-Multisites mit ihrer zuletzt bekannten IP-Adresse und dem Stand der "
+"Kopplung."
 
 #. translators: %s: number of requests.
 #: includes/Dashboard/StatusWidget.php:70
@@ -1550,8 +1641,12 @@ msgid ""
 msgid_plural ""
 "%s requests of other multisites wait for a decision here. They are not "
 "paired until a super admin confirms them."
-msgstr[0] "%s Anfrage einer anderen Multisite wartet hier auf eine Entscheidung. Gekoppelt ist sie erst, wenn ein Super-Admin sie bestätigt."
-msgstr[1] "%s Anfragen anderer Multisites warten hier auf eine Entscheidung. Gekoppelt sind sie erst, wenn ein Super-Admin sie bestätigt."
+msgstr[0] ""
+"%s Anfrage einer anderen Multisite wartet hier auf eine Entscheidung. "
+"Gekoppelt ist sie erst, wenn ein Super-Admin sie bestätigt."
+msgstr[1] ""
+"%s Anfragen anderer Multisites warten hier auf eine Entscheidung. Gekoppelt "
+"sind sie erst, wenn ein Super-Admin sie bestätigt."
 
 #: includes/Dashboard/StatusWidget.php:72
 msgid "Decide on the request"
