@@ -75,7 +75,7 @@ final class NetworkStorageWidget implements WidgetInterface {
             'name' => $this->ownName,
             'url' => $this->ownUrl,
             'missing_name' => __('this multisite', 'rrze-msm-network'),
-            'storage' => InventorySource::storage($this->inventory->getNetworkSnapshot() ?? []),
+            'storage' => InventorySource::storage($this->inventory->getNetworkSnapshot() ?? [], $this->inventory->getSites()),
         ];
 
         foreach ($this->partners as $pair) {

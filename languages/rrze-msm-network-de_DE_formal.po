@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: RRZE MSM Network 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/RRZE-Webteam/rrze-msm-network/"
 "issues\n"
-"POT-Creation-Date: 2026-12-22T11:53:27+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:20:39+00:00\n"
 "PO-Revision-Date: 2026-12-18T07:28:39+00:00\n"
 "Last-Translator: RRZE-Webteam <webmaster@fau.de>\n"
 "Language-Team: RRZE-Webteam <webmaster@fau.de>\n"
@@ -1093,7 +1093,7 @@ msgstr "Adresse"
 
 #: includes/Admin/PartnersTab.php:89 includes/Dashboard/InventoryWidget.php:80
 #: includes/Dashboard/NetworkOverviewWidget.php:86
-#: includes/Dashboard/SoftwareOverviewWidget.php:154
+#: includes/Dashboard/SoftwareOverviewWidget.php:158
 msgid "Name"
 msgstr "Name"
 
@@ -1455,7 +1455,7 @@ msgstr ""
 #: includes/Dashboard/NetworkThemeUsageWidget.php:58
 #: includes/Dashboard/NetworkWebsitesWidget.php:70
 #: includes/Dashboard/RequestsWidget.php:64
-#: includes/Dashboard/SoftwareOverviewWidget.php:70
+#: includes/Dashboard/SoftwareOverviewWidget.php:71
 msgid "Only super admins can see the partners of this multisite."
 msgstr "Nur Super-Admins sehen die Partner dieser Multisite."
 
@@ -1889,15 +1889,15 @@ msgid_plural "used by %s websites"
 msgstr[0] "von %s Website genutzt"
 msgstr[1] "von %s Websites genutzt"
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:45
-msgid "Theme overview"
-msgstr "Theme-Überblick"
+#: includes/Dashboard/SoftwareOverviewWidget.php:46
+msgid "Network theme overview"
+msgstr "Netzwerk Theme-Überblick"
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:45
-msgid "Plugin overview"
-msgstr "Plugin-Überblick"
+#: includes/Dashboard/SoftwareOverviewWidget.php:46
+msgid "Network plugin overview"
+msgstr "Netzwerk Plugin-Überblick"
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:50
+#: includes/Dashboard/SoftwareOverviewWidget.php:51
 msgid ""
 "All themes installed on this multisite or a partner multisite, with the "
 "version each multisite reported. An empty cell: the multisite does not have "
@@ -1907,7 +1907,7 @@ msgstr ""
 "installiert sind, mit der Version, die jede Multisite übermittelt hat. Ein "
 "leeres Feld: Die Multisite hat das Theme nicht."
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:51
+#: includes/Dashboard/SoftwareOverviewWidget.php:52
 msgid ""
 "All plugins installed on this multisite or a partner multisite, with the "
 "version each multisite reported. An empty cell: the multisite does not have "
@@ -1918,50 +1918,66 @@ msgstr ""
 "leeres Feld: Die Multisite hat das Plugin nicht. Must-use-Plugins sind nicht "
 "aufgeführt."
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:84
+#: includes/Dashboard/SoftwareOverviewWidget.php:85
 msgid "No multisite reported any theme yet."
 msgstr "Noch keine Multisite hat Themes übermittelt."
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:84
+#: includes/Dashboard/SoftwareOverviewWidget.php:85
 msgid "No multisite reported any plugin yet."
 msgstr "Noch keine Multisite hat Plugins übermittelt."
 
 #. translators: %s: number of themes.
-#: includes/Dashboard/SoftwareOverviewWidget.php:142
+#: includes/Dashboard/SoftwareOverviewWidget.php:143
 msgid "%s theme in the network."
 msgid_plural "%s themes in the network."
 msgstr[0] "%s Theme im Netzwerk."
 msgstr[1] "%s Themes im Netzwerk."
 
 #. translators: %s: number of plugins.
-#: includes/Dashboard/SoftwareOverviewWidget.php:147
+#: includes/Dashboard/SoftwareOverviewWidget.php:148
 msgid "%s plugin in the network."
 msgid_plural "%s plugins in the network."
 msgstr[0] "%s Plugin im Netzwerk."
 msgstr[1] "%s Plugins im Netzwerk."
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:181
+#: includes/Dashboard/SoftwareOverviewWidget.php:158
+msgid "Version status"
+msgstr "Versionsstatus"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:185
 msgid "no version"
 msgstr "keine Version"
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:212
+#: includes/Dashboard/SoftwareOverviewWidget.php:211
+msgid "No version reported"
+msgstr "Keine Version übermittelt"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:215
+msgid "Same version everywhere"
+msgstr "Überall gleiche Version"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:216
+msgid "Different versions"
+msgstr "Unterschiedliche Versionen"
+
+#: includes/Dashboard/SoftwareOverviewWidget.php:239
 msgid "Filter themes:"
 msgstr "Theme filtern:"
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:212
+#: includes/Dashboard/SoftwareOverviewWidget.php:239
 msgid "Search by theme name"
 msgstr "Nach Themename suchen"
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:213
+#: includes/Dashboard/SoftwareOverviewWidget.php:240
 msgid "Filter plugins:"
 msgstr "Plugin filtern:"
 
-#: includes/Dashboard/SoftwareOverviewWidget.php:213
+#: includes/Dashboard/SoftwareOverviewWidget.php:240
 msgid "Search by plugin name"
 msgstr "Nach Pluginname suchen"
 
 #. translators: %s: list of names of multisites.
-#: includes/Dashboard/SoftwareOverviewWidget.php:224
+#: includes/Dashboard/SoftwareOverviewWidget.php:251
 msgid "No software list yet from: %s."
 msgstr "Noch keine Softwareliste von: %s."
 
@@ -2125,6 +2141,12 @@ msgstr ""
 #: rrze-msm-network.php:171
 msgid "Plugin %1$s is inactive: %2$s"
 msgstr "Plugin %1$s ist inaktiv: %2$s"
+
+#~ msgid "Theme overview"
+#~ msgstr "Theme-Überblick"
+
+#~ msgid "Plugin overview"
+#~ msgstr "Plugin-Überblick"
 
 #~ msgid "%1$s (%2$s active)"
 #~ msgstr "%1$s (%2$s aktiv)"

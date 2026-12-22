@@ -9,7 +9,8 @@ use RRZE\MultisiteManager\Extension\WidgetInterface;
 defined('ABSPATH') || exit;
 
 /**
- * Dashboard widgets "Plugin overview" and "Theme overview" (wish of the user,
+ * Dashboard widgets "Network plugin overview" and "Network theme overview"
+ * (renamed 0.1.10-2; wish of the user,
  * 22.12.2026): every plugin (by file) or theme (by stylesheet) that a
  * multisite reported, one row each, sorted by name; one column per
  * multisite (NetworkInventory) with the version it reported, empty if it
@@ -42,7 +43,7 @@ final class SoftwareOverviewWidget implements WidgetInterface {
     }
 
     public function getTitle(): string {
-        return $this->kind === self::THEMES ? __('Theme overview', 'rrze-msm-network') : __('Plugin overview', 'rrze-msm-network');
+        return $this->kind === self::THEMES ? __('Network theme overview', 'rrze-msm-network') : __('Network plugin overview', 'rrze-msm-network');
     }
 
     public function getDescription(): string {
@@ -149,9 +150,12 @@ final class SoftwareOverviewWidget implements WidgetInterface {
             );
     }
 
-    /** Column labels: name, then one per multisite. */
+    /**
+     * Column labels: name, version status (header empty, label only for
+     * screen readers; wish of the user, 22.12.2026), then one per multisite.
+     */
     private function header(array $columns): array {
-        $header = [__('Name', 'rrze-msm-network')];
+        $header = [__('Name', 'rrze-msm-network'), ['label' => __('Version status', 'rrze-msm-network'), 'hidden' => true]];
         $column = [];
 
         foreach ($columns as $column) {
@@ -175,7 +179,7 @@ final class SoftwareOverviewWidget implements WidgetInterface {
         $entry = [];
 
         foreach ($rows as $row) {
-            $cells = [$row['name']];
+            $cells = [$row['name'], self::status($row['versions'])];
 
             foreach ($row['versions'] as $version) {
                 $cells[] = $version === null ? '' : ($version !== '' ? $version : __('no version', 'rrze-msm-network'));
@@ -191,6 +195,29 @@ final class SoftwareOverviewWidget implements WidgetInterface {
         }
 
         return $result;
+    }
+
+    /**
+     * Status icon of the versions (design system StatusIndicator, wish of
+     * the user, 22.12.2026): tick in green if all multisites that report a
+     * version report the same; "!" in red if they differ; "?" in yellow if
+     * none reports a version. Multisites without the entry or without a
+     * version are left out of the comparison.
+     */
+    private static function status(array $versions): array {
+        $reported = array_unique(array_filter($versions, [self::class, 'isVersion']));
+
+        if ($reported === []) {
+            return ['status' => 'unknown', 'label' => __('No version reported', 'rrze-msm-network'), 'color' => 'warning'];
+        }
+
+        return count($reported) === 1
+            ? ['status' => 'ok', 'label' => __('Same version everywhere', 'rrze-msm-network')]
+            : ['status' => 'critical', 'label' => __('Different versions', 'rrze-msm-network')];
+    }
+
+    private static function isVersion(?string $version): bool {
+        return $version !== null && $version !== '';
     }
 
     /** Column of this multisite; null if it has no software list. */

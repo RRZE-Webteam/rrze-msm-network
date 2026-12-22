@@ -43,7 +43,7 @@ final class InventorySource {
             ],
             'plugins' => self::count($snapshot, 'plugin_count'),
             'themes' => self::count($snapshot, 'theme_count'),
-            'storage' => self::storage($snapshot),
+            'storage' => self::storage($snapshot, $this->inventory->getSites()),
             'software' => $this->software->build(),
             // Key figures and website states as the MSM widgets show them.
             'figures' => FiguresAnswer::parse($this->inventory->getDashboardFigures()),
@@ -56,15 +56,33 @@ final class InventorySource {
      * large networks have no storage analysis for all websites):
      * - uploads_bytes: uploads of all websites as WordPress counts them
      *   (until 0.1.9-1 the file value of the storage analysis where known);
+     *   if the network row has none, the sum of the website rows
+     *   (Inventory::getSites(), since 0.1.10-3): the MSM writes the network
+     *   value only since 1.4.27-1 and only at the end of a complete
+     *   dashboard run, the website rows exist from earlier runs;
      * - database_bytes: the whole active database.
      *
      * @return array{uploads_bytes: int|null, database_bytes: int|null}
      */
-    public static function storage(array $snapshot): array {
+    public static function storage(array $snapshot, array $sites): array {
         return [
-            'uploads_bytes' => self::count($snapshot, 'space_used_bytes'),
+            'uploads_bytes' => self::count($snapshot, 'space_used_bytes') ?? self::sumSites($sites),
             'database_bytes' => self::count($snapshot, 'database_bytes'),
         ];
+    }
+
+    /** Sum of space_used_bytes of the websites; null if none has a value. */
+    private static function sumSites(array $sites): ?int {
+        $sum = null;
+        $site = [];
+
+        foreach ($sites as $site) {
+            if (is_array($site) && is_int($site['space_used_bytes'] ?? null)) {
+                $sum = (int)$sum + max(0, $site['space_used_bytes']);
+            }
+        }
+
+        return $sum;
     }
 
     private static function count(array $snapshot, string $field): ?int {

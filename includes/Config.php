@@ -17,7 +17,7 @@ class Config {
     // Version of the MSM extension interface this plugin is written for
     // (doc/extension-api.md of the MSM). Compatible: same major version and
     // at least this version.
-    public const REQUIRED_EXTENSION_API_VERSION = '1.10.0';
+    public const REQUIRED_EXTENSION_API_VERSION = '1.11.0';
 
     // Slug of the settings tab on the MSM settings page. Must match the
     // pattern of the MSM (Config::EXTENSION_ID_PATTERN) and carries the

@@ -1,5 +1,5 @@
 === Plugin Name: RRZE MSM Network ===
-Version: 0.1.10
+Version: 0.1.11
 Plugin URI: https://github.com/RRZE-Webteam/rrze-msm-network
 GitHub Issue URL: https://github.com/RRZE-Webteam/rrze-msm-network/issues
 Author: RRZE-Webteam <webmaster@fau.de>

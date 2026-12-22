@@ -91,6 +91,13 @@ final class Inventory {
         return $this->snapshot;
     }
 
+    /** Current website rows (interface 1.0), keyed by site ID. */
+    public array $sites = [];
+
+    public function getSites(): array {
+        return $this->sites;
+    }
+
     public function getPluginUsage(): array {
         return $this->pluginUsage;
     }
