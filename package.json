@@ -1,7 +1,7 @@
 {
   "name": "rrze-msm-network",
   "title": "RRZE MSM Network",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Network operations between multisite installations for the RRZE Multisite Manager",
   "tags": "Plugin, WordPress, Multisite, RRZE, FAU",
   "main": "rrze-msm-network.php",

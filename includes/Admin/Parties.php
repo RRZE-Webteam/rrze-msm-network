@@ -13,8 +13,8 @@ defined('ABSPATH') || exit;
  * text in parentheses after "this multisite" or "the partner", e.g.
  * " (https://a.example, 192.0.2.10)", or "" if nothing is known.
  * Addresses of this multisite: its host name resolved like a partner does
- * (only if a transport is given, once per request); of the partner: the
- * address last connected to.
+ * (only if a transport is given, once per request, without loopback and
+ * other reserved addresses); of the partner: the address last connected to.
  */
 final class Parties {
     /** @var array<string, list<string>> resolved addresses per host */
@@ -54,11 +54,18 @@ final class Parties {
             return [];
         }
 
+        // Without loopback and other reserved addresses: on many servers the
+        // own host name resolves to 127.0.1.1 through /etc/hosts, which no
+        // partner uses.
         if (!isset(self::$resolved[$host])) {
-            self::$resolved[$host] = $this->transport->resolve($host);
+            self::$resolved[$host] = array_values(array_filter($this->transport->resolve($host), [self::class, 'isUsable']));
         }
 
         return self::$resolved[$host];
+    }
+
+    private static function isUsable(mixed $address): bool {
+        return is_string($address) && filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE) !== false;
     }
 
     private static function suffix(string $url, array $addresses): string {

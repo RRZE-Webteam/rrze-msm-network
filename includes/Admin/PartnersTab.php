@@ -55,7 +55,8 @@ final class PartnersTab {
         $html = '<div class="rrze-msm-network-settings rrze-msm-network-partners">';
 
         if ($result !== null) {
-            $html .= $this->notice($result->isOk() ? 'success' : 'error', PartnerMessages::result($result->getCode(), $result->getDetail(), $this->partiesForUrl($result->getPartnerUrl())));
+            $partner = $result->getPartnerUrl() !== '' ? $this->store->findByUrl($result->getPartnerUrl()) : null;
+            $html .= $this->notice($result->isOk() ? 'success' : 'error', PartnerMessages::result($result->getCode(), $result->getDetail(), $this->partiesForUrl($result->getPartnerUrl())), AllowAddressAction::form($result->getDetail(), (string)($partner['id'] ?? ''), $result->getPartnerUrl()));
         }
 
         if (!$this->policy->canConnect()) {
@@ -221,6 +222,7 @@ final class PartnersTab {
         if ($partner['outbound'] === PartnerStore::OUTBOUND_FAILED && $partner['outbound_error'] !== '') {
             $error = explode(':', (string)$partner['outbound_error'], 2);
             $html .= '<br><span class="description">' . esc_html(PartnerMessages::result($error[0], $error[1] ?? '', $this->partiesFor($partner))) . '</span>';
+            $html .= AllowAddressAction::form($error[1] ?? '', $partner['id'], $partner['url']);
         }
 
         $html .= $this->inventoryLine($partner);
@@ -378,7 +380,8 @@ final class PartnersTab {
         return (string)wp_date(get_option('date_format') . ' ' . get_option('time_format'), $timestamp);
     }
 
-    private function notice(string $type, string $message): string {
-        return '<div class="notice notice-' . esc_attr($type) . ' inline"><p>' . esc_html($message) . '</p></div>';
+    /** $form: escaped HTML after the message (AllowAddressAction::form()). */
+    private function notice(string $type, string $message, string $form = ''): string {
+        return '<div class="notice notice-' . esc_attr($type) . ' inline"><p>' . esc_html($message) . '</p>' . $form . '</div>';
     }
 }

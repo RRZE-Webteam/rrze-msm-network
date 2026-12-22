@@ -47,3 +47,8 @@
 .rrze-msm-network-partners .rrze-msm-network-blocked {
     color: var(--rrze-msm-network-alert);
 }
+
+/* Button "Add … to the allowed address ranges" below a reason. */
+.rrze-msm-network-partners .rrze-msm-network-allow-address {
+    margin: var(--rrze-msm-network-space-8) 0;
+}

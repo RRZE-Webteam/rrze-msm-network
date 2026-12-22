@@ -35,6 +35,7 @@ final class PartnerActionHandler {
     public const OP_VIEWS = 'views';
     public const OP_RESTORE_VIEWS = 'restore_views';
     public const OP_DISMISS_KNOCK = 'dismiss_knock';
+    public const OP_ALLOW_ADDRESSES = 'allow_addresses';
 
     private const NONCE_PREFIX = 'rrze_msm_network_partner_';
     private const RESULT_TRANSIENT = 'rrze_msm_network_partner_result_';
@@ -45,9 +46,11 @@ final class PartnerActionHandler {
     private InventoryFetcher $fetcher;
     private ViewsTakeover $views;
     private FailedKnockStore $failedKnocks;
+    private AllowAddressAction $allow;
 
-    public function __construct(PairingActions $actions, PartnerControl $control, PartnersLink $link, InventoryFetcher $fetcher, ViewsTakeover $views, FailedKnockStore $failedKnocks) {
+    public function __construct(PairingActions $actions, PartnerControl $control, PartnersLink $link, InventoryFetcher $fetcher, ViewsTakeover $views, FailedKnockStore $failedKnocks, AllowAddressAction $allow) {
         $this->failedKnocks = $failedKnocks;
+        $this->allow = $allow;
         $this->link = $link;
         $this->fetcher = $fetcher;
         $this->views = $views;
@@ -142,6 +145,14 @@ final class PartnerActionHandler {
                 break;
             case self::OP_DISMISS_KNOCK:
                 $result = $this->failedKnocks->remove($partner) ? ActionResult::success(ActionResult::KNOCK_DISMISSED) : ActionResult::failure(ActionResult::NOT_FOUND);
+                break;
+            case self::OP_ALLOW_ADDRESSES:
+                // Validated as IP addresses in allow(); the note is plain text.
+                $result = $this->allow->allow(
+                    is_string($post[AllowAddressAction::FIELD_ADDRESSES] ?? null) ? sanitize_text_field($post[AllowAddressAction::FIELD_ADDRESSES]) : '',
+                    is_string($post[AllowAddressAction::FIELD_NOTE] ?? null) ? substr(sanitize_text_field($post[AllowAddressAction::FIELD_NOTE]), 0, Config::MAX_PARTNER_NAME_LENGTH) : '',
+                    $userId
+                );
                 break;
             default:
                 $result = ActionResult::failure(ActionResult::NOT_FOUND);

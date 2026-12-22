@@ -94,7 +94,8 @@ class Main {
                 new Admin\PartnersLink($this->api),
                 $fetcher,
                 new Views\ViewsTakeover($this->policy, $this->partners, $messenger, $this->api->getViews(), $this->logger),
-                $this->failedKnocks
+                $this->failedKnocks,
+                new Admin\AllowAddressAction($this->settings, $this->logger)
             );
             $handler->register();
 

@@ -47,7 +47,8 @@ final class FailedKnocksSection {
             $html .= '<tr><th scope="row">' . ($entry['name'] !== '' ? '<strong>' . esc_html($entry['name']) . '</strong><br>' : '') . '<code>' . esc_html($entry['url']) . '</code></th>';
             $html .= '<td><code>' . esc_html($entry['address']) . '</code></td>';
             $html .= '<td>' . esc_html((string)wp_date(get_option('date_format') . ' ' . get_option('time_format'), $entry['at'])) . '</td>';
-            $html .= '<td>' . esc_html(PartnerMessages::failedKnock($entry['reason'], $entry['detail'], $parties->withPartner($entry['url'], $entry['address']))) . '</td>';
+            $html .= '<td>' . esc_html(PartnerMessages::failedKnock($entry['reason'], $entry['detail'], $parties->withPartner($entry['url'], $entry['address'])));
+            $html .= AllowAddressAction::form($entry['detail'], (string)$id, $entry['url']) . '</td>';
             $html .= '<td><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
             $html .= PartnerActionHandler::formFields(PartnerActionHandler::OP_DISMISS_KNOCK, (string)$id);
             $html .= '<button type="submit" class="button">' . esc_html__('Remove entry', 'rrze-msm-network');

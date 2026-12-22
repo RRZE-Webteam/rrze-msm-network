@@ -43,9 +43,10 @@ final class PartnerList {
 
     /**
      * Notice with the markup the MSM documents for widget content (extension
-     * interface 1.2.0); $status: info, success, warning or error.
+     * interface 1.2.0); $status: info, success, warning or error. With $link
+     * and $label: a link to the section "Partners" after the message.
      */
-    public static function notice(string $message, string $status): string {
+    public static function notice(string $message, string $status, ?PartnersLink $link = null, string $label = ''): string {
         $prefixes = [
             'warning' => __('Warning:', 'rrze-msm-network'),
             'error' => __('Error:', 'rrze-msm-network'),
@@ -53,7 +54,9 @@ final class PartnerList {
 
         return '<div class="rrze-msm-notice is-' . esc_attr($status) . '"><div class="rrze-msm-notice-content"><p>'
             . (isset($prefixes[$status]) ? '<span class="screen-reader-text">' . esc_html($prefixes[$status]) . ' </span>' : '')
-            . esc_html($message) . '</p></div></div>';
+            . esc_html($message)
+            . ($link !== null && $label !== '' ? ' <a href="' . esc_url($link->url()) . '">' . esc_html($label) . '</a>' : '')
+            . '</p></div></div>';
     }
 
     /** Link to the section "Partners"; $label "" for "Manage partners". */

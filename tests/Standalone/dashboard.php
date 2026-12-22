@@ -181,7 +181,27 @@ namespace {
     check(str_contains($html, '<code>192.0.2.20</code>') && str_contains($html, '<code>192.0.2.10</code>'), 'status: last known address, else the address of the request');
     check(str_contains($html, 'noname.example</a>') && str_contains($html, 'unknown'), 'status: host without name, "unknown" without address');
     check(strpos($html, 'Alpha') < strpos($html, 'Blocked') && strpos($html, 'Blocked') < strpos($html, 'Zeta'), 'status: sorted by name');
-    check(str_contains($html, '(blocked here)'), 'status: block shown');
+    check(str_contains($html, '<td class="rrze-msm-network-blocked">Blocked here</td>'), 'status: block shown');
+    check(str_contains($html, '<th scope="col">State</th>') && str_contains($html, '<td><strong>Request waiting for your decision</strong></td>'), 'status: pending request shown as such, not as partner');
+    check(str_contains($html, '<td>Allowed by the partner only</td>') && str_contains($html, '<td>Not paired</td>') && str_contains($html, '<td>Blocked by the partner</td>'), 'status: one-sided, failed and blocked pairing');
+    check(str_contains($html, 'is-warning') && str_contains($html, '1 request of another multisite waits for a decision here.') && preg_match('#waits for a decision here\.[^<]*<a href="[^"]*extension_section=partners">Decide on the request</a>#', $html) === 1, 'status: notice with link while a request waits');
+    check(strpos($html, 'waits for a decision') < strpos($html, '<table'), 'status: notice before the table');
+    $html = (new StatusWidget(new ConnectionPolicy(settings(true, '192.0.2.0/24')), storePartners([
+        partner('https://zeta.example', ['name' => 'Zeta', 'inbound' => PartnerStore::INBOUND_ACCEPTED, 'outbound' => PartnerStore::OUTBOUND_ACCEPTED]),
+        partner('https://half.example', ['name' => 'Half', 'inbound' => PartnerStore::INBOUND_ACCEPTED]),
+        partner('https://asked.example', ['name' => 'Asked', 'outbound' => PartnerStore::OUTBOUND_REQUESTED]),
+    ]), $link))->render();
+    check(str_contains($html, '<td>Paired</td>') && str_contains($html, '<td>Allowed here only</td>') && str_contains($html, '<td>Requested, waiting for the partner</td>') && !str_contains($html, 'waits for a decision'), 'status: paired, one-sided and own request; no notice without pending requests');
+    $store = storePartners([
+        partner('https://zeta.example', ['name' => 'Zeta', 'outbound' => PartnerStore::OUTBOUND_ACCEPTED, 'address' => '192.0.2.20']),
+        partner('https://alpha.example', ['name' => 'Alpha <b>', 'inbound' => PartnerStore::INBOUND_PENDING, 'inbound_requested_at' => $now - 60, 'inbound_address' => '192.0.2.10', 'inbound_scopes_requested' => ['inventory:read']]),
+        partner('https://noname.example', ['outbound' => PartnerStore::OUTBOUND_FAILED, 'outbound_requested_at' => $now - 30]),
+        partner('https://blocked.example', ['name' => 'Blocked', 'inbound' => PartnerStore::INBOUND_ACCEPTED, 'blocked' => true, 'blocked_at' => $now - 10, 'address' => '192.0.2.40']),
+        partner('https://rejected.example', ['name' => 'Rejected', 'outbound' => PartnerStore::OUTBOUND_REJECTED, 'outbound_requested_at' => $now - 20]),
+        partner('https://them.example', ['name' => 'Them', 'outbound' => PartnerStore::OUTBOUND_BLOCKED, 'key_pending' => true]),
+    ]);
+    $status = new StatusWidget(new ConnectionPolicy(settings(true, '192.0.2.0/24')), $store, $link);
+    $html = $status->render();
     check(str_contains($html, '<table class="widefat striped rrze-msm-table') && str_contains($html, '<p class="rrze-msm-widget-footnote"><a href='), 'status: only classes the MSM documents (table, footnote)');
     check(str_contains($html, 'tab=msm-network&amp;extension_section=partners'), 'status: link to the section partners (address from the MSM)');
 

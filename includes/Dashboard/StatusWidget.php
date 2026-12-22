@@ -11,9 +11,10 @@ use RRZE\MultisiteManager\Extension\WidgetInterface;
 defined('ABSPATH') || exit;
 
 /**
- * Dashboard widget "Network function": whether it is on, and the known
- * partner multisites with name and last known IP address. Reads stored
- * state only.
+ * Dashboard widget "Network function": whether it is on, a notice with a
+ * link while requests of other multisites wait for a decision here, and the
+ * known partner multisites with name, last known IP address and the state
+ * of the pairing. Reads stored state only.
  */
 final class StatusWidget implements WidgetInterface {
     private ConnectionPolicy $policy;
@@ -35,7 +36,7 @@ final class StatusWidget implements WidgetInterface {
     }
 
     public function getDescription(): string {
-        return __('Shows whether this multisite can connect to other multisites, and the partner multisites known here with their last known IP address.', 'rrze-msm-network');
+        return __('Shows whether this multisite can connect to other multisites, open requests waiting for a decision here, and the partner multisites known here with their last known IP address and the state of the pairing.', 'rrze-msm-network');
     }
 
     public function getAvailableWidths(): array {
@@ -53,7 +54,54 @@ final class StatusWidget implements WidgetInterface {
             return $html;
         }
 
-        return $html . $this->renderPartners();
+        return $html . $this->renderPending() . $this->renderPartners();
+    }
+
+    /** Notice with link while requests wait for a decision here. */
+    private function renderPending(): string {
+        $count = $this->partners->countPendingInbound();
+
+        if ($count === 0) {
+            return '';
+        }
+
+        return PartnerList::notice(sprintf(
+            /* translators: %s: number of requests. */
+            _n('%s request of another multisite waits for a decision here. It is not paired until a super admin confirms it.', '%s requests of other multisites wait for a decision here. They are not paired until a super admin confirms them.', $count, 'rrze-msm-network'),
+            number_format_i18n($count)
+        ), 'warning', $this->link, _n('Decide on the request', 'Decide on the requests', $count, 'rrze-msm-network'));
+    }
+
+    /** Short state of the pairing with $record, for the table. */
+    private static function state(array $record): string {
+        $inbound = $record['inbound'];
+        $outbound = $record['outbound'];
+
+        if ($record['blocked']) {
+            return __('Blocked here', 'rrze-msm-network');
+        }
+
+        if ($outbound === PartnerStore::OUTBOUND_BLOCKED) {
+            return __('Blocked by the partner', 'rrze-msm-network');
+        }
+
+        if ($inbound === PartnerStore::INBOUND_PENDING) {
+            return __('Request waiting for your decision', 'rrze-msm-network');
+        }
+
+        if ($inbound === PartnerStore::INBOUND_ACCEPTED && $outbound === PartnerStore::OUTBOUND_ACCEPTED) {
+            return __('Paired', 'rrze-msm-network');
+        }
+
+        if ($outbound === PartnerStore::OUTBOUND_REQUESTED) {
+            return __('Requested, waiting for the partner', 'rrze-msm-network');
+        }
+
+        if ($inbound === PartnerStore::INBOUND_ACCEPTED) {
+            return __('Allowed here only', 'rrze-msm-network');
+        }
+
+        return $outbound === PartnerStore::OUTBOUND_ACCEPTED ? __('Allowed by the partner only', 'rrze-msm-network') : __('Not paired', 'rrze-msm-network');
     }
 
     private function renderState(): string {
@@ -86,14 +134,17 @@ final class StatusWidget implements WidgetInterface {
         $html .= '<table class="widefat striped rrze-msm-table rrze-msm-network-partner-table"><thead><tr>';
         $html .= '<th scope="col">' . esc_html__('Partner multisite', 'rrze-msm-network') . '</th>';
         $html .= '<th scope="col">' . esc_html__('IP address', 'rrze-msm-network') . '</th>';
+        $html .= '<th scope="col">' . esc_html__('State', 'rrze-msm-network') . '</th>';
         $html .= '</tr></thead><tbody>';
 
         foreach ($records as $record) {
             $address = PartnerList::address($record);
-            $html .= '<tr><td><a href="' . esc_url((string)$record['url']) . '">' . esc_html(PartnerList::name($record)) . '</a>'
-                . ($record['blocked'] ? ' <span class="rrze-msm-network-blocked">' . esc_html__('(blocked here)', 'rrze-msm-network') . '</span>' : '')
-                . '</td>';
-            $html .= '<td>' . ($address !== '' ? '<code>' . esc_html($address) . '</code>' : esc_html__('unknown', 'rrze-msm-network')) . '</td></tr>';
+            $html .= '<tr><td><a href="' . esc_url((string)$record['url']) . '">' . esc_html(PartnerList::name($record)) . '</a></td>';
+            $html .= '<td>' . ($address !== '' ? '<code>' . esc_html($address) . '</code>' : esc_html__('unknown', 'rrze-msm-network')) . '</td>';
+            // A decision needed here is emphasised; the block also by colour.
+            $html .= '<td' . ($record['blocked'] ? ' class="rrze-msm-network-blocked"' : '') . '>'
+                . ($record['inbound'] === PartnerStore::INBOUND_PENDING && !$record['blocked'] ? '<strong>' . esc_html(self::state($record)) . '</strong>' : esc_html(self::state($record)))
+                . '</td></tr>';
         }
 
         return $html . '</tbody></table>' . PartnerList::partnersLink($this->link);

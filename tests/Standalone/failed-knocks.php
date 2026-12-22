@@ -74,6 +74,7 @@ namespace {
         return '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">';
     }
 
+    use RRZE\MsmNetwork\Admin\AllowAddressAction;
     use RRZE\MsmNetwork\Admin\FailedKnocksSection;
     use RRZE\MsmNetwork\Admin\PartnerActionHandler;
     use RRZE\MsmNetwork\Admin\PartnerMessages;
@@ -83,6 +84,8 @@ namespace {
     use RRZE\MsmNetwork\Pairing\FailedKnockStore;
     use RRZE\MsmNetwork\Pairing\PartnerStore;
     use RRZE\MsmNetwork\Pairing\Protocol;
+    use RRZE\MultisiteManager\Extension\Logger;
+    use RRZE\MsmNetwork\Settings;
 
     $ranges = '192.0.2.0/24';
     $a = new TestNetwork('a.example.org', '192.0.2.10', $ranges . "\n2001:db8:9::/48");
@@ -187,6 +190,38 @@ namespace {
     $html = FailedKnocksSection::render($d->failedKnocks(), new Parties($d->url, new NetworkTransport($d)));
     check(str_contains($html, 'This multisite (https://d.example.org, 192.0.2.60) could not check the request back at the sender (https://t.example.org, 192.0.2.40).') && str_contains($html, 'the partner (https://t.example.org, 192.0.2.40) saw the request of this multisite (https://d.example.org, 192.0.2.60) coming from the address 198.51.100.60'), 'D: entry names both sides and the address seen by T');
     check(str_contains(PartnerMessages::result(ActionResult::REFUSED, 'forbidden'), 'does not allow the address the request of this multisite came from') && !str_contains(PartnerMessages::result(ActionResult::REFUSED, 'forbidden'), '()'), 'message without address and without parties: no empty parentheses');
+    // Button below the reason: only where this multisite can fix it.
+    check(AllowAddressAction::addressesToAllow('back_check_failed|forbidden@198.51.100.60') === ['198.51.100.60'] && AllowAddressAction::addressesToAllow('unreachable:address_not_allowed@192.0.2.9,2001:db8::9') === ['192.0.2.9', '2001:db8::9'], 'button: addresses to allow here (refused back-check, partner outside the ranges)');
+    check(AllowAddressAction::addressesToAllow('forbidden@198.51.100.60') === [] && AllowAddressAction::addressesToAllow('back_check_failed|address_not_allowed@192.0.2.9') === [] && AllowAddressAction::addressesToAllow('back_check_failed|forbidden@<b>') === [] && AllowAddressAction::addressesToAllow('back_check_failed|blocked@192.0.2.9') === [] && AllowAddressAction::addressesToAllow('other@192.0.2.9') === [], 'button: not for what the partner has to fix, nor for invalid addresses');
+    $form = AllowAddressAction::form($result->getDetail(), (string)$t->partner($d)['id'], $d->url);
+    check(str_contains($form, 'value="allow_addresses"') && str_contains($form, 'name="addresses" value="198.51.100.60"') && str_contains($form, 'name="note" value="d.example.org"') && str_contains($form, 'Add 198.51.100.60 to the allowed address ranges'), 'button: form with address, partner host as note and label');
+    check(!str_contains($html, 'allow_addresses'), 'D: no button for what T has to fix');
+
+    $previous = TestNetwork::enter($t);
+    $tLogger = new Logger();
+    $allowed = (new AllowAddressAction(new Settings(), $tLogger))->allow('198.51.100.60,<b>,192.0.2.60', 'd.example.org', 1);
+    $tRanges = (new Settings())->getAllowedRanges();
+    $again = (new AllowAddressAction(new Settings(), new Logger()))->allow('198.51.100.60', 'd.example.org', 1);
+    $none = (new AllowAddressAction(new Settings(), new Logger()))->allow('<b>', '', 1);
+    TestNetwork::leave($previous);
+    check($allowed->isOk() && $allowed->getCode() === ActionResult::ADDRESSES_ALLOWED && $allowed->getDetail() === '198.51.100.60', 'T: address added, already allowed and invalid ones skipped');
+    check(end($tRanges) === ['range' => '198.51.100.60', 'note' => 'd.example.org'] && count($tRanges) === 2, 'T: stored as single entry with note');
+    check(count($tLogger->entries) === 1 && $tLogger->entries[0][0] === 'audit' && !str_contains((string)json_encode($tLogger->entries), '198.51.100'), 'T: change logged as audit entry, without the address');
+    check($again->isOk() && $again->getDetail() === '' && str_contains(PartnerMessages::result($again->getCode(), $again->getDetail()), 'already'), 'T: adding again changes nothing');
+    check(!$none->isOk(), 'T: nothing valid to add: failure');
+    check(str_contains(PartnerMessages::result($allowed->getCode(), $allowed->getDetail()), '198.51.100.60 was added') , 'T: message names the added address');
+    // Next page view of T: settings read again.
+    $options = $t->options;
+    $t = new TestNetwork('t.example.org', '192.0.2.40', $ranges);
+    $t->options = $options;
+    $result = $t->act('knock', $d->url);
+    check($result->getCode() === ActionResult::REQUEST_SENT, 'T: request accepted by D after the address was added');
+
+    // Own addresses without loopback (/etc/hosts: 127.0.1.1).
+    $h = new TestNetwork('h.example.org', '192.0.2.90', $ranges);
+    $h->dns = ['127.0.1.1', '192.0.2.90', '::1'];
+    check((new Parties($h->url, new NetworkTransport($h)))->own() === ' (https://h.example.org, 192.0.2.90)', 'own addresses without loopback');
+
     check(Protocol::cleanAddress('198.51.100.60') === '198.51.100.60' && Protocol::cleanAddress('x') === '' && Protocol::cleanAddress(['1.2.3.4']) === '', 'address of a partner answer checked');
 
     finish('failed-knocks');

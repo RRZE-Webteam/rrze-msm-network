@@ -26,6 +26,7 @@ final class ActionResult {
     public const VIEWS_TAKEN_OVER = 'views_taken_over';
     public const VIEWS_RESTORED = 'views_restored';
     public const KNOCK_DISMISSED = 'knock_dismissed';
+    public const ADDRESSES_ALLOWED = 'addresses_allowed';
 
     // Failure.
     public const DISABLED = 'disabled';
@@ -56,6 +57,7 @@ final class ActionResult {
     public const NO_VIEWS_ACCESS = 'no_views_access';
     public const NO_VIEWS_BACKUP = 'no_views_backup';
     public const VIEWS_NOT_SAVED = 'views_not_saved';
+    public const ADDRESSES_NOT_ADDED = 'addresses_not_added';
 
     private string $code;
     private bool $ok;

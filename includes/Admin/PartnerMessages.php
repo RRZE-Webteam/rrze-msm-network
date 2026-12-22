@@ -24,6 +24,10 @@ final class PartnerMessages {
                 number_format_i18n((int)$detail)
             );
         }
+        if ($code === ActionResult::ADDRESSES_ALLOWED) {
+            return self::addressesAllowed($detail);
+        }
+
         $reason = $detail !== '' ? self::detail($detail, $parties ?? new Parties('')) : '';
 
         return $reason === '' ? $text : sprintf(
@@ -31,6 +35,17 @@ final class PartnerMessages {
             __('%1$s Reason: %2$s', 'rrze-msm-network'),
             $text,
             $reason
+        );
+    }
+
+    /** Result of AllowAddressAction::allow(); $detail: the added addresses. */
+    private static function addressesAllowed(string $detail): string {
+        $addresses = self::addresses($detail);
+
+        return $addresses === [] ? __('These addresses are already in the allowed address ranges of this multisite.', 'rrze-msm-network') : sprintf(
+            /* translators: %s: comma-separated IP addresses. */
+            _n('%s was added to the allowed address ranges of this multisite. Send the failed request again.', '%s were added to the allowed address ranges of this multisite. Send the failed request again.', count($addresses), 'rrze-msm-network'),
+            implode(', ', $addresses)
         );
     }
 
@@ -193,6 +208,12 @@ final class PartnerMessages {
                 return __('The partner has not received the new key of this multisite yet. Send it first.', 'rrze-msm-network');
             case ActionResult::NO_KEY_UPDATE:
                 return __('There is no key change to send.', 'rrze-msm-network');
+            case ActionResult::ADDRESSES_NOT_ADDED:
+                return sprintf(
+                    /* translators: %d: maximum number of allowed address ranges. */
+                    __('The addresses could not be added. Check the allowed address ranges in the section “Settings” (at most %d entries).', 'rrze-msm-network'),
+                    Config::MAX_ALLOWED_RANGES
+                );
             case ActionResult::PING_NOT_ACCEPTED:
                 return __('The partner does not (yet) accept requests of this multisite.', 'rrze-msm-network');
             default:
